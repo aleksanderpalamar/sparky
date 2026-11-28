@@ -3,6 +3,7 @@ use iced::Size;
 use super::keys::Reach;
 use super::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
+use crate::domain::preferences::Change;
 use crate::domain::zoom::{Toward, ZoomStep};
 use crate::view::style::{layout_for, metrics};
 
@@ -20,7 +21,7 @@ impl Files {
     pub fn zoom(&mut self, step: ZoomStep) {
         self.zooms.apply(self.view_mode, step);
         self.resize(self.size);
-        self.save_preferences();
+        self.store_change(Change::Zoom(self.view_mode, self.zooms.of(self.view_mode)));
     }
 
     pub fn scrolled(&mut self, lines: isize) {

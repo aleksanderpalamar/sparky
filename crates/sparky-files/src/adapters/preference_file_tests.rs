@@ -1,10 +1,30 @@
 use std::fs;
 
 use super::preference_file::{PreferenceFile, Section};
+use crate::domain::grid::ViewMode;
 use crate::domain::order::Folders;
+use crate::domain::preferences::Change;
 use crate::domain::preferences::{Click, Preferences};
 use crate::domain::zoom::Zooms;
 use crate::ports::PreferenceStore;
+
+trait Grava {
+    fn grava(&self, preferences: Preferences) -> Result<(), String>;
+}
+
+impl Grava for PreferenceFile {
+    fn grava(&self, preferences: Preferences) -> Result<(), String> {
+        let changes = [
+            Change::Folders(preferences.folders),
+            Change::Click(preferences.click),
+            Change::Zoom(ViewMode::Grid, preferences.zooms.grid),
+            Change::Zoom(ViewMode::List, preferences.zooms.list),
+        ];
+        changes
+            .into_iter()
+            .try_for_each(|change| self.change(change).map(drop))
+    }
+}
 
 fn mudadas() -> Preferences {
     Preferences {
@@ -33,7 +53,7 @@ fn gravar_e_abrir_de_novo_devolve_as_mesmas_preferencias() {
     };
     let arquivo = dir.path().join("sparky/files.toml");
     let gravada = PreferenceFile::new(arquivo.clone(), Section::Manager);
-    assert_eq!(gravada.save(&mudadas()), Ok(()));
+    assert_eq!(gravada.grava(mudadas()), Ok(()));
     let reaberta = PreferenceFile::new(arquivo, Section::Manager);
     assert_eq!(reaberta.load(), Ok(mudadas()));
 }
@@ -45,7 +65,7 @@ fn seletor_grava_na_propria_secao_sem_mexer_no_gerenciador() {
     };
     let arquivo = dir.path().join("files.toml");
     let seletor = PreferenceFile::new(arquivo.clone(), Section::Chooser);
-    assert_eq!(seletor.save(&mudadas()), Ok(()));
+    assert_eq!(seletor.grava(mudadas()), Ok(()));
     let gerenciador = PreferenceFile::new(arquivo, Section::Manager);
     assert_eq!(gerenciador.load(), Ok(Preferences::default()));
     assert_eq!(seletor.load(), Ok(mudadas()));
@@ -60,7 +80,7 @@ fn gravar_preserva_o_resto_do_config() {
     let original = "# minhas preferencias\n[file_chooser]\nsingle_click = true\n";
     assert!(fs::write(&arquivo, original).is_ok());
     let loja = PreferenceFile::new(arquivo.clone(), Section::Manager);
-    assert_eq!(loja.save(&mudadas()), Ok(()));
+    assert_eq!(loja.grava(mudadas()), Ok(()));
     let texto = fs::read_to_string(&arquivo).unwrap_or_default();
     assert!(texto.starts_with(original));
     assert!(
@@ -95,7 +115,7 @@ fn config_invalido_devolve_erro_e_nao_e_sobrescrito() {
     assert!(fs::write(&arquivo, "[files\n").is_ok());
     let loja = PreferenceFile::new(arquivo.clone(), Section::Manager);
     assert!(loja.load().is_err());
-    assert!(loja.save(&mudadas()).is_err());
+    assert!(loja.grava(mudadas()).is_err());
     assert_eq!(fs::read_to_string(&arquivo).unwrap_or_default(), "[files\n");
 }
 
@@ -109,7 +129,7 @@ fn tipo_invalido_no_arquivo_nao_e_sobrescrito() {
     assert!(fs::write(&arquivo, invalido).is_ok());
     let loja = PreferenceFile::new(arquivo.clone(), Section::Manager);
     assert!(loja.load().is_err());
-    assert!(loja.save(&mudadas()).is_err());
+    assert!(loja.grava(mudadas()).is_err());
     assert_eq!(fs::read_to_string(&arquivo).unwrap_or_default(), invalido);
 }
 
@@ -126,7 +146,7 @@ fn gravacoes_ao_mesmo_tempo_nao_perdem_a_secao_da_outra() {
             (0..40).all(|_| {
                 let mut preferencias = mudadas();
                 preferencias.zooms.grid = grid;
-                loja.save(&preferencias).is_ok()
+                loja.grava(preferencias).is_ok()
             })
         })
     };
@@ -141,4 +161,21 @@ fn gravacoes_ao_mesmo_tempo_nao_perdem_a_secao_da_outra() {
     };
     assert_eq!(grade(Section::Manager), Ok(150));
     assert_eq!(grade(Section::Chooser), Ok(200));
+}
+
+#[test]
+fn janela_com_copia_antiga_so_grava_o_que_mudou() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("sem pasta temporaria")
+    };
+    let arquivo = dir.path().join("files.toml");
+    let primeira = PreferenceFile::new(arquivo.clone(), Section::Manager);
+    let segunda = PreferenceFile::new(arquivo.clone(), Section::Manager);
+    assert!(primeira.change(Change::Click(Click::Single)).is_ok());
+    let vista = segunda.change(Change::Zoom(ViewMode::Grid, 150));
+    assert_eq!(
+        vista.as_ref().map(|p| (p.click, p.zooms.grid)),
+        Ok((Click::Single, 150))
+    );
+    assert_eq!(PreferenceFile::new(arquivo, Section::Manager).load(), vista);
 }
