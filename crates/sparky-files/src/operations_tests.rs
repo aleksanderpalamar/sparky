@@ -84,6 +84,10 @@ impl Disk for FakeDisk {
         self.record(format!("arquivo {}", path.display()), Some(path))
     }
 
+    fn write_new(&self, path: &Path, _bytes: &[u8]) -> io::Result<()> {
+        self.record(format!("conteudo {}", path.display()), Some(path))
+    }
+
     fn relocate(&self, from: &Path, to: &Path) -> io::Result<()> {
         self.record(
             format!("mover {} {}", from.display(), to.display()),

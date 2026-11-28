@@ -32,6 +32,7 @@ pub(super) fn act(files: &mut Files, command: Command) {
             files.listing.move_by(1);
         }
         Command::Copy => files.copy(),
+        Command::CopyPath => files.copy_path(),
         Command::Cut => files.cut(),
         Command::Trash => files.ask_trash(),
         Command::Bookmark => files.bookmark_selection(),

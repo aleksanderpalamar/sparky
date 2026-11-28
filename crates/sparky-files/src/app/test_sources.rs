@@ -18,6 +18,7 @@ pub struct AreaFalsa {
     pub ofertas: Rc<RefCell<Vec<ClipOffer>>>,
     pub limpezas: Rc<RefCell<usize>>,
     pub leitura: Rc<RefCell<Pasted>>,
+    pub textos: Rc<RefCell<Vec<String>>>,
     pub falha: bool,
 }
 
@@ -27,6 +28,7 @@ impl Default for AreaFalsa {
             ofertas: Rc::default(),
             limpezas: Rc::default(),
             leitura: Rc::new(RefCell::new(Pasted::Unavailable)),
+            textos: Rc::default(),
             falha: false,
         }
     }
@@ -51,6 +53,11 @@ impl FileClipboard for AreaFalsa {
             ));
         }
         self.ofertas.borrow_mut().push(offer.clone());
+        Ok(())
+    }
+
+    fn publish_text(&self, text: &str) -> io::Result<()> {
+        self.textos.borrow_mut().push(text.to_owned());
         Ok(())
     }
 

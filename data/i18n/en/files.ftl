@@ -329,3 +329,12 @@ passphrase = Password
 passphrase-keys = Enter extracts · Esc cancels
 passphrase-needed = { $name } needs a password
 passphrase-wrong = Wrong password for { $name }
+menu-copy-path = Copy path
+path-copied = { $count ->
+    [one] Path copied
+   *[other] { $count } paths copied
+  }
+pasted-image = Pasted image
+pasted-video = Pasted video
+pasted-text = Pasted text
+pasted-as = Pasted as { $name }

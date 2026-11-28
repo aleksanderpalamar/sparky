@@ -52,6 +52,7 @@ pub enum Action {
     Gallery,
     Operations,
     ExtractTo,
+    CopyPath,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -108,8 +109,14 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
         );
     }
     rows.extend(
-        [Action::Cut, Action::Copy, Action::MoveTo, Action::CopyTo]
-            .map(|action| item(action, true)),
+        [
+            Action::Cut,
+            Action::Copy,
+            Action::CopyPath,
+            Action::MoveTo,
+            Action::CopyTo,
+        ]
+        .map(|action| item(action, true)),
     );
     rows.push(Row::Separator);
     rows.extend([Action::Rename, Action::Compress].map(|action| item(action, true)));
@@ -142,6 +149,7 @@ fn background(offer: Offer) -> Vec<Row> {
         Row::Separator,
         item(Action::Paste, offer.clip),
         item(Action::SelectAll, offer.entries),
+        item(Action::CopyPath, true),
         Row::Separator,
         item(Action::Operations, offer.operations),
         Row::Separator,

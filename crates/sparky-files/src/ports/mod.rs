@@ -58,6 +58,8 @@ pub trait SortStore {
 pub trait FileClipboard {
     fn publish(&self, offer: &ClipOffer) -> io::Result<()>;
 
+    fn publish_text(&self, text: &str) -> io::Result<()>;
+
     fn clear(&self) -> io::Result<()>;
 
     fn read(&self) -> Pasted;
@@ -77,6 +79,8 @@ pub trait Disk {
     fn create_dir(&self, path: &Path) -> io::Result<()>;
 
     fn create_file(&self, path: &Path) -> io::Result<()>;
+
+    fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()>;
 
     fn relocate(&self, from: &Path, to: &Path) -> io::Result<()>;
 

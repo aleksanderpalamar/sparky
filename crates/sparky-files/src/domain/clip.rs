@@ -1,3 +1,4 @@
+use crate::domain::clip_content::Content;
 use std::path::PathBuf;
 
 use crate::domain::image::ImageMime;
@@ -32,6 +33,7 @@ pub struct ClipOffer {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pasted {
     Files(Clip),
+    Content(Content),
     Other,
     Unavailable,
 }

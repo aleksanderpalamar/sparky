@@ -329,3 +329,12 @@ passphrase = Senha
 passphrase-keys = Enter extrai · Esc cancela
 passphrase-needed = { $name } pede senha
 passphrase-wrong = Senha incorreta para { $name }
+menu-copy-path = Copiar caminho
+path-copied = { $count ->
+    [one] Caminho copiado
+   *[other] { $count } caminhos copiados
+  }
+pasted-image = Imagem colada
+pasted-video = Vídeo colado
+pasted-text = Texto colado
+pasted-as = Colado como { $name }

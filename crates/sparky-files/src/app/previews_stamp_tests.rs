@@ -56,6 +56,10 @@ impl Disk for ConsultasContadas {
         self.disco.create_file(path)
     }
 
+    fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.disco.write_new(path, bytes)
+    }
+
     fn relocate(&self, from: &Path, to: &Path) -> io::Result<()> {
         self.disco.relocate(from, to)
     }
