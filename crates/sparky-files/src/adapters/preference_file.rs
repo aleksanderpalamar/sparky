@@ -1,6 +1,9 @@
-use std::fs;
+use std::fs::{self, File, OpenOptions};
 use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use rustix::fs::{FlockOperation, flock};
 
 use sparky_config::{Editor, FileManager};
 
@@ -60,7 +63,12 @@ impl PreferenceStore for PreferenceFile {
     }
 
     fn save(&self, preferences: &Preferences) -> Result<(), String> {
-        let mut editor = Editor::parse(&self.read()?).map_err(|error| error.to_string())?;
+        let parent = self.file.parent().ok_or("invalid config directory")?;
+        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        let _lock = lock(&self.file)?;
+        let current = self.read()?;
+        sparky_config::parse_files(&current).map_err(|error| error.to_string())?;
+        let mut editor = Editor::parse(&current).map_err(|error| error.to_string())?;
         let section = self.section.name();
         editor.set_flag(
             section,
@@ -70,11 +78,15 @@ impl PreferenceStore for PreferenceFile {
         editor.set_flag(section, "single_click", preferences.click == Click::Single);
         editor.set_number(section, "zoom_grid", i32::from(preferences.zooms.grid));
         editor.set_number(section, "zoom_list", i32::from(preferences.zooms.list));
-        let parent = self.file.parent().ok_or("invalid config directory")?;
-        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-        let temporary = self.file.with_extension("toml.new");
-        fs::write(&temporary, editor.contents()).map_err(|error| error.to_string())?;
-        fs::rename(&temporary, &self.file).map_err(|error| error.to_string())
+        let mut staged =
+            tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+        staged
+            .write_all(editor.contents().as_bytes())
+            .map_err(|error| error.to_string())?;
+        staged
+            .persist(&self.file)
+            .map(drop)
+            .map_err(|error| error.to_string())
     }
 }
 
@@ -93,4 +105,15 @@ fn preferences(section: FileManager) -> Preferences {
             list: section.zoom_list.clamp(MIN, MAX),
         },
     }
+}
+
+fn lock(file: &Path) -> Result<File, String> {
+    let held = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(file.with_extension("toml.lock"))
+        .map_err(|error| error.to_string())?;
+    flock(&held, FlockOperation::LockExclusive).map_err(|error| error.to_string())?;
+    Ok(held)
 }
