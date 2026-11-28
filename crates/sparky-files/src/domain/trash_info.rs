@@ -26,6 +26,13 @@ fn encode(bytes: &[u8]) -> String {
         .collect()
 }
 
+pub fn deleted_at(record: &str) -> Option<NaiveDateTime> {
+    let value = record
+        .lines()
+        .find_map(|line| line.strip_prefix("DeletionDate="))?;
+    NaiveDateTime::parse_from_str(value.trim(), "%Y-%m-%dT%H:%M:%S").ok()
+}
+
 pub fn original_in(record: &str, topdir: Option<&Path>) -> io::Result<PathBuf> {
     let path = recorded(record)?;
     match (path.is_absolute(), topdir) {
@@ -94,6 +101,15 @@ mod tests {
     use super::{info, original, original_in};
     use chrono::NaiveDate;
     use std::path::Path;
+
+    #[test]
+    fn le_a_data_de_exclusao_do_registro() {
+        let record = "[Trash Info]\nPath=/tmp/a\nDeletionDate=2026-10-20T16:05:09\n";
+        let esperado = chrono::NaiveDate::from_ymd_opt(2026, 10, 20)
+            .and_then(|data| data.and_hms_opt(16, 5, 9));
+        assert_eq!(super::deleted_at(record), esperado);
+        assert_eq!(super::deleted_at("[Trash Info]\nPath=/tmp/a\n"), None);
+    }
 
     #[test]
     fn grava_o_caminho_codificado_e_a_data_da_exclusao() {

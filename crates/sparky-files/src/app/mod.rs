@@ -161,6 +161,8 @@ mod test_sources;
 #[cfg(test)]
 mod test_tasks;
 #[cfg(test)]
+mod trash_date_tests;
+#[cfg(test)]
 mod trash_sidebar_tests;
 #[cfg(test)]
 mod trash_tests;

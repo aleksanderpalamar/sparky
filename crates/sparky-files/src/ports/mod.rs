@@ -188,6 +188,10 @@ pub trait TrashStore: Send + Sync {
         None
     }
 
+    fn deleted(&self, _name: &OsStr) -> Option<SystemTime> {
+        None
+    }
+
     fn names(&self) -> io::Result<Vec<OsString>>;
 
     fn restore(&self, name: &OsStr) -> io::Result<PathBuf>;

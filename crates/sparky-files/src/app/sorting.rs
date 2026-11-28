@@ -1,13 +1,14 @@
+use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
 
 use fluent_bundle::FluentArgs;
 
 use crate::app::state::Files;
-use crate::domain::entry::Entry;
+use crate::domain::entry::{Entry, Meta};
 use crate::domain::order::{Order, SortDirection, SortKey};
 use crate::i18n;
-use crate::ports::Disk;
+use crate::ports::{Disk, TrashStore};
 
 impl Files {
     pub fn arrange(&mut self, order: Order) {
@@ -36,7 +37,34 @@ impl Files {
             chooser.keep(&mut entries);
         }
         let disk = self.services.disk.as_ref();
-        Ok(detailed(disk, path, order, entries))
+        Ok(match self.trash_at(path) {
+            Some(trash) => deletion_dated(disk, path, trash.as_ref(), entries),
+            None => detailed(disk, path, order, entries),
+        })
+    }
+}
+
+fn deletion_dated(
+    disk: &dyn Disk,
+    dir: &Path,
+    trash: &dyn TrashStore,
+    entries: Vec<Entry>,
+) -> Vec<Entry> {
+    entries
+        .into_iter()
+        .map(|mut entry| {
+            let size = entry_size(disk.detail(&dir.join(&entry.name)));
+            let modified = trash.deleted(OsStr::new(&entry.name));
+            entry.meta = Meta::Known { size, modified };
+            entry
+        })
+        .collect()
+}
+
+fn entry_size(meta: Meta) -> u64 {
+    match meta {
+        Meta::Known { size, .. } => size,
+        Meta::Pending => 0,
     }
 }
 

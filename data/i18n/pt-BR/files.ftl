@@ -346,3 +346,4 @@ recent-forget = Remover dos recentes
 recent-clear = Limpar recentes
 recent-forgotten = Removido dos recentes; o arquivo continua no lugar
 recent-cleared = Recentes limpos; os arquivos continuam no lugar
+deleted-on = Excluído em

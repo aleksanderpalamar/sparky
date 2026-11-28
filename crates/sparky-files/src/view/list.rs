@@ -90,9 +90,13 @@ fn entry_row<'a>(
 }
 
 fn titles(files: &Files) -> Element<'static, Message> {
+    let date_title = i18n::text(match files.in_trash() {
+        true => "deleted-on",
+        false => "modified",
+    });
     let order = files.listing.order();
     let skin = files.skin;
-    let title = |label: &'static str, key: SortKey, width: Length, align: Horizontal| {
+    let title = |label: &str, key: SortKey, width: Length, align: Horizontal| {
         let mark = match order.key == key {
             true => format!(" {}", arrow(order.direction)),
             false => String::new(),
@@ -113,7 +117,7 @@ fn titles(files: &Files) -> Element<'static, Message> {
             Horizontal::Right
         ),
         title(
-            "Modificado",
+            &date_title,
             SortKey::Modified,
             DATE_WIDTH.into(),
             Horizontal::Right

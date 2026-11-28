@@ -60,6 +60,7 @@ pub mod thumbnail_png;
 pub mod transfer;
 #[cfg(test)]
 mod transfer_tests;
+mod trash_files;
 pub mod tree;
 pub mod watch;
 #[cfg(test)]
