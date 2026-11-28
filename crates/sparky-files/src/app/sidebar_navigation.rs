@@ -18,6 +18,7 @@ impl Files {
     pub(super) fn show_sidebar(&mut self, page: SidebarLocation) -> bool {
         match self.services.sidebar.list(page) {
             Ok(items) => {
+                self.stop_search();
                 self.sidebar_items = items;
                 self.sidebar_page = Some(page);
                 self.network_uri = None;

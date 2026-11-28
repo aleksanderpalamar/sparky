@@ -39,6 +39,7 @@ pub mod previews;
 mod removal;
 mod reveal;
 pub mod search;
+mod search_scope;
 mod services;
 pub mod shell;
 mod sidebar_navigation;
@@ -111,6 +112,8 @@ mod removal_tests;
 mod restore_toast_tests;
 #[cfg(test)]
 mod reveal_tests;
+#[cfg(test)]
+mod search_scope_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]

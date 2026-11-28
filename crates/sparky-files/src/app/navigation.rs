@@ -53,6 +53,12 @@ impl Files {
             return;
         };
         let path = self.location.join(&entry.name);
+        if !self.services.disk.exists(&path) {
+            let name = entry.name.clone();
+            self.fail(crate::i18n::with("item-gone", "name", name));
+            self.refresh();
+            return;
+        }
         match entry.kind {
             Kind::Directory => {
                 self.go(path);
@@ -102,12 +108,12 @@ impl Files {
         if self.network_uri.is_some() {
             return;
         }
-        if let Some(page) = self.sidebar_page {
-            self.open_sidebar(page);
-            return;
-        }
         if self.search.is_some() {
             self.prune_search();
+            return;
+        }
+        if let Some(page) = self.sidebar_page {
+            self.open_sidebar(page);
             return;
         }
         match self.listed(&self.location) {

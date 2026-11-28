@@ -46,6 +46,7 @@ pub enum Action {
     OpenInNewWindow,
     Zoom(ZoomStep),
     Toggle(Preference),
+    OpenItemLocation,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -56,6 +57,7 @@ pub struct Offer {
     pub forward: bool,
     pub folders_first: bool,
     pub single_click: bool,
+    pub searching: bool,
 }
 
 pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
@@ -85,6 +87,9 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
         item(Action::OpenWith, true),
         Row::Separator,
     ];
+    if offer.searching {
+        rows.insert(2, item(Action::OpenItemLocation, true));
+    }
     if target == Target::Folder {
         rows.splice(
             2..2,

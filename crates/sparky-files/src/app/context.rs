@@ -95,6 +95,7 @@ impl Files {
             forward: self.history.next().is_some(),
             folders_first: self.preferences().is_on(Preference::FoldersFirst),
             single_click: self.preferences().is_on(Preference::SingleClick),
+            searching: self.search.is_some(),
         };
         context::entries(target, offer)
     }
@@ -126,6 +127,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::OpenInNewTab => files.open_in_new_tabs(),
         Action::Zoom(step) => files.zoom(step),
         Action::Toggle(preference) => files.toggle(preference),
+        Action::OpenItemLocation => files.reveal(&[path]),
         Action::OpenInNewWindow => files.open_in_new_windows(),
         Action::OpenWith => return files.begin_open_with(path),
         Action::Cut => files.cut(),

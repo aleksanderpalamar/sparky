@@ -57,6 +57,7 @@ pub enum Message {
     Place(usize),
     Sidebar(SidebarLocation),
     SidebarItem(usize),
+    RevealSidebarItem(usize),
     NetworkLoaded(String, Result<Vec<SidebarItem>, String>),
     FavoriteSelected,
     RemoveFavorite(usize),

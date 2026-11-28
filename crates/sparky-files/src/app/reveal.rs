@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use crate::app::context;
 use crate::app::state::Files;
 use crate::domain::listing::Hidden;
+use crate::domain::sidebar_location::SidebarTarget;
 
 impl Files {
     pub fn reveal(&mut self, items: &[PathBuf]) {
@@ -32,6 +33,16 @@ impl Files {
             self.listing.select_name(first);
         }
         self.follow();
+    }
+
+    pub fn reveal_sidebar_item(&mut self, index: usize) {
+        let target = self
+            .sidebar_items
+            .get(index)
+            .map(|item| item.target.clone());
+        if let Some(SidebarTarget::Local(path)) = target {
+            self.reveal(&[path]);
+        }
     }
 
     pub fn reveal_properties(&mut self, item: &Path) {

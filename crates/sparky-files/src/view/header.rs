@@ -12,10 +12,10 @@ use sparky_ui::style::{HEADER_HEIGHT, PADDING, SMALL_TEXT, SPACING, TITLE_SIZE};
 
 pub fn header(files: &Files) -> Element<'_, Message> {
     let skin = files.skin;
-    let label = if files.sidebar_page.is_some() {
-        crate::view::virtual_page::label(files)
-    } else if let Some(search) = &files.search {
+    let label = if let Some(search) = &files.search {
         crate::view::search_status::title(files, search)
+    } else if files.sidebar_page.is_some() {
+        crate::view::virtual_page::label(files)
     } else if files.in_trash() {
         i18n::text("trash")
     } else {
