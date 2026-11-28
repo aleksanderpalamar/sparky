@@ -4,6 +4,7 @@ use iced::Task;
 
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
+use crate::domain::archive::packing;
 use crate::domain::naming::valid;
 use crate::i18n;
 
@@ -30,7 +31,7 @@ impl Files {
 
     pub fn start_archive(&mut self, paths: Vec<PathBuf>, input: &str) -> Task<Message> {
         let name = input.trim();
-        if !valid(name) || !name.ends_with(".tar.gz") {
+        if !valid(name) || packing(name).is_none() {
             self.fail(i18n::text("archive-extension"));
             return Task::none();
         }
