@@ -14,6 +14,7 @@ use crate::domain::clip::{ClipOffer, Pasted};
 use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
+use crate::domain::order::{SortDirection, SortKey};
 use crate::domain::preferences::Preferences;
 use crate::domain::properties::Properties;
 use crate::domain::search::{Finish, Query};
@@ -52,7 +53,12 @@ pub trait PreferenceStore {
 
 pub trait SortStore {
     fn load(&self) -> Result<SortMemory, String>;
-    fn save(&self, memory: &SortMemory) -> Result<(), String>;
+    fn remember(
+        &self,
+        folder: &Path,
+        key: SortKey,
+        direction: SortDirection,
+    ) -> Result<SortMemory, String>;
 }
 
 pub trait FileClipboard {

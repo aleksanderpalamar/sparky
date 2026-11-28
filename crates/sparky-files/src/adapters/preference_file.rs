@@ -1,12 +1,11 @@
-use std::fs::{self, File, OpenOptions};
+use std::fs;
 use std::io::ErrorKind;
 use std::io::Write;
-use std::path::{Path, PathBuf};
-
-use rustix::fs::{FlockOperation, flock};
+use std::path::PathBuf;
 
 use sparky_config::{Editor, FileManager};
 
+use crate::adapters::file_lock::exclusive;
 use crate::domain::order::Folders;
 use crate::domain::preferences::{Click, Preferences};
 use crate::domain::zoom::{MAX, MIN, Zooms};
@@ -65,7 +64,7 @@ impl PreferenceStore for PreferenceFile {
     fn save(&self, preferences: &Preferences) -> Result<(), String> {
         let parent = self.file.parent().ok_or("invalid config directory")?;
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-        let _lock = lock(&self.file)?;
+        let _lock = exclusive(&self.file.with_extension("toml.lock"))?;
         let current = self.read()?;
         sparky_config::parse_files(&current).map_err(|error| error.to_string())?;
         let mut editor = Editor::parse(&current).map_err(|error| error.to_string())?;
@@ -105,15 +104,4 @@ fn preferences(section: FileManager) -> Preferences {
             list: section.zoom_list.clamp(MIN, MAX),
         },
     }
-}
-
-fn lock(file: &Path) -> Result<File, String> {
-    let held = OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .open(file.with_extension("toml.lock"))
-        .map_err(|error| error.to_string())?;
-    flock(&held, FlockOperation::LockExclusive).map_err(|error| error.to_string())?;
-    Ok(held)
 }

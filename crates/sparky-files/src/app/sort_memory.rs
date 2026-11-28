@@ -27,10 +27,13 @@ impl Files {
         if self.search.is_some() || self.sidebar_page.is_some() {
             return;
         }
-        self.sorts
-            .remember(self.location.clone(), order.key, order.direction);
-        if let Err(error) = self.services.sorts.save(&self.sorts) {
-            self.fail(error);
+        let remembered = self
+            .services
+            .sorts
+            .remember(&self.location, order.key, order.direction);
+        match remembered {
+            Ok(sorts) => self.sorts = sorts,
+            Err(error) => self.fail(error),
         }
     }
 }
