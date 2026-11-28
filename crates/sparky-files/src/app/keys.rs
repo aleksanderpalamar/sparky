@@ -49,6 +49,8 @@ pub enum Command {
     Forward,
     EditLocation,
     Complete(bool),
+    OpenInNewTab,
+    OpenInNewWindow,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,6 +111,8 @@ fn named_command(named: Named, modifiers: Modifiers) -> Option<Command> {
         Named::ArrowRight if modifiers.alt() => Some(Command::Forward),
         Named::Home if modifiers.alt() => Some(Command::Home),
         Named::Enter if modifiers.alt() => Some(Command::Properties),
+        Named::Enter if modifiers.control() => Some(Command::OpenInNewTab),
+        Named::Enter if modifiers.shift() => Some(Command::OpenInNewWindow),
         Named::Tab if modifiers.control() && modifiers.shift() => Some(Command::PreviousTab),
         Named::Tab if modifiers.control() => Some(Command::NextTab),
         Named::PageDown if modifiers.control() => Some(Command::NextTab),

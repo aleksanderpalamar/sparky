@@ -1,3 +1,4 @@
+use crate::domain::context_label::label;
 use crate::domain::tag_color::TagColor;
 
 pub const PALETTE_HEIGHT: f32 = 56.0;
@@ -39,6 +40,8 @@ pub enum Action {
     Back,
     Forward,
     EditLocation,
+    OpenInNewTab,
+    OpenInNewWindow,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,6 +114,12 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
         item(Action::OpenWith, true),
         Row::Separator,
     ];
+    if target == Target::Folder {
+        rows.splice(
+            2..2,
+            [Action::OpenInNewTab, Action::OpenInNewWindow].map(|action| item(action, true)),
+        );
+    }
     rows.extend(
         [Action::Cut, Action::Copy, Action::MoveTo, Action::CopyTo]
             .map(|action| item(action, true)),
@@ -152,33 +161,7 @@ fn background(offer: Offer) -> Vec<Row> {
 }
 
 fn item(action: Action, enabled: bool) -> Row {
-    let (label, shortcut) = match action {
-        Action::Open => ("menu-open", "Enter"),
-        Action::OpenWith => ("menu-open-with", ""),
-        Action::Cut => ("menu-cut", "Ctrl+X"),
-        Action::Copy => ("menu-copy", "Ctrl+C"),
-        Action::MoveTo => ("menu-move-to", ""),
-        Action::CopyTo => ("menu-copy-to", ""),
-        Action::Rename => ("menu-rename", "F2"),
-        Action::Compress => ("menu-compress", ""),
-        Action::Extract => ("menu-extract", "e"),
-        Action::Email => ("menu-email", ""),
-        Action::Trash => ("menu-trash", "Delete"),
-        Action::Delete => ("menu-delete", "Shift+Delete"),
-        Action::Properties => ("menu-properties", "Alt+Enter"),
-        Action::NewFolder => ("menu-new-folder", "Ctrl+Shift+N"),
-        Action::NewFile => ("menu-new-file", ""),
-        Action::Paste => ("menu-paste", "Ctrl+V"),
-        Action::SelectAll => ("menu-select-all", "Ctrl+A"),
-        Action::Restore => ("menu-restore", ""),
-        Action::RestoreAll => ("menu-restore-all", ""),
-        Action::Tag(Some(color)) => (color.label(), ""),
-        Action::Tag(None) => ("menu-no-color", ""),
-        Action::RemoveBookmark => ("menu-remove-bookmark", ""),
-        Action::Back => ("menu-back", "Alt+←"),
-        Action::Forward => ("menu-forward", "Alt+→"),
-        Action::EditLocation => ("menu-edit-location", "Ctrl+L"),
-    };
+    let (label, shortcut) = label(action);
     Row::Item {
         action,
         label,

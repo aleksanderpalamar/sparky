@@ -30,6 +30,7 @@ mod location;
 pub mod message;
 pub mod mode;
 pub mod navigation;
+mod open_new;
 pub mod open_with;
 pub mod popups;
 pub mod presentation;
@@ -88,6 +89,8 @@ mod menu_actions_tests;
 mod mtp_tests;
 #[cfg(test)]
 mod navigation_keys_tests;
+#[cfg(test)]
+mod open_new_tests;
 #[cfg(test)]
 mod open_with_tests;
 #[cfg(test)]
