@@ -128,6 +128,7 @@ impl Files {
         match result {
             Ok(items) => {
                 let left = self.here();
+                self.stop_search();
                 self.sidebar_items = items;
                 self.sidebar_page = Some(SidebarLocation::Network);
                 self.network_uri = Some(uri.to_owned());
