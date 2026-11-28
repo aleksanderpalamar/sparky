@@ -20,6 +20,7 @@ pub enum Mode {
     Location(Option<Completion>),
     ExtractTo(Vec<PathBuf>),
     Passphrase(Locked),
+    BookmarkLabel(PathBuf),
     ConfirmDelete(Vec<String>),
     ConfirmEmptyTrash(usize),
     Conflict(Pending),

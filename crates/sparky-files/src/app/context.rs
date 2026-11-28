@@ -73,7 +73,10 @@ pub fn choose(files: &mut Files, action: Action) -> Task<Message> {
     }
     if let Target::Bookmark(index) = menu.target {
         files.bookmark_action(index, action);
-        return Task::none();
+        return match files.mode {
+            Mode::BookmarkLabel(_) => prompt::focus(),
+            _ => Task::none(),
+        };
     }
     let path = menu
         .name
@@ -152,7 +155,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::RestoreAll => files.restore_all(),
         Action::Back => files.back(),
         Action::Forward => files.forward(),
-        Action::Tag(_) | Action::RemoveBookmark => {}
+        Action::Tag(_) | Action::RemoveBookmark | Action::RenameBookmark => {}
     }
     Task::none()
 }

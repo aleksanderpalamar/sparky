@@ -92,6 +92,17 @@ impl Bookmarks {
         Added::New
     }
 
+    pub fn relabel(&mut self, index: usize, label: &str) -> bool {
+        let label = Some(label.trim().to_owned()).filter(|label| !label.is_empty());
+        match self.0.get_mut(index) {
+            Some(bookmark) if bookmark.label != label => {
+                bookmark.label = label;
+                true
+            }
+            _ => false,
+        }
+    }
+
     pub fn paint(&mut self, index: usize, color: Option<TagColor>) -> bool {
         match self.0.get_mut(index) {
             Some(bookmark) if bookmark.color != color => {

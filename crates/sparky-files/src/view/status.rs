@@ -43,6 +43,11 @@ pub fn status(files: &Files) -> Element<'_, Message> {
             i18n::text("extract-to"),
             i18n::text("destination-hint"),
         ),
+        Mode::BookmarkLabel(_) => prompt(
+            files,
+            i18n::text("bookmark-label"),
+            i18n::text("bookmark-label-keys"),
+        ),
         Mode::Passphrase(_) => secret(
             files,
             i18n::text("passphrase"),

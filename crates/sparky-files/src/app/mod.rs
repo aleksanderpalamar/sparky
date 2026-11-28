@@ -3,6 +3,8 @@ mod background;
 pub mod batch;
 #[cfg(test)]
 mod bookmark_keys_tests;
+#[cfg(test)]
+mod bookmark_label_tests;
 mod bookmark_menu;
 #[cfg(test)]
 mod bookmark_menu_tests;

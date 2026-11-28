@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::app::state::{ContextMenu, Files, Mode};
 use crate::domain::bookmarks::Bookmark;
@@ -51,6 +51,15 @@ impl Files {
                     self.store_or_reload();
                 }
             }
+            Action::RenameBookmark => {
+                self.input = self
+                    .bookmarks
+                    .items
+                    .get(current)
+                    .map(Bookmark::name)
+                    .unwrap_or_default();
+                self.mode = Mode::BookmarkLabel(path);
+            }
             Action::RemoveBookmark => {
                 let Some(removed) = self.bookmarks.items.remove(current) else {
                     return;
@@ -60,6 +69,16 @@ impl Files {
                 }
             }
             _ => {}
+        }
+    }
+
+    pub(super) fn finish_bookmark_label(&mut self, path: PathBuf, input: &str) {
+        self.reload_bookmarks();
+        let Some(current) = self.bookmarks.items.find(&path) else {
+            return;
+        };
+        if self.bookmarks.items.relabel(current, input) {
+            self.store_or_reload();
         }
     }
 

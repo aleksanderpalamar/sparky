@@ -42,6 +42,7 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Operations => ("menu-operations", ""),
         Action::ExtractTo => ("menu-extract-to", ""),
         Action::CopyPath => ("menu-copy-path", "Ctrl+Shift+C"),
+        Action::RenameBookmark => ("menu-rename-bookmark", ""),
         Action::Typing(Typing::Shortcuts) => ("menu-typing-shortcuts", ""),
         Action::Typing(Typing::Search) => ("menu-typing-search", ""),
         Action::Typing(Typing::Path) => ("menu-typing-path", ""),

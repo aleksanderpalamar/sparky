@@ -338,3 +338,6 @@ pasted-image = Pasted image
 pasted-video = Pasted video
 pasted-text = Pasted text
 pasted-as = Pasted as { $name }
+menu-rename-bookmark = Rename bookmark...
+bookmark-label = Bookmark name
+bookmark-label-keys = Enter saves · empty restores the folder name · Esc cancels

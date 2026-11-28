@@ -338,3 +338,6 @@ pasted-image = Imagem colada
 pasted-video = Vídeo colado
 pasted-text = Texto colado
 pasted-as = Colado como { $name }
+menu-rename-bookmark = Renomear marcador...
+bookmark-label = Nome do marcador
+bookmark-label-keys = Enter salva · vazio volta ao nome da pasta · Esc cancela

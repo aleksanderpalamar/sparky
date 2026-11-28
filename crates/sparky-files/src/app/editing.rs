@@ -77,6 +77,7 @@ impl Files {
             Mode::Location(_) => return self.finish_location(&input),
             Mode::ExtractTo(archives) => return self.finish_extract_to(archives, &input),
             Mode::Passphrase(locked) => return self.finish_passphrase(locked, input),
+            Mode::BookmarkLabel(path) => self.finish_bookmark_label(path, &input),
             Mode::Compress(paths) => return self.start_archive(paths, &input),
             Mode::ConfirmDelete(names) => self.mode = Mode::ConfirmDelete(names),
             Mode::ConfirmEmptyTrash(count) => self.mode = Mode::ConfirmEmptyTrash(count),
@@ -126,6 +127,7 @@ impl Files {
             | Mode::Location(_)
             | Mode::ExtractTo(_)
             | Mode::Passphrase(_)
+            | Mode::BookmarkLabel(_)
             | Mode::ConfirmDelete(_)
             | Mode::ConfirmEmptyTrash(_)
             | Mode::Conflict(_) => {}
