@@ -1,4 +1,5 @@
 use crate::domain::grid::{Layout, ViewMode};
+use crate::domain::zoom::Zooms;
 use iced::widget::{button, container};
 use iced::{Background, Border, Color, Size};
 use sparky_theme::Skin;
@@ -13,21 +14,44 @@ pub const TILE_WIDTH: f32 = 112.0;
 pub const TILE_HEIGHT: f32 = 124.0;
 pub const SIZE_WIDTH: f32 = 90.0;
 pub const DATE_WIDTH: f32 = 140.0;
+pub const GRID_ICON: f32 = 56.0;
+pub const LIST_ICON: f32 = 22.0;
 const CHROME: f32 = HEADER_HEIGHT + ROW_HEIGHT + STATUS_HEIGHT;
 
-pub fn rows_for(height: f32) -> usize {
-    ((height - CHROME) / ROW_HEIGHT).floor().max(1.0) as usize
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Metrics {
+    pub tile_width: f32,
+    pub tile_height: f32,
+    pub grid_icon: f32,
+    pub row_height: f32,
+    pub list_icon: f32,
 }
 
-pub fn layout_for(mode: ViewMode, size: Size) -> Layout {
+pub fn metrics(zooms: Zooms) -> Metrics {
+    let grid_icon = GRID_ICON * zooms.scale(ViewMode::Grid);
+    let list_icon = LIST_ICON * zooms.scale(ViewMode::List);
+    Metrics {
+        tile_width: TILE_WIDTH + grid_icon - GRID_ICON,
+        tile_height: TILE_HEIGHT + grid_icon - GRID_ICON,
+        grid_icon,
+        row_height: ROW_HEIGHT + list_icon - LIST_ICON,
+        list_icon,
+    }
+}
+
+pub fn rows_for(height: f32, row_height: f32) -> usize {
+    ((height - CHROME) / row_height).floor().max(1.0) as usize
+}
+
+pub fn layout_for(mode: ViewMode, size: Size, metrics: Metrics) -> Layout {
     if mode == ViewMode::List {
-        return Layout::new(1, rows_for(size.height));
+        return Layout::new(1, rows_for(size.height, metrics.row_height));
     }
     let width = (size.width - SIDEBAR_WIDTH - PADDING * 2.0).max(1.0);
     let height = (size.height - HEADER_HEIGHT - STATUS_HEIGHT - PADDING * 2.0).max(1.0);
     Layout::new(
-        ((width + SPACING) / (TILE_WIDTH + SPACING)).floor() as usize,
-        ((height + SPACING) / (TILE_HEIGHT + SPACING)).floor() as usize,
+        ((width + SPACING) / (metrics.tile_width + SPACING)).floor() as usize,
+        ((height + SPACING) / (metrics.tile_height + SPACING)).floor() as usize,
     )
 }
 
@@ -63,16 +87,43 @@ pub fn danger(skin: Skin, status: button::Status) -> button::Style {
 
 #[cfg(test)]
 mod tests {
-    use super::{CHROME, ROW_HEIGHT, rows_for};
+    use super::{CHROME, ROW_HEIGHT, layout_for, metrics, rows_for};
+    use crate::domain::grid::ViewMode;
+    use crate::domain::zoom::Zooms;
+    use iced::Size;
 
     #[test]
     fn as_linhas_cabem_no_que_sobra_da_janela() {
-        assert_eq!(rows_for(CHROME + ROW_HEIGHT * 10.0 + 5.0), 10);
+        assert_eq!(rows_for(CHROME + ROW_HEIGHT * 10.0 + 5.0, ROW_HEIGHT), 10);
+    }
+
+    #[test]
+    fn zoom_da_grade_muda_so_a_grade_e_o_da_lista_so_a_lista() {
+        let size = Size::new(1000.0, 640.0);
+        let padrao = metrics(Zooms::default());
+        let grade = metrics(Zooms {
+            grid: 200,
+            list: 100,
+        });
+        assert!(grade.grid_icon > padrao.grid_icon);
+        assert_eq!(grade.row_height, padrao.row_height);
+        let antes = layout_for(ViewMode::Grid, size, padrao);
+        let depois = layout_for(ViewMode::Grid, size, grade);
+        assert!(depois.columns < antes.columns);
+        let lista = metrics(Zooms {
+            grid: 100,
+            list: 50,
+        });
+        assert!(
+            layout_for(ViewMode::List, size, lista).rows
+                > layout_for(ViewMode::List, size, padrao).rows
+        );
+        assert_eq!(lista.tile_width, padrao.tile_width);
     }
 
     #[test]
     fn janela_minuscula_ainda_mostra_uma_linha() {
-        assert_eq!(rows_for(10.0), 1);
+        assert_eq!(rows_for(10.0, ROW_HEIGHT), 1);
     }
 
     #[test]

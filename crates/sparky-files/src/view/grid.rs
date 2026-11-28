@@ -8,11 +8,12 @@ use crate::domain::drop::DropTarget;
 use crate::domain::entry::Entry;
 use crate::i18n;
 use crate::view::icon::entry_icon;
-use crate::view::style::TILE_HEIGHT;
+use crate::view::style::metrics;
 use sparky_ui::style::{self, Highlight, PADDING, SPACING, TEXT_SIZE};
 use sparky_ui::wheel;
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
+    let tile_height = metrics(files.zooms).tile_height;
     let range = files
         .layout
         .range(files.viewport.top(), files.listing.len());
@@ -47,13 +48,14 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
             .height(Length::Fill)
             .padding(PADDING),
     )
-    .on_scroll(|delta| Message::Scrolled(wheel::rows(delta, TILE_HEIGHT + SPACING)))
+    .on_scroll(move |delta| Message::Scrolled(wheel::rows(delta, tile_height + SPACING)))
     .on_right_press(Message::ContextBackground)
     .into()
 }
 
 fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Message> {
     let skin = files.skin;
+    let size = metrics(files.zooms);
     let highlight = Highlight::when(
         index == files.listing.cursor() || files.is_drop_target(DropTarget::Entry(index)),
     );
@@ -80,14 +82,14 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
         .height(42.0)
         .align_x(Horizontal::Center)
         .wrapping(iced::widget::text::Wrapping::WordOrGlyph);
-    let body = column![entry_icon(files, entry, place, 56.0), label]
+    let body = column![entry_icon(files, entry, place, size.grid_icon), label]
         .align_x(Horizontal::Center)
         .spacing(6.0)
         .width(Length::Fill);
     let cell = container(body)
         .padding([8.0, 4.0])
         .width(Length::FillPortion(1))
-        .height(TILE_HEIGHT)
+        .height(size.tile_height)
         .align_y(Vertical::Center)
         .clip(true)
         .style(move |_| style::row(skin, highlight));

@@ -177,3 +177,13 @@ fn seletor_aceita_shift_e_setas_para_marcar_intervalo() {
     );
     assert_eq!(cena.files.listing.marked_count(), 2);
 }
+
+#[test]
+fn seletor_aceita_o_zoom_pelo_teclado() {
+    let (mut cena, _) = cena(abrir(), Vec::new());
+    mandar(
+        &mut cena,
+        Message::Key(Key::Character("=".into()), Modifiers::CTRL),
+    );
+    assert_eq!(cena.files.zooms.grid, 125);
+}

@@ -1,5 +1,6 @@
 use crate::domain::context_label::label;
 use crate::domain::tag_color::TagColor;
+use crate::domain::zoom::ZoomStep;
 
 pub const PALETTE_HEIGHT: f32 = 56.0;
 
@@ -42,6 +43,7 @@ pub enum Action {
     EditLocation,
     OpenInNewTab,
     OpenInNewWindow,
+    Zoom(ZoomStep),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,6 +157,10 @@ fn background(offer: Offer) -> Vec<Row> {
         Row::Separator,
         item(Action::Paste, offer.clip),
         item(Action::SelectAll, offer.entries),
+        Row::Separator,
+        item(Action::Zoom(ZoomStep::In), true),
+        item(Action::Zoom(ZoomStep::Reset), true),
+        item(Action::Zoom(ZoomStep::Out), true),
         Row::Separator,
         item(Action::Properties, true),
     ]

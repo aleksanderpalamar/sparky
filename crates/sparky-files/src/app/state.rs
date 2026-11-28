@@ -32,6 +32,7 @@ use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::tabs::Tabs;
 use crate::domain::toast::Toast;
 use crate::domain::undo::Journal;
+use crate::domain::zoom::Zooms;
 use crate::ports::TrashStore;
 
 pub struct Files {
@@ -70,6 +71,7 @@ pub struct Files {
     pub gesture: Gesture,
     pub held: Override,
     pub keys: Modifiers,
+    pub zooms: Zooms,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -124,6 +126,7 @@ impl Files {
             gesture: Gesture::Idle,
             held: Override::None,
             keys: Modifiers::empty(),
+            zooms: Zooms::default(),
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),

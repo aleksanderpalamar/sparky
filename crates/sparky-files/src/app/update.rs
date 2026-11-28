@@ -27,9 +27,7 @@ pub fn update(files: &mut Files, message: Message) -> Task<Message> {
 fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
     match message {
         Message::Palette(palette) => files.skin = sparky_theme::Skin::new(palette),
-        Message::Scrolled(lines) => files
-            .viewport
-            .scroll(lines, files.layout.row_count(files.listing.len())),
+        Message::Scrolled(lines) => files.scrolled(lines),
         Message::Pointer(point) => return files.pointer_at(point),
         Message::Released => return files.release_all(),
         Message::Hover(target) => files.hovered(target),

@@ -1,4 +1,5 @@
 use crate::domain::context::Action;
+use crate::domain::zoom::ZoomStep;
 
 pub fn label(action: Action) -> (&'static str, &'static str) {
     match action {
@@ -29,5 +30,8 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::EditLocation => ("menu-edit-location", "Ctrl+L"),
         Action::OpenInNewTab => ("menu-open-in-new-tab", "Ctrl+Enter"),
         Action::OpenInNewWindow => ("menu-open-in-new-window", "Shift+Enter"),
+        Action::Zoom(ZoomStep::In) => ("menu-zoom-in", "Ctrl+="),
+        Action::Zoom(ZoomStep::Reset) => ("menu-zoom-reset", "Ctrl+0"),
+        Action::Zoom(ZoomStep::Out) => ("menu-zoom-out", "Ctrl+-"),
     }
 }
