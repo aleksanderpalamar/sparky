@@ -72,9 +72,18 @@ fn destination(clip: &Clip) -> String {
 
 pub fn conflict(pending: &Pending) -> String {
     let mut args = FluentArgs::new();
+    let index = pending.decided.len();
     args.set("count", pending.names.len());
-    args.set("name", pending.names.first().cloned().unwrap_or_default());
-    i18n::message("conflict-question", Some(&args))
+    args.set("index", index + 1);
+    args.set(
+        "name",
+        pending.names.get(index).cloned().unwrap_or_default(),
+    );
+    let key = match pending.names.len() {
+        1 => "conflict-question",
+        _ => "conflict-item",
+    };
+    i18n::message(key, Some(&args))
 }
 
 pub fn progress(job: &Job) -> String {

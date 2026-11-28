@@ -111,3 +111,60 @@ fn barra_de_status_mostra_o_andamento() {
     };
     assert_eq!(progress(&job), "Movendo 1 de 2 · 50% · Esc cancela");
 }
+
+fn dois_conflitos() -> (Cena, PathBuf) {
+    let mut cena = Cena::nova();
+    let fotos = cena.work().join("Fotos");
+    fs::write(cena.work().join("b.txt"), "nova b").unwrap();
+    fs::write(fotos.join("a.txt"), "antiga a").unwrap();
+    fs::write(fotos.join("b.txt"), "antiga b").unwrap();
+    let clip = Clip::Copy(vec![cena.work().join("a.txt"), cena.work().join("b.txt")]);
+    let task = cena.files.transfer(clip, fotos.clone());
+    concluir(&mut cena.files, task, 100);
+    (cena, fotos)
+}
+
+#[test]
+fn cada_conflito_recebe_a_propria_decisao() {
+    let (mut cena, fotos) = dois_conflitos();
+    assert!(progress_conflito(&cena).contains("a.txt"));
+    cena.tecla("s");
+    assert!(matches!(cena.files.mode, Mode::Conflict(_)));
+    assert!(progress_conflito(&cena).contains("b.txt"));
+    cena.tecla_concluida("p");
+    assert_eq!(fs::read_to_string(fotos.join("a.txt")).unwrap(), "oi");
+    assert_eq!(fs::read_to_string(fotos.join("b.txt")).unwrap(), "antiga b");
+}
+
+#[test]
+fn maiuscula_aplica_a_decisao_aos_restantes() {
+    let (mut cena, fotos) = dois_conflitos();
+    cena.tecla_concluida("M");
+    assert_eq!(cena.files.mode, Mode::Browse);
+    assert_eq!(fs::read_to_string(fotos.join("a.txt")).unwrap(), "antiga a");
+    assert_eq!(
+        fs::read_to_string(fotos.join("a (cópia).txt")).unwrap(),
+        "oi"
+    );
+    assert_eq!(
+        fs::read_to_string(fotos.join("b (cópia).txt")).unwrap(),
+        "nova b"
+    );
+}
+
+#[test]
+fn esc_no_meio_das_decisoes_nao_copia_nada() {
+    let (mut cena, fotos) = dois_conflitos();
+    cena.tecla("s");
+    cena.mandar(Message::Escape);
+    assert_eq!(cena.files.mode, Mode::Browse);
+    assert!(cena.files.jobs.is_empty());
+    assert_eq!(fs::read_to_string(fotos.join("a.txt")).unwrap(), "antiga a");
+}
+
+fn progress_conflito(cena: &Cena) -> String {
+    match &cena.files.mode {
+        Mode::Conflict(pending) => crate::view::status::conflict(pending),
+        _ => String::new(),
+    }
+}

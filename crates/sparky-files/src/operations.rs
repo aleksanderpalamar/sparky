@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -8,39 +7,11 @@ use crate::domain::entry::Kind;
 use crate::domain::naming::{Creation, creation, free_name, valid};
 use crate::domain::transfer::{Action, Conflict, Step};
 use crate::domain::undo::TrashEntry;
-use crate::i18n;
 use crate::ports::Disk;
 
-#[derive(Debug)]
-pub enum Failure {
-    InvalidName,
-    AlreadyExists(String),
-    IntoItself(String),
-    Io { name: String, source: io::Error },
-}
+mod failure;
 
-impl fmt::Display for Failure {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Failure::InvalidName => write!(formatter, "{}", i18n::text("invalid-name")),
-            Failure::AlreadyExists(name) => {
-                write!(
-                    formatter,
-                    "{}",
-                    i18n::with("item-exists", "name", name.clone())
-                )
-            }
-            Failure::IntoItself(name) => {
-                write!(
-                    formatter,
-                    "{}",
-                    i18n::with("into-itself", "name", name.clone())
-                )
-            }
-            Failure::Io { name, source } => write!(formatter, "{name}: {source}"),
-        }
-    }
-}
+pub use failure::Failure;
 
 pub struct Planned {
     pub steps: Vec<Step>,
@@ -65,6 +36,15 @@ pub fn plan(
     disk: &dyn Disk,
     conflict: Conflict,
 ) -> Result<Planned, Failure> {
+    plan_by(clip, into, disk, &|_| conflict)
+}
+
+pub fn plan_by(
+    clip: &Clip,
+    into: &Path,
+    disk: &dyn Disk,
+    choose: &dyn Fn(&str) -> Conflict,
+) -> Result<Planned, Failure> {
     let resolved_into = disk.canonicalize(into).map_err(failed("destino"))?;
     let mut planned = Planned {
         steps: Vec::new(),
@@ -85,7 +65,7 @@ pub fn plan(
         };
         let taken =
             |candidate: &str| chosen.contains(candidate) || disk.exists(&into.join(candidate));
-        let (target, replace) = match (taken(&name), same, conflict) {
+        let (target, replace) = match (taken(&name), same, choose(&name)) {
             (false, _, _) => (name.clone(), false),
             (true, true, _) | (true, _, Conflict::KeepBoth) => (free_name(&name, taken), false),
             (true, false, Conflict::Skip) => {

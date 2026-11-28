@@ -321,3 +321,4 @@ history-failed = { $kind } failed on { $name }: { $error }
 jobs-pause = Pause
 jobs-resume = Resume
 job-paused = Paused · { $progress }
+conflict-item = { $name } already exists ({ $index } of { $count }) · Enter or m keeps both · s replaces · p skips · uppercase applies to the rest · Esc cancels
