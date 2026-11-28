@@ -14,6 +14,7 @@ fn mudadas() -> Preferences {
             grid: 150,
             list: 75,
         },
+        typing: crate::domain::typing::Typing::Path,
     }
 }
 

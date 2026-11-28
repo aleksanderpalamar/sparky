@@ -11,6 +11,7 @@ impl Files {
             folders: self.folders,
             click: self.click,
             zooms: self.zooms,
+            typing: self.typing,
         }
     }
 
@@ -25,6 +26,7 @@ impl Files {
                 self.folders = preferences.folders;
                 self.click = preferences.click;
                 self.zooms = preferences.zooms;
+                self.typing = preferences.typing;
                 self.align_folders();
             }
             Err(error) => self.fail(error),

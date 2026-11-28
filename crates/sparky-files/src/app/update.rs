@@ -130,6 +130,9 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
     if context::is_open(files) {
         return Task::none();
     }
+    if let Some(task) = files.typed_key(key, modifiers) {
+        return task;
+    }
     let command = match &files.mode {
         Mode::Browse => keys::browse(key, modifiers),
         Mode::Filter => keys::filtering(key),

@@ -36,7 +36,7 @@ mod screen_tests;
 pub use action::{Action, Bind};
 pub use dock::Dock;
 pub use edit::Editor;
-pub use file_manager::{FileManager, FilesConfig, files_path, parse_files};
+pub use file_manager::{FileManager, FilesConfig, Typing, files_path, parse_files};
 pub use load::{ConfigError, parse, path};
 pub use lock::Lock;
 pub use output::{OutputRule, OutputScale, rule_for, scale_for};

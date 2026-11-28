@@ -1,4 +1,5 @@
 use crate::domain::order::Folders;
+use crate::domain::typing::Typing;
 use crate::domain::zoom::Zooms;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -19,6 +20,7 @@ pub struct Preferences {
     pub folders: Folders,
     pub click: Click,
     pub zooms: Zooms,
+    pub typing: Typing,
 }
 
 impl Preferences {

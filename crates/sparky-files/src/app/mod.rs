@@ -49,6 +49,7 @@ pub mod state;
 pub mod tabs;
 pub mod transfer;
 pub mod trash;
+mod typing;
 mod undo;
 pub mod update;
 mod virtual_commands;
@@ -136,6 +137,8 @@ mod test_tasks;
 mod trash_sidebar_tests;
 #[cfg(test)]
 mod trash_tests;
+#[cfg(test)]
+mod typing_tests;
 #[cfg(test)]
 mod undo_tests;
 #[cfg(test)]
