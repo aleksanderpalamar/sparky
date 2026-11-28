@@ -6,8 +6,8 @@ use sparky_theme::Skin;
 
 use crate::domain::places::Place;
 use crate::ports::{
-    Archiver, BookmarkStore, Disk, Dragger, FileClipboard, Finder, IconSource, Measurer, Opener,
-    PictureSource, PreferenceStore, SidebarSource, SortStore, ThumbnailSource, Transfer,
+    Archiver, BookmarkStore, Disk, Dragger, FileClipboard, Finder, Hasher, IconSource, Measurer,
+    Opener, PictureSource, PreferenceStore, SidebarSource, SortStore, ThumbnailSource, Transfer,
     TrashDisks, TrashStore,
 };
 
@@ -20,6 +20,7 @@ pub struct Services {
     pub thumbnails: Arc<dyn ThumbnailSource>,
     pub pictures: Arc<dyn PictureSource>,
     pub measurer: Arc<dyn Measurer>,
+    pub hasher: Arc<dyn Hasher>,
     pub trash: Arc<dyn TrashStore>,
     pub clipboard: Box<dyn FileClipboard>,
     pub sidebar: Arc<dyn SidebarSource>,

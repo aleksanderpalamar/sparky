@@ -145,6 +145,10 @@ pub trait ThumbnailSource: Send + Sync {
     fn load(&self, path: &Path) -> Option<Thumbnail>;
 }
 
+pub trait Hasher: Send + Sync {
+    fn sha256(&self, path: &Path, cancel: &AtomicBool) -> io::Result<String>;
+}
+
 pub trait Measurer: Send + Sync {
     fn measure(&self, roots: &[PathBuf], cancel: &AtomicBool) -> Contents;
 }

@@ -12,6 +12,7 @@ use super::test_sources::{
     AreaFalsa, ArquivosComprimidos, ArrastoFalso, NoDiskTrashes, NoIcons, NoVolumes,
 };
 use crate::adapters::bookmark_file::BookmarkFile;
+use crate::adapters::checksum::Sha256Hasher;
 use crate::adapters::finder::TreeFinder;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::local_disk::LocalDisk;
@@ -128,6 +129,7 @@ fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoF
         thumbnails: Arc::new(FileThumbnail),
         pictures: Arc::new(FileThumbnail),
         measurer: Arc::new(DiskMeasure),
+        hasher: Arc::new(Sha256Hasher),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(NoDiskTrashes),
         finder: Arc::new(TreeFinder::new(100)),

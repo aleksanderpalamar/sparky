@@ -299,3 +299,5 @@ contents-partial = { $count } items, { $size } (some not accessible)
 created = Created
 accessed = Accessed
 selected-items = { $count } items selected
+checksum = SHA-256
+checksum-calculate = Calculate

@@ -8,7 +8,7 @@ use sparky_theme::Skin;
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::entry::Kind;
-use crate::domain::properties::{Contents, Properties};
+use crate::domain::properties::{Checksum, Contents, Properties};
 use crate::domain::size::human;
 use crate::i18n;
 
@@ -41,6 +41,10 @@ fn pane(skin: Skin, details: &Properties) -> Element<'static, Message> {
         .fold(column![heading].spacing(10), |content, (label, value)| {
             content.push(field(skin, i18n::text(label), value))
         });
+    let content = match checksum(skin, &details.checksum) {
+        Some(line) => content.push(line),
+        None => content,
+    };
     container(content)
         .width(480)
         .padding(16)
@@ -121,5 +125,23 @@ fn contents(contents: Contents) -> String {
             };
             i18n::message(key, Some(&args))
         }
+    }
+}
+
+fn checksum(skin: Skin, checksum: &Checksum) -> Option<Element<'static, Message>> {
+    let label = i18n::text("checksum");
+    match checksum {
+        Checksum::None => None,
+        Checksum::Available => Some(
+            row![
+                text(label).size(12).color(skin.dark_foreground).width(110),
+                button(text(i18n::text("checksum-calculate")).size(12))
+                    .on_press(Message::CalculateChecksum),
+            ]
+            .spacing(8)
+            .into(),
+        ),
+        Checksum::Calculating => Some(field(skin, label, i18n::text("counting"))),
+        Checksum::Done(sum) | Checksum::Failed(sum) => Some(field(skin, label, sum.clone())),
     }
 }

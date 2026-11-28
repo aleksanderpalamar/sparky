@@ -16,6 +16,15 @@ pub enum Contents {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Checksum {
+    None,
+    Available,
+    Calculating,
+    Done(String),
+    Failed(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Properties {
     pub path: PathBuf,
     pub kind: Kind,
@@ -26,6 +35,7 @@ pub struct Properties {
     pub permissions: u32,
     pub selected: usize,
     pub contents: Contents,
+    pub checksum: Checksum,
 }
 
 impl Properties {
@@ -40,6 +50,7 @@ impl Properties {
             permissions: 0,
             selected,
             contents: Contents::Counting,
+            checksum: Checksum::None,
         }
     }
 }

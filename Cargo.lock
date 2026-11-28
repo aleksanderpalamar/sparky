@@ -5141,6 +5141,7 @@ dependencies = [
  "quick-xml",
  "rustix 1.1.5",
  "serde_json",
+ "sha2",
  "sparky-config",
  "sparky-i18n",
  "sparky-ipc",

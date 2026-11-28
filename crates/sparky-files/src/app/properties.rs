@@ -63,6 +63,7 @@ impl Files {
     }
 
     pub fn stop_measure(&mut self) {
+        self.stop_hashing();
         if let Some(measure) = self.measure.take() {
             measure.cancel.store(true, Ordering::SeqCst);
         }
