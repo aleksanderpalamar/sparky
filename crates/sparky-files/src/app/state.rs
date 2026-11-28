@@ -14,6 +14,7 @@ use sparky_ui::viewport::Viewport;
 use crate::app::bookmarks::BookmarkBar;
 use crate::app::chooser::Chooser;
 use crate::app::drop::Gesture;
+use crate::app::gallery::Gallery;
 use crate::app::jobs::Job;
 pub use crate::app::mode::Mode;
 use crate::app::previews::Previews;
@@ -82,6 +83,7 @@ pub struct Files {
     pub typing: Typing,
     pub prefix: String,
     pub prefix_at: Option<Instant>,
+    pub gallery: Option<Gallery>,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -143,6 +145,7 @@ impl Files {
             typing: Typing::Shortcuts,
             prefix: String::new(),
             prefix_at: None,
+            gallery: None,
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),

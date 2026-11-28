@@ -88,6 +88,9 @@ impl Files {
         if self.cancel_drag() || self.cancel_reorder() {
             return;
         }
+        if self.gallery.take().is_some() {
+            return;
+        }
         if self.open_with.take().is_some() {
             return;
         }

@@ -21,6 +21,7 @@ pub mod editing;
 mod empty_trash;
 pub mod events;
 pub mod extraction;
+mod gallery;
 mod handoff;
 mod history;
 mod job_report;
@@ -77,6 +78,8 @@ mod extract_tests;
 mod files_tests;
 #[cfg(test)]
 mod folder_change_tests;
+#[cfg(test)]
+mod gallery_tests;
 #[cfg(test)]
 mod handoff_tests;
 #[cfg(test)]

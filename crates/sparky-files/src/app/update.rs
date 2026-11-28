@@ -43,11 +43,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::ContextEntry(index) => context::entry(files, index),
         Message::ContextBackground => context::background(files),
         Message::ContextBookmark(index) => files.open_bookmark_menu(index),
-        Message::ContextDismiss => {
-            files.context = None;
-            files.details = None;
-            files.open_with = None;
-        }
+        Message::ContextDismiss => context::dismiss(files),
+        Message::Gallery(event) => return files.gallery_event(event),
         Message::OpenWithChoice(id) => files.open_with_choice(&id),
         Message::OpenWithSelect(id) => files.open_with_select(id),
         Message::OpenWithQuery(query) => files.open_with_query(query),
@@ -123,9 +120,8 @@ fn apply(files: &mut Files, message: Message) {
 }
 
 fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Message> {
-    if files.open_with.is_some() {
-        files.open_with_key(key);
-        return Task::none();
+    if let Some(task) = files.modal_key(key) {
+        return task;
     }
     if context::is_open(files) {
         return Task::none();

@@ -42,6 +42,9 @@ pub fn menu(files: &Files) -> Option<Menu> {
 }
 
 pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Message> {
+    if files.gallery.is_some() {
+        return crate::view::gallery::layer(files, base);
+    }
     if files.open_with.is_some() {
         return crate::view::open_with::layer(files, base);
     }

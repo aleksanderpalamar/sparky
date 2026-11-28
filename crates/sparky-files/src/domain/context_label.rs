@@ -38,6 +38,7 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Toggle(Preference::FoldersFirst) => ("menu-folders-first", ""),
         Action::Toggle(Preference::SingleClick) => ("menu-single-click", ""),
         Action::OpenItemLocation => ("open-item-location", ""),
+        Action::Gallery => ("menu-gallery", ""),
         Action::Typing(Typing::Shortcuts) => ("menu-typing-shortcuts", ""),
         Action::Typing(Typing::Search) => ("menu-typing-search", ""),
         Action::Typing(Typing::Path) => ("menu-typing-path", ""),

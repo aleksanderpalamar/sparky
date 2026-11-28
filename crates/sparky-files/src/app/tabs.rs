@@ -126,6 +126,7 @@ impl Files {
         self.context = None;
         self.details = None;
         self.open_with = None;
+        self.gallery = None;
         self.refresh();
         self.resize(self.size);
     }
