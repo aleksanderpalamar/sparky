@@ -26,7 +26,9 @@ use crate::domain::grid::{Layout, ViewMode};
 use crate::domain::history::{History, Visit};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Listing;
+use crate::domain::order::Folders;
 use crate::domain::places::Place;
+use crate::domain::preferences::Click;
 use crate::domain::properties::Properties;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::tabs::Tabs;
@@ -72,6 +74,8 @@ pub struct Files {
     pub held: Override,
     pub keys: Modifiers,
     pub zooms: Zooms,
+    pub folders: Folders,
+    pub click: Click,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -127,6 +131,8 @@ impl Files {
             held: Override::None,
             keys: Modifiers::empty(),
             zooms: Zooms::default(),
+            folders: Folders::First,
+            click: Click::Double,
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),
@@ -137,6 +143,7 @@ impl Files {
             skin: setup.skin,
             services,
         };
+        files.apply_preferences();
         files.go(setup.start);
         files.reload_bookmarks();
         files

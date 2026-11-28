@@ -78,17 +78,24 @@ fn menu_pane(
 }
 
 fn menu_row(skin: Skin, entry: Row) -> Element<'static, Message> {
-    let Row::Item {
-        action,
-        label,
-        shortcut,
-        enabled,
-    } = entry
-    else {
-        return container(rule::horizontal(1))
-            .height(10)
-            .center_y(10)
-            .into();
+    let (action, label, shortcut, enabled) = match entry {
+        Row::Item {
+            action,
+            label,
+            shortcut,
+            enabled,
+        } => (action, label, shortcut, enabled),
+        Row::Check {
+            action,
+            label,
+            checked,
+        } => (action, label, if checked { "✓" } else { "" }, true),
+        Row::Palette | Row::Separator => {
+            return container(rule::horizontal(1))
+                .height(10)
+                .center_y(10)
+                .into();
+        }
     };
     let color = if enabled {
         skin.foreground

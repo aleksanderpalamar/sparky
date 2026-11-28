@@ -132,3 +132,36 @@ fn escolher_o_mesmo_criterio_inverte_e_outro_comeca_crescente() {
         Order::new(SortKey::Name, SortDirection::Ascending)
     );
 }
+
+#[test]
+fn sem_pastas_primeiro_tudo_se_mistura_pelo_nome() {
+    use super::order::Folders;
+    let mut entries = amostra();
+    let order = Order::default().with_folders(Folders::Mixed);
+    sort(&mut entries, order);
+    assert_eq!(
+        nomes(&entries),
+        ["a 2.jpg", "a 10.png", "alfa", "b.txt", "leia-me", "Zeta"]
+    );
+}
+
+#[test]
+fn sem_pastas_primeiro_por_tamanho_as_pastas_vao_para_o_fim() {
+    use super::order::Folders;
+    let mut entries = amostra();
+    let order = Order::new(SortKey::Size, SortDirection::Ascending).with_folders(Folders::Mixed);
+    sort(&mut entries, order);
+    assert_eq!(
+        nomes(&entries),
+        ["a 10.png", "leia-me", "a 2.jpg", "b.txt", "alfa", "Zeta"]
+    );
+}
+
+#[test]
+fn trocar_a_coluna_mantem_a_opcao_de_pastas() {
+    use super::order::Folders;
+    let order = Order::default().with_folders(Folders::Mixed);
+    assert_eq!(order.choose(SortKey::Size).folders, Folders::Mixed);
+    assert_eq!(order.next_key().folders, Folders::Mixed);
+    assert_eq!(order.reversed().folders, Folders::Mixed);
+}

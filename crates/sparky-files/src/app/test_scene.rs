@@ -1,8 +1,5 @@
-use std::cell::RefCell;
 use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 use std::sync::Arc;
 
 use iced::keyboard::key::Named;
@@ -10,6 +7,7 @@ use iced::keyboard::{Key, Modifiers};
 use sparky_theme::Skin;
 use tempfile::TempDir;
 
+use super::test_opener::Abertos;
 use super::test_sources::{
     AreaFalsa, ArquivosComprimidos, ArrastoFalso, NoDiskTrashes, NoIcons, NoVolumes,
 };
@@ -17,61 +15,14 @@ use crate::adapters::bookmark_file::BookmarkFile;
 use crate::adapters::finder::TreeFinder;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::local_disk::LocalDisk;
+use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::thumbnail::FileThumbnail;
 use crate::adapters::transfer::LocalTransfer;
 use crate::app::message::Message;
 use crate::app::state::{Files, Services, Setup};
 use crate::app::update::update;
-use crate::domain::application::{AppChoices, Application, Remember};
-use crate::ports::Opener;
-
-type Escolhas = Rc<RefCell<Vec<(String, Remember)>>>;
-
-#[derive(Clone, Default)]
-struct Abertos(
-    Rc<RefCell<Vec<PathBuf>>>,
-    Escolhas,
-    Rc<RefCell<Vec<PathBuf>>>,
-);
-
-fn aplicativo(id: &str, name: &str) -> Application {
-    Application {
-        id: id.to_owned(),
-        name: name.to_owned(),
-        icon: None,
-    }
-}
-
-impl Opener for Abertos {
-    fn open(&self, path: &Path) -> io::Result<()> {
-        self.0.borrow_mut().push(path.to_path_buf());
-        Ok(())
-    }
-
-    fn applications(&self, _path: &Path) -> AppChoices {
-        AppChoices {
-            kind: "Texto".to_owned(),
-            recommended: vec![aplicativo("teste.desktop", "Teste")],
-            others: vec![aplicativo("outro.desktop", "Outro Editor")],
-        }
-    }
-
-    fn open_with(&self, path: &Path, id: &str, remember: Remember) -> io::Result<()> {
-        self.1.borrow_mut().push((id.to_owned(), remember));
-        self.open(path)
-    }
-
-    fn email(&self, paths: &[PathBuf]) -> io::Result<()> {
-        self.0.borrow_mut().extend(paths.iter().cloned());
-        Ok(())
-    }
-
-    fn new_window(&self, folder: &Path) -> io::Result<()> {
-        self.2.borrow_mut().push(folder.to_path_buf());
-        Ok(())
-    }
-}
+use crate::domain::application::Remember;
 
 pub struct Cena {
     pub dir: TempDir,
@@ -93,39 +44,21 @@ impl Cena {
         let abertos = Abertos::default();
         let area = AreaFalsa::default();
         let arrastos = ArrastoFalso::default();
-        let trash = HomeTrash::new(dir.path().join("Trash"));
-        let services = Services {
-            disk: Box::new(LocalDisk::new(trash.clone())),
-            opener: Box::new(abertos.clone()),
-            icons: Box::new(NoIcons),
-            volumes: Arc::new(NoVolumes),
-            archiver: Arc::new(ArquivosComprimidos),
-            thumbnails: Arc::new(FileThumbnail),
-            trash: Arc::new(trash.clone()),
-            trash_disks: Arc::new(NoDiskTrashes),
-            finder: Arc::new(TreeFinder::new(100)),
-            dragger: Arc::new(arrastos.clone()),
-            bookmarks: Arc::new(BookmarkFile::new(
-                dir.path().join("config/sparky/bookmarks"),
-            )),
-            clipboard: Box::new(area.clone()),
-            sidebar: Arc::new(DesktopSidebar::new(dir.path().join("data"))),
-            transfer: Arc::new(LocalTransfer::new(trash.clone(), None)),
-        };
-        let setup = Setup {
-            start: work.clone(),
-            home: dir.path().to_path_buf(),
-            places: Vec::new(),
-            skin: Skin::default(),
-            rows: 10,
-        };
         Self {
-            files: Files::new(setup, services),
+            files: Files::new(
+                preparo(dir.path()),
+                servicos(dir.path(), &abertos, &area, &arrastos),
+            ),
             dir,
             area,
             arrastos,
             abertos,
         }
+    }
+
+    pub fn reaberta(&self) -> Files {
+        let servicos = servicos(self.dir.path(), &self.abertos, &self.area, &self.arrastos);
+        Files::new(preparo(self.dir.path()), servicos)
     }
 
     pub fn tecla(&mut self, texto: &str) {
@@ -179,5 +112,39 @@ impl Cena {
 
     pub fn janelas(&self) -> Vec<PathBuf> {
         self.abertos.2.borrow().clone()
+    }
+}
+
+fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoFalso) -> Services {
+    let trash = HomeTrash::new(dir.join("Trash"));
+    Services {
+        disk: Box::new(LocalDisk::new(trash.clone())),
+        opener: Box::new(abertos.clone()),
+        icons: Box::new(NoIcons),
+        volumes: Arc::new(NoVolumes),
+        archiver: Arc::new(ArquivosComprimidos),
+        thumbnails: Arc::new(FileThumbnail),
+        trash: Arc::new(trash.clone()),
+        trash_disks: Arc::new(NoDiskTrashes),
+        finder: Arc::new(TreeFinder::new(100)),
+        dragger: Arc::new(arrastos.clone()),
+        bookmarks: Arc::new(BookmarkFile::new(dir.join("config/sparky/bookmarks"))),
+        clipboard: Box::new(area.clone()),
+        sidebar: Arc::new(DesktopSidebar::new(dir.join("data"))),
+        transfer: Arc::new(LocalTransfer::new(trash.clone(), None)),
+        preferences: Box::new(PreferenceFile::new(
+            dir.join("config/sparky/files.toml"),
+            Section::Manager,
+        )),
+    }
+}
+
+fn preparo(dir: &Path) -> Setup {
+    Setup {
+        start: dir.join("work"),
+        home: dir.to_path_buf(),
+        places: Vec::new(),
+        skin: Skin::default(),
+        rows: 10,
     }
 }

@@ -6,6 +6,7 @@ use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::drop::DropTarget;
 use crate::domain::entry::Entry;
+use crate::domain::preferences::Click;
 use crate::i18n;
 use crate::view::icon::entry_icon;
 use crate::view::style::metrics;
@@ -93,11 +94,13 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
         .align_y(Vertical::Center)
         .clip(true)
         .style(move |_| style::row(skin, highlight));
-    mouse_area(cell)
+    let area = mouse_area(cell)
         .on_enter(Message::Hover(DropTarget::Entry(index)))
         .on_exit(Message::Unhover(DropTarget::Entry(index)))
         .on_press(Message::Clicked(index))
-        .on_right_press(Message::ContextEntry(index))
-        .on_double_click(Message::Activated(index))
-        .into()
+        .on_right_press(Message::ContextEntry(index));
+    match files.click {
+        Click::Double => area.on_double_click(Message::Activated(index)).into(),
+        Click::Single => area.into(),
+    }
 }

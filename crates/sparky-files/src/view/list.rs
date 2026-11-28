@@ -9,6 +9,7 @@ use crate::app::state::Files;
 use crate::domain::drop::DropTarget;
 use crate::domain::entry::Entry;
 use crate::domain::order::SortKey;
+use crate::domain::preferences::Click;
 use crate::i18n;
 use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
@@ -77,13 +78,15 @@ fn entry_row<'a>(
         .padding([0.0, PADDING])
         .align_y(Vertical::Center)
         .style(move |_| style::row(skin, highlight));
-    mouse_area(cell)
+    let area = mouse_area(cell)
         .on_enter(Message::Hover(DropTarget::Entry(row_index)))
         .on_exit(Message::Unhover(DropTarget::Entry(row_index)))
         .on_press(Message::Clicked(row_index))
-        .on_right_press(Message::ContextEntry(row_index))
-        .on_double_click(Message::Activated(row_index))
-        .into()
+        .on_right_press(Message::ContextEntry(row_index));
+    match files.click {
+        Click::Double => area.on_double_click(Message::Activated(row_index)).into(),
+        Click::Single => area.into(),
+    }
 }
 
 fn titles(files: &Files) -> Element<'static, Message> {

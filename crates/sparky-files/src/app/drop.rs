@@ -112,6 +112,11 @@ impl Files {
     pub fn released(&mut self) -> Task<Message> {
         let live = self.live_gesture();
         let gesture = mem::replace(&mut self.gesture, Gesture::Idle);
+        if let Gesture::Pressed { index, from, .. } = &gesture
+            && *from == self.location
+        {
+            return self.single_click(*index);
+        }
         let Gesture::Dragging {
             names,
             over: Some(target),

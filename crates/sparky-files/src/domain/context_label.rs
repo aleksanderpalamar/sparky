@@ -1,4 +1,5 @@
 use crate::domain::context::Action;
+use crate::domain::preferences::Preference;
 use crate::domain::zoom::ZoomStep;
 
 pub fn label(action: Action) -> (&'static str, &'static str) {
@@ -33,5 +34,7 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Zoom(ZoomStep::In) => ("menu-zoom-in", "Ctrl+="),
         Action::Zoom(ZoomStep::Reset) => ("menu-zoom-reset", "Ctrl+0"),
         Action::Zoom(ZoomStep::Out) => ("menu-zoom-out", "Ctrl+-"),
+        Action::Toggle(Preference::FoldersFirst) => ("menu-folders-first", ""),
+        Action::Toggle(Preference::SingleClick) => ("menu-single-click", ""),
     }
 }

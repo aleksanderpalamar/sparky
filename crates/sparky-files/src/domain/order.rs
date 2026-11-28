@@ -21,14 +21,30 @@ pub enum SortDirection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Folders {
+    #[default]
+    First,
+    Mixed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Order {
     pub key: SortKey,
     pub direction: SortDirection,
+    pub folders: Folders,
 }
 
 impl Order {
     pub fn new(key: SortKey, direction: SortDirection) -> Self {
-        Self { key, direction }
+        Self {
+            key,
+            direction,
+            folders: Folders::First,
+        }
+    }
+
+    pub fn with_folders(self, folders: Folders) -> Self {
+        Self { folders, ..self }
     }
 
     pub fn next_key(self) -> Self {
@@ -52,7 +68,7 @@ impl Order {
     pub fn choose(self, key: SortKey) -> Self {
         match key == self.key {
             true => self.reversed(),
-            false => Self::new(key, SortDirection::Ascending),
+            false => Self::new(key, SortDirection::Ascending).with_folders(self.folders),
         }
     }
 
@@ -67,13 +83,18 @@ pub fn sort(entries: &mut Vec<Entry>, order: Order) {
         .map(|entry| (NaturalKey::new(&entry.name), entry))
         .collect();
     keyed.sort_by(|(left_name, left), (right_name, right)| {
-        right
-            .is_directory()
-            .cmp(&left.is_directory())
+        folders_first(left, right, order.folders)
             .then_with(|| by_key(left, right, order))
             .then_with(|| by_name(left_name, right_name, order))
     });
     *entries = keyed.into_iter().map(|(_, entry)| entry).collect();
+}
+
+fn folders_first(left: &Entry, right: &Entry, folders: Folders) -> Ordering {
+    match folders {
+        Folders::First => right.is_directory().cmp(&left.is_directory()),
+        Folders::Mixed => Ordering::Equal,
+    }
 }
 
 fn by_name(left: &NaturalKey, right: &NaturalKey, order: Order) -> Ordering {
@@ -84,18 +105,19 @@ fn by_name(left: &NaturalKey, right: &NaturalKey, order: Order) -> Ordering {
 }
 
 fn by_key(left: &Entry, right: &Entry, order: Order) -> Ordering {
-    if left.is_directory() && order.key == SortKey::Size {
-        return Ordering::Equal;
-    }
     match order.key {
         SortKey::Name => Ordering::Equal,
-        SortKey::Size => known(left.size(), right.size(), order.direction),
+        SortKey::Size => known(file_size(left), file_size(right), order.direction),
         SortKey::Modified => known(left.modified(), right.modified(), order.direction),
         SortKey::Type => match order.direction {
             SortDirection::Ascending => extension(left).cmp(&extension(right)),
             SortDirection::Descending => extension(right).cmp(&extension(left)),
         },
     }
+}
+
+fn file_size(entry: &Entry) -> Option<u64> {
+    entry.size().filter(|_| !entry.is_directory())
 }
 
 fn known<T: Ord>(left: Option<T>, right: Option<T>, direction: SortDirection) -> Ordering {
