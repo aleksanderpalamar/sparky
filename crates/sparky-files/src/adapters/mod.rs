@@ -31,6 +31,7 @@ pub mod local_disk;
 pub mod measure;
 #[cfg(test)]
 mod measure_tests;
+pub mod permissions;
 pub mod portal;
 pub mod preference_file;
 #[cfg(test)]

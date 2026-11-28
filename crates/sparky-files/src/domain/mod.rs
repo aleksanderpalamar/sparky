@@ -32,6 +32,7 @@ pub mod location_input;
 mod location_input_tests;
 pub mod naming;
 pub mod order;
+pub mod permissions;
 pub mod places;
 pub mod preferences;
 pub mod properties;

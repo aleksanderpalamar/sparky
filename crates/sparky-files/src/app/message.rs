@@ -3,6 +3,7 @@ use crate::domain::context::Action;
 use crate::domain::drop::DropTarget;
 use crate::domain::grid::ViewMode;
 use crate::domain::order::SortKey;
+use crate::domain::permissions::Bit;
 use crate::domain::properties::Contents;
 use crate::domain::search::SearchEvent;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
@@ -81,6 +82,7 @@ pub enum Message {
     Measured(u64, Contents),
     CalculateChecksum,
     Checksummed(u64, Result<String, String>),
+    TogglePermission(Bit),
 }
 
 #[derive(Debug, Clone)]
