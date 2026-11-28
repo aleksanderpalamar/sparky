@@ -85,3 +85,26 @@ fn esc_desfaz_o_intervalo() {
     cena.mandar(Message::Escape);
     assert_eq!(cena.files.listing.marked_count(), 0);
 }
+
+#[test]
+fn lote_da_busca_no_meio_do_intervalo_mantem_o_comeco() {
+    use crate::domain::entry::{Kind, entry};
+    use crate::domain::search::SearchEvent;
+    let mut cena = cena();
+    cena.mandar(Message::Key(Key::Character("f".into()), Modifiers::CTRL));
+    cena.mandar(Message::Typed("txt".to_owned()));
+    cena.mandar(Message::Submit);
+    let Some(id) = cena.files.search.as_ref().map(|busca| busca.id) else {
+        panic!("a busca deveria ter começado")
+    };
+    let lote = |nomes: &[&str]| nomes.iter().map(|nome| entry(nome, Kind::File)).collect();
+    cena.mandar(Message::Search(
+        id,
+        SearchEvent::Found(lote(&["a.txt", "b.txt"])),
+    ));
+    cena.files.listing.select_name("a.txt");
+    shift(&mut cena, Named::ArrowDown);
+    cena.mandar(Message::Search(id, SearchEvent::Found(lote(&["c.txt"]))));
+    shift(&mut cena, Named::ArrowDown);
+    assert_eq!(escolhidos(&cena), ["a.txt", "b.txt", "c.txt"]);
+}
