@@ -28,6 +28,22 @@ fn caminho_digitado_aceita_absoluto_relativo_til_e_file() {
 }
 
 #[test]
+fn uri_file_e_decodificada_e_aceita_localhost() {
+    let atual = Path::new("/dados");
+    let pasta = |texto| typed(texto, atual, atual);
+    assert_eq!(
+        pasta("file:///home/ana/Meus%20Projetos"),
+        Some(Typed::Folder(PathBuf::from("/home/ana/Meus Projetos")))
+    );
+    assert_eq!(
+        pasta("file://localhost/tmp/Caf%C3%A9"),
+        Some(Typed::Folder(PathBuf::from("/tmp/Café")))
+    );
+    assert_eq!(pasta("file://outro/tmp"), None);
+    assert_eq!(pasta("file:///tmp/%ZZ"), None);
+}
+
+#[test]
 fn uri_com_servidor_vai_para_a_rede() {
     let atual = Path::new("/");
     let uri = typed("smb://nas/fotos", atual, atual);

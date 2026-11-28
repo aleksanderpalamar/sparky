@@ -127,12 +127,17 @@ impl Files {
         self.network_pending = None;
         match result {
             Ok(items) => {
+                let left = self.here();
                 self.sidebar_items = items;
                 self.sidebar_page = Some(SidebarLocation::Network);
                 self.network_uri = Some(uri.to_owned());
                 self.sidebar_cursor = 0;
+                self.arrived_remote(left);
             }
-            Err(error) => self.fail(error),
+            Err(error) => {
+                self.traveling = None;
+                self.fail(error);
+            }
         }
     }
 

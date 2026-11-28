@@ -1,11 +1,14 @@
 use std::fs;
 use std::io::ErrorKind;
+use std::io::Write;
 use std::path::PathBuf;
 
 use sparky_config::{Editor, FileManager};
 
+use crate::adapters::file_lock::exclusive;
+use crate::domain::grid::ViewMode;
 use crate::domain::order::Folders;
-use crate::domain::preferences::{Click, Preferences};
+use crate::domain::preferences::{Change, Click, Preferences};
 use crate::domain::zoom::{MAX, MIN, Zooms};
 use crate::ports::PreferenceStore;
 
@@ -59,22 +62,28 @@ impl PreferenceStore for PreferenceFile {
         })
     }
 
-    fn save(&self, preferences: &Preferences) -> Result<(), String> {
-        let mut editor = Editor::parse(&self.read()?).map_err(|error| error.to_string())?;
-        let section = self.section.name();
-        editor.set_flag(
-            section,
-            "folders_first",
-            preferences.folders == Folders::First,
-        );
-        editor.set_flag(section, "single_click", preferences.click == Click::Single);
-        editor.set_number(section, "zoom_grid", i32::from(preferences.zooms.grid));
-        editor.set_number(section, "zoom_list", i32::from(preferences.zooms.list));
+    fn change(&self, change: Change) -> Result<Preferences, String> {
         let parent = self.file.parent().ok_or("invalid config directory")?;
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-        let temporary = self.file.with_extension("toml.new");
-        fs::write(&temporary, editor.contents()).map_err(|error| error.to_string())?;
-        fs::rename(&temporary, &self.file).map_err(|error| error.to_string())
+        let _lock = exclusive(&self.file.with_extension("toml.lock"))?;
+        let current = self.read()?;
+        sparky_config::parse_files(&current).map_err(|error| error.to_string())?;
+        let mut editor = Editor::parse(&current).map_err(|error| error.to_string())?;
+        edit(&mut editor, self.section.name(), change);
+        let updated =
+            sparky_config::parse_files(&editor.contents()).map_err(|error| error.to_string())?;
+        let mut staged =
+            tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+        staged
+            .write_all(editor.contents().as_bytes())
+            .map_err(|error| error.to_string())?;
+        staged
+            .persist(&self.file)
+            .map_err(|error| error.to_string())?;
+        Ok(match self.section {
+            Section::Manager => preferences(updated.files),
+            Section::Chooser => preferences(updated.file_chooser),
+        })
     }
 }
 
@@ -92,5 +101,20 @@ fn preferences(section: FileManager) -> Preferences {
             grid: section.zoom_grid.clamp(MIN, MAX),
             list: section.zoom_list.clamp(MIN, MAX),
         },
+    }
+}
+
+fn edit(editor: &mut Editor, section: &str, change: Change) {
+    match change {
+        Change::Folders(folders) => {
+            editor.set_flag(section, "folders_first", folders == Folders::First);
+        }
+        Change::Click(click) => editor.set_flag(section, "single_click", click == Click::Single),
+        Change::Zoom(ViewMode::Grid, zoom) => {
+            editor.set_number(section, "zoom_grid", i32::from(zoom))
+        }
+        Change::Zoom(ViewMode::List, zoom) => {
+            editor.set_number(section, "zoom_list", i32::from(zoom))
+        }
     }
 }

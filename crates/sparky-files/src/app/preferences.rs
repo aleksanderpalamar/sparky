@@ -2,7 +2,7 @@ use iced::Task;
 
 use crate::app::message::Message;
 use crate::app::state::Files;
-use crate::domain::preferences::{Click, Preference, Preferences};
+use crate::domain::preferences::{Change, Click, Preference, Preferences};
 use crate::ports::PreferenceStore;
 
 impl Files {
@@ -21,14 +21,16 @@ impl Files {
 
     pub(super) fn apply_preferences(&mut self) {
         match self.services.preferences.load() {
-            Ok(preferences) => {
-                self.folders = preferences.folders;
-                self.click = preferences.click;
-                self.zooms = preferences.zooms;
-                self.align_folders();
-            }
+            Ok(preferences) => self.adopt(preferences),
             Err(error) => self.fail(error),
         }
+    }
+
+    fn adopt(&mut self, preferences: Preferences) {
+        self.folders = preferences.folders;
+        self.click = preferences.click;
+        self.zooms = preferences.zooms;
+        self.align_folders();
     }
 
     pub fn toggle(&mut self, preference: Preference) {
@@ -36,12 +38,19 @@ impl Files {
         self.folders = next.folders;
         self.click = next.click;
         self.align_folders();
-        self.save_preferences();
+        self.store_change(match preference {
+            Preference::FoldersFirst => Change::Folders(next.folders),
+            Preference::SingleClick => Change::Click(next.click),
+        });
     }
 
-    pub(super) fn save_preferences(&mut self) {
-        if let Err(error) = self.services.preferences.save(&self.preferences()) {
-            self.fail(error);
+    pub(super) fn store_change(&mut self, change: Change) {
+        match self.services.preferences.change(change) {
+            Ok(preferences) => {
+                self.adopt(preferences);
+                self.resize(self.size);
+            }
+            Err(error) => self.fail(error),
         }
     }
 

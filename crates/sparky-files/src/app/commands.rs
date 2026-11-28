@@ -25,8 +25,6 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::OpenInNewWindow => files.open_in_new_windows(),
         Command::Parent => files.parent(),
         Command::Home => files.home(),
-        Command::Back => files.back(),
-        Command::Forward => files.forward(),
         Command::Complete(forward) => files.complete_location(forward),
         Command::Place(index) => files.place(index),
         Command::ToggleHidden => files.listing.toggle_hidden(),
@@ -62,6 +60,8 @@ pub(super) fn act(files: &mut Files, command: Command) {
         | Command::Extract
         | Command::Search
         | Command::Undo
+        | Command::Back
+        | Command::Forward
         | Command::EditLocation
         | Command::Refresh => {}
     }
