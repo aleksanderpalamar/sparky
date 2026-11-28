@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 pub use crate::app::popups::{ContextMenu, OpenWith};
+use iced::keyboard::Modifiers;
 use iced::{Point, Size};
 use sparky_storage::{Operation, Volume};
 use sparky_theme::Skin;
@@ -68,6 +69,7 @@ pub struct Files {
     pub history: History<Visit>,
     pub gesture: Gesture,
     pub held: Override,
+    pub keys: Modifiers,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -121,6 +123,7 @@ impl Files {
             history: History::default(),
             gesture: Gesture::Idle,
             held: Override::None,
+            keys: Modifiers::empty(),
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),

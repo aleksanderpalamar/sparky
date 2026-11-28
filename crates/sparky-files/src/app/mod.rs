@@ -100,6 +100,8 @@ mod previews_stamp_tests;
 #[cfg(test)]
 mod previews_tests;
 #[cfg(test)]
+mod range_tests;
+#[cfg(test)]
 mod removal_tests;
 #[cfg(test)]
 mod restore_toast_tests;

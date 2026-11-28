@@ -1,7 +1,10 @@
-use crate::domain::grid::ViewMode;
-use crate::domain::transfer::Conflict;
+use crate::domain::grid::{Direction, ViewMode};
 use iced::keyboard::key::Named;
 use iced::keyboard::{Key, Modifiers};
+
+mod prompt;
+
+pub use prompt::{Answer, confirm, conflict, filtering, locating};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
@@ -51,56 +54,30 @@ pub enum Command {
     Complete(bool),
     OpenInNewTab,
     OpenInNewWindow,
+    Extend(Reach),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Answer {
-    Yes,
-    No,
+pub enum Reach {
+    Toward(Direction),
+    PageDown,
+    PageUp,
+    First,
+    Last,
 }
 
 pub fn browse(key: &Key, modifiers: Modifiers) -> Option<Command> {
     match key.as_ref() {
+        Key::Named(named) if modifiers.shift() && !modifiers.control() && !modifiers.alt() => {
+            reach(named)
+                .map(Command::Extend)
+                .or_else(|| named_command(named, modifiers))
+        }
         Key::Named(named) => named_command(named, modifiers),
         Key::Character(text) if modifiers.alt() => volume_command(text),
         Key::Character(text) if modifiers.control() => control_command(text, modifiers),
         Key::Character(text) => letter_command(text),
         Key::Unidentified => None,
-    }
-}
-
-pub fn filtering(key: &Key) -> Option<Command> {
-    match key.as_ref() {
-        Key::Named(Named::ArrowDown) => Some(Command::Down),
-        Key::Named(Named::ArrowUp) => Some(Command::Up),
-        Key::Named(Named::PageDown) => Some(Command::PageDown),
-        Key::Named(Named::PageUp) => Some(Command::PageUp),
-        _ => None,
-    }
-}
-
-pub fn locating(key: &Key, modifiers: Modifiers) -> Option<Command> {
-    match key.as_ref() {
-        Key::Named(Named::Tab) => Some(Command::Complete(!modifiers.shift())),
-        _ => None,
-    }
-}
-
-pub fn confirm(key: &Key) -> Option<Answer> {
-    match key.as_ref() {
-        Key::Named(Named::Enter) => Some(Answer::Yes),
-        Key::Character("s" | "S" | "y" | "Y") => Some(Answer::Yes),
-        Key::Character("n" | "N") => Some(Answer::No),
-        _ => None,
-    }
-}
-
-pub fn conflict(key: &Key) -> Option<Conflict> {
-    match key.as_ref() {
-        Key::Named(Named::Enter) | Key::Character("m" | "M") => Some(Conflict::KeepBoth),
-        Key::Character("s" | "S") => Some(Conflict::Replace),
-        Key::Character("p" | "P") => Some(Conflict::Skip),
-        _ => None,
     }
 }
 
@@ -132,6 +109,20 @@ fn named_command(named: Named, modifiers: Modifiers) -> Option<Command> {
         Named::F5 => Some(Command::Refresh),
         Named::Delete if modifiers.shift() => Some(Command::Delete),
         Named::Delete => Some(Command::Trash),
+        _ => None,
+    }
+}
+
+fn reach(named: Named) -> Option<Reach> {
+    match named {
+        Named::ArrowDown => Some(Reach::Toward(Direction::Down)),
+        Named::ArrowUp => Some(Reach::Toward(Direction::Up)),
+        Named::ArrowLeft => Some(Reach::Toward(Direction::Left)),
+        Named::ArrowRight => Some(Reach::Toward(Direction::Right)),
+        Named::PageDown => Some(Reach::PageDown),
+        Named::PageUp => Some(Reach::PageUp),
+        Named::Home => Some(Reach::First),
+        Named::End => Some(Reach::Last),
         _ => None,
     }
 }

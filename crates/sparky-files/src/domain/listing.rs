@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 mod arrangement;
 mod detail;
+mod range;
 
 use crate::domain::entry::Entry;
 use crate::domain::order::{Order, sort};
@@ -35,6 +36,7 @@ pub struct Listing {
     marked: BTreeSet<String>,
     cursor: usize,
     order: Order,
+    anchor: Option<String>,
 }
 
 impl Listing {
@@ -56,6 +58,7 @@ impl Listing {
 
     pub fn replace(&mut self, mut entries: Vec<Entry>) {
         let selected = self.selected_name();
+        let anchor = self.anchor.take();
         sort(&mut entries, self.order);
         self.marked
             .retain(|name| entries.iter().any(|entry| &entry.name == name));
@@ -64,6 +67,7 @@ impl Listing {
         if let Some(name) = selected {
             self.select_name(&name);
         }
+        self.anchor = anchor.filter(|name| self.find(name).is_some());
     }
 
     pub fn visible(&self) -> impl Iterator<Item = &Entry> {
@@ -101,6 +105,7 @@ impl Listing {
     }
 
     pub fn move_by(&mut self, delta: isize) {
+        self.anchor = None;
         self.cursor = self
             .cursor
             .saturating_add_signed(delta)
@@ -108,20 +113,24 @@ impl Listing {
     }
 
     pub fn first(&mut self) {
+        self.anchor = None;
         self.cursor = 0;
     }
 
     pub fn last(&mut self) {
+        self.anchor = None;
         self.cursor = self.len().saturating_sub(1);
     }
 
     pub fn select(&mut self, index: usize) {
+        self.anchor = None;
         if index < self.len() {
             self.cursor = index;
         }
     }
 
     pub fn select_name(&mut self, name: &str) {
+        self.anchor = None;
         let found = self.visible().position(|entry| entry.name == name);
         if let Some(index) = found {
             self.cursor = index;
@@ -146,6 +155,7 @@ impl Listing {
     }
 
     pub fn clear_marks(&mut self) {
+        self.anchor = None;
         self.marked.clear();
     }
 

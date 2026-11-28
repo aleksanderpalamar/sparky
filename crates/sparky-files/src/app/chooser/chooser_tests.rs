@@ -166,3 +166,14 @@ fn seletor_nao_abre_pasta_em_nova_aba_nem_janela() {
     assert_eq!(cena.files.tabs.len(), 1);
     assert!(cena.janelas().is_empty());
 }
+
+#[test]
+fn seletor_aceita_shift_e_setas_para_marcar_intervalo() {
+    let (mut cena, _) = cena(abrir(), Vec::new());
+    cena.files.listing.first();
+    mandar(
+        &mut cena,
+        Message::Key(Key::Named(Named::ArrowDown), Modifiers::SHIFT),
+    );
+    assert_eq!(cena.files.listing.marked_count(), 2);
+}

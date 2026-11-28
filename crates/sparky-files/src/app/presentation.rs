@@ -1,5 +1,6 @@
 use iced::Size;
 
+use super::keys::Reach;
 use super::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
 use crate::view::style::layout_for;
@@ -25,5 +26,28 @@ impl Files {
             .layout
             .neighbor(self.listing.cursor(), self.listing.len(), direction);
         self.listing.select(index);
+    }
+
+    pub fn extend_selection(&mut self, reach: Reach) {
+        let cursor = self.listing.cursor();
+        let last = self.listing.len().saturating_sub(1);
+        let page = self.layout.capacity();
+        let target = match reach {
+            Reach::Toward(direction) => self.layout.neighbor(cursor, self.listing.len(), direction),
+            Reach::PageDown => (cursor + page).min(last),
+            Reach::PageUp => cursor.saturating_sub(page),
+            Reach::First => 0,
+            Reach::Last => last,
+        };
+        self.listing.extend_to(target);
+    }
+
+    pub fn click(&mut self, index: usize) {
+        if self.keys.shift() {
+            self.listing.extend_to(index);
+            return;
+        }
+        self.listing.select(index);
+        self.pressed(index);
     }
 }

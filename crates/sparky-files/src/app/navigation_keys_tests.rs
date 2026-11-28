@@ -46,3 +46,25 @@ fn ctrl_e_shift_enter_abrem_em_nova_aba_e_janela_sem_mudar_enter() {
     assert_eq!(enter(Modifiers::empty()), Some(Command::Open));
     assert_eq!(enter(Modifiers::ALT), Some(Command::Properties));
 }
+
+#[test]
+fn shift_com_setas_e_paginas_estende_a_selecao_sem_mudar_os_atalhos_com_shift() {
+    use crate::app::keys::Reach;
+    use crate::domain::grid::Direction;
+    let shift = |key| browse(&Key::Named(key), Modifiers::SHIFT);
+    assert_eq!(
+        shift(Named::ArrowDown),
+        Some(Command::Extend(Reach::Toward(Direction::Down)))
+    );
+    assert_eq!(
+        shift(Named::ArrowLeft),
+        Some(Command::Extend(Reach::Toward(Direction::Left)))
+    );
+    assert_eq!(shift(Named::PageUp), Some(Command::Extend(Reach::PageUp)));
+    assert_eq!(shift(Named::Home), Some(Command::Extend(Reach::First)));
+    assert_eq!(shift(Named::End), Some(Command::Extend(Reach::Last)));
+    assert_eq!(shift(Named::Delete), Some(Command::Delete));
+    assert_eq!(shift(Named::Enter), Some(Command::OpenInNewWindow));
+    let ctrl_shift = browse(&Key::Named(Named::Tab), Modifiers::CTRL | Modifiers::SHIFT);
+    assert_eq!(ctrl_shift, Some(Command::PreviousTab));
+}
