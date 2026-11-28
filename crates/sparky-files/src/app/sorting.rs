@@ -23,15 +23,20 @@ impl Files {
         self.listing.set_order(order);
         self.follow();
         self.inform(described(order));
+        self.remember_order(order);
     }
 
     pub(super) fn listed(&self, path: &Path) -> io::Result<Vec<Entry>> {
+        self.listed_in(path, self.listing.order())
+    }
+
+    pub(super) fn listed_in(&self, path: &Path, order: Order) -> io::Result<Vec<Entry>> {
         let mut entries = self.services.disk.list(path)?;
         if let Some(chooser) = &self.chooser {
             chooser.keep(&mut entries);
         }
         let disk = self.services.disk.as_ref();
-        Ok(detailed(disk, path, self.listing.order(), entries))
+        Ok(detailed(disk, path, order, entries))
     }
 }
 

@@ -42,6 +42,7 @@ pub mod search;
 mod services;
 pub mod shell;
 mod sidebar_navigation;
+mod sort_memory;
 pub mod sorting;
 pub mod state;
 pub mod tabs;
@@ -114,6 +115,8 @@ mod reveal_tests;
 mod search_tests;
 #[cfg(test)]
 mod sidebar_tests;
+#[cfg(test)]
+mod sort_memory_tests;
 #[cfg(test)]
 mod sort_tests;
 #[cfg(test)]

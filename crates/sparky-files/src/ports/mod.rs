@@ -18,6 +18,7 @@ use crate::domain::preferences::Preferences;
 use crate::domain::properties::Properties;
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
+use crate::domain::sort_memory::SortMemory;
 use crate::domain::thumbnail::Thumbnail;
 use crate::domain::transfer::{Progress, Step};
 use crate::domain::undo::TrashEntry;
@@ -47,6 +48,11 @@ pub trait BookmarkStore: Send + Sync {
 pub trait PreferenceStore {
     fn load(&self) -> Result<Preferences, String>;
     fn save(&self, preferences: &Preferences) -> Result<(), String>;
+}
+
+pub trait SortStore {
+    fn load(&self) -> Result<SortMemory, String>;
+    fn save(&self, memory: &SortMemory) -> Result<(), String>;
 }
 
 pub trait FileClipboard {

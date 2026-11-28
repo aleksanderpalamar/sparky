@@ -36,9 +36,10 @@ impl Files {
     }
 
     fn fresh_tab(&self, location: PathBuf) -> Tab {
+        let order = self.order_for(&location);
         Tab {
             location,
-            listing: Listing::arranged(Vec::new(), self.listing.hidden(), self.listing.order()),
+            listing: Listing::arranged(Vec::new(), self.listing.hidden(), order),
             viewport: Viewport::new(self.viewport.rows()),
             stamp: None,
             sidebar_page: None,

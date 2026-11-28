@@ -17,11 +17,12 @@ impl Files {
     }
 
     pub(super) fn enter(&mut self, path: PathBuf) -> bool {
-        match self.listed(&path) {
+        let order = self.order_for(&path);
+        match self.listed_in(&path, order) {
             Ok(entries) => {
                 self.stop_search();
                 let hidden = self.listing.hidden();
-                self.listing = Listing::arranged(entries, hidden, self.listing.order());
+                self.listing = Listing::arranged(entries, hidden, order);
                 self.viewport = Viewport::new(self.viewport.rows());
                 self.stamp = self.services.disk.stamp(&path);
                 self.location = path;
