@@ -11,7 +11,6 @@ use crate::i18n;
 use crate::view::icon::entry_icon;
 use crate::view::style::metrics;
 use sparky_ui::style::{self, Highlight, PADDING, SPACING, TEXT_SIZE};
-use sparky_ui::wheel;
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
     let tile_height = metrics(files.zooms).tile_height;
@@ -49,7 +48,7 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
             .height(Length::Fill)
             .padding(PADDING),
     )
-    .on_scroll(move |delta| Message::Scrolled(wheel::rows(delta, tile_height + SPACING)))
+    .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
     .on_right_press(Message::ContextBackground)
     .into()
 }
