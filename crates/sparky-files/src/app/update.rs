@@ -172,6 +172,8 @@ fn run(files: &mut Files, command: Command) -> Task<Message> {
             prompt::focus()
         }
         Command::Rename => files.start_rename(),
+        Command::Back => files.back(),
+        Command::Forward => files.forward(),
         Command::NewFolder => prompt::select(files.begin_new(Kind::Directory)),
         Command::Quit => iced::exit(),
         Command::View(mode) => {
