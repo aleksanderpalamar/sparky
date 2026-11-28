@@ -67,7 +67,7 @@ pub enum Message {
     TrashEmptied(Result<EmptyReport, String>),
     Tick,
     FolderChanged,
-    Job(JobEvent),
+    Job(u64, JobEvent),
     View(ViewMode),
     Sort(SortKey),
     Search(u64, SearchEvent),
@@ -83,6 +83,15 @@ pub enum Message {
     CalculateChecksum,
     Checksummed(u64, Result<String, String>),
     TogglePermission(Bit),
+    Operations(OperationsEvent),
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum OperationsEvent {
+    Open,
+    Close,
+    Cancel(u64),
+    ClearHistory,
 }
 
 #[derive(Debug, Clone)]

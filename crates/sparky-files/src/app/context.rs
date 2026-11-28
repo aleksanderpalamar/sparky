@@ -98,6 +98,7 @@ impl Files {
             searching: self.search.is_some(),
             typing: self.typing,
             picture: self.picture_selected(),
+            operations: self.busy() || !self.finished.is_empty(),
         };
         context::entries(target, offer)
     }
@@ -131,6 +132,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::Toggle(preference) => files.toggle(preference),
         Action::OpenItemLocation => files.reveal(&[path]),
         Action::Gallery => return files.open_gallery(),
+        Action::Operations => files.operations = true,
         Action::Typing(typing) => files.set_typing(typing),
         Action::OpenInNewWindow => files.open_in_new_windows(),
         Action::OpenWith => return files.begin_open_with(path),

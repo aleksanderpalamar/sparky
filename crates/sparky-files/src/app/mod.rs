@@ -22,9 +22,11 @@ pub mod editing;
 mod empty_trash;
 pub mod events;
 pub mod extraction;
+mod files_helpers;
 mod gallery;
 mod handoff;
 mod history;
+pub mod job_list;
 mod job_report;
 pub mod jobs;
 pub mod keys;
@@ -43,6 +45,7 @@ pub mod previews;
 mod properties;
 mod removal;
 mod reveal;
+mod run_command;
 pub mod search;
 mod search_scope;
 mod services;
@@ -106,6 +109,8 @@ mod navigation_keys_tests;
 mod open_new_tests;
 #[cfg(test)]
 mod open_with_tests;
+#[cfg(test)]
+mod operations_tests;
 #[cfg(test)]
 mod permissions_tests;
 #[cfg(test)]

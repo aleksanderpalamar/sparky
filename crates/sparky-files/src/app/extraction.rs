@@ -1,16 +1,15 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use iced::Task;
 
 use crate::app::background::background;
-use crate::app::jobs::{Job, JobEvent, Origin, Work};
+use crate::app::jobs::{JobEvent, Origin, Work};
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::archive::{Extraction, extractable};
-use crate::domain::transfer::{Ending, Progress};
+use crate::domain::transfer::Ending;
 use crate::domain::undo::Record;
 use crate::i18n;
 use crate::ports::Archiver;
@@ -29,24 +28,14 @@ impl Files {
         if archives.is_empty() {
             return Task::none();
         }
-        if self.job.is_some() {
-            self.fail(i18n::text("job-busy"));
-            return Task::none();
-        }
-        let cancel = Arc::new(AtomicBool::new(false));
-        self.job = Some(Job {
-            cancel: cancel.clone(),
-            progress: Progress::default(),
-            work: Work::Extract,
-            origin: Origin::User,
-        });
+        let (id, cancel) = self.begin_job(Work::Extract, Origin::User);
         self.listing.clear_marks();
         let archiver = self.services.archiver.clone();
         let stream = background(move |send| {
             let report = extract_all(&archives, archiver.as_ref(), &cancel, send);
             send(JobEvent::Extracted(report));
         });
-        Task::run(stream, Message::Job)
+        Task::run(stream, move |event| Message::Job(id, event))
     }
 
     pub(super) fn extracted(&mut self, report: ExtractReport) {

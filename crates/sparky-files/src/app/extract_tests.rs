@@ -26,7 +26,7 @@ fn e_extrai_aqui_seleciona_o_resultado_e_ctrl_z_desfaz() {
     let mut cena = com_zip();
     cena.tecla_concluida("e");
     assert!(cena.work().join("fotos/conteudo.txt").is_file());
-    assert!(cena.files.job.is_none());
+    assert!(cena.files.jobs.is_empty());
     assert_eq!(cena.selecionado().as_deref(), Some("fotos"));
     assert_eq!(aviso(&cena), "Extraído em fotos");
     assert_eq!(cena.files.journal.len(), 1);
@@ -49,7 +49,7 @@ fn e_sobre_arquivo_que_nao_e_compactado_nao_faz_nada() {
     let mut cena = Cena::nova();
     cena.files.listing.select_name("a.txt");
     cena.tecla_concluida("e");
-    assert!(cena.files.job.is_none());
+    assert!(cena.files.jobs.is_empty());
     assert!(!cena.work().join("a").exists());
 }
 

@@ -12,7 +12,7 @@ use crate::ports::Disk;
 
 impl Files {
     pub fn undo(&mut self) -> Task<Message> {
-        if self.job.is_some() {
+        if self.busy() {
             self.fail(i18n::text("job-busy"));
             return Task::none();
         }

@@ -62,7 +62,7 @@ fn desfazer_mover_traz_o_item_de_volta_em_segundo_plano() {
     desfazer(&mut cena);
     assert!(cena.work().join("a.txt").exists());
     assert!(!cena.work().join("Fotos/a.txt").exists());
-    assert!(cena.files.job.is_none());
+    assert!(cena.files.jobs.is_empty());
 }
 
 #[test]

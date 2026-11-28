@@ -1,5 +1,4 @@
-use std::fmt::Display;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime};
 
@@ -15,6 +14,7 @@ use crate::app::bookmarks::BookmarkBar;
 use crate::app::chooser::Chooser;
 use crate::app::drop::Gesture;
 use crate::app::gallery::Gallery;
+use crate::app::job_list::Finished;
 use crate::app::jobs::Job;
 pub use crate::app::mode::Mode;
 use crate::app::previews::Previews;
@@ -70,7 +70,9 @@ pub struct Files {
     pub open_with: Option<OpenWith>,
     pub archive_work: Option<PathBuf>,
     pub emptying: bool,
-    pub job: Option<Job>,
+    pub jobs: Vec<Job>,
+    pub finished: Vec<Finished>,
+    pub operations: bool,
     pub search: Option<Search>,
     pub tabs: Tabs<Tab>,
     pub history: History<Visit>,
@@ -134,7 +136,9 @@ impl Files {
             open_with: None,
             archive_work: None,
             emptying: false,
-            job: None,
+            jobs: Vec::new(),
+            finished: Vec::new(),
+            operations: false,
             search: None,
             tabs: Tabs::default(),
             history: History::default(),
@@ -166,32 +170,5 @@ impl Files {
         files.go(setup.start);
         files.reload_bookmarks();
         files
-    }
-
-    pub fn shown(&self, path: &Path) -> String {
-        sparky_xdg::tilde(path, &self.home)
-    }
-
-    pub fn chosen_paths(&self) -> Vec<PathBuf> {
-        self.listing
-            .chosen()
-            .iter()
-            .map(|name| self.location.join(name))
-            .collect()
-    }
-
-    pub fn follow(&mut self) {
-        self.viewport.follow(
-            self.listing.cursor() / self.layout.columns,
-            self.layout.row_count(self.listing.len()),
-        );
-    }
-
-    pub fn inform(&mut self, text: String) {
-        self.notice = Some(Notice::Info(text));
-    }
-
-    pub fn fail(&mut self, error: impl Display) {
-        self.notice = Some(Notice::Error(error.to_string()));
     }
 }

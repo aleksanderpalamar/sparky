@@ -19,6 +19,7 @@ use crate::transfer_job::execute;
 
 #[derive(Debug, Clone)]
 pub struct Job {
+    pub id: u64,
     pub cancel: Arc<AtomicBool>,
     pub progress: Progress,
     pub work: Work,
@@ -69,10 +70,6 @@ impl Files {
     }
 
     pub fn transfer_from(&mut self, clip: Clip, into: PathBuf, origin: Origin) -> Task<Message> {
-        if self.job.is_some() {
-            self.fail(i18n::text("job-busy"));
-            return Task::none();
-        }
         let names = operations::conflicts(&clip, &into, self.services.disk.as_ref());
         if !names.is_empty() {
             self.mode = Mode::Conflict(Pending {
@@ -94,7 +91,7 @@ impl Files {
     }
 
     pub fn cancel_job(&mut self) -> bool {
-        let Some(job) = &self.job else {
+        let Some(job) = self.jobs.last() else {
             return false;
         };
         job.cancel.store(true, Ordering::SeqCst);
@@ -102,25 +99,27 @@ impl Files {
         true
     }
 
-    pub fn job_event(&mut self, event: JobEvent) {
+    pub fn job_event(&mut self, id: u64, event: JobEvent) {
         match event {
             JobEvent::Progress(progress) => {
-                if let Some(job) = &mut self.job {
+                if let Some(job) = self.job_mut(id) {
                     job.progress = progress;
                 }
             }
             JobEvent::Done(outcome) => {
+                let items = outcome.completed.len();
                 if let Some(Job {
                     work: Work::Transfer(action),
                     origin,
                     ..
-                }) = self.job.take()
+                }) = self.finish_job(id, items, &outcome.ending)
                 {
                     self.transferred(action, origin, outcome);
                 }
             }
             JobEvent::Extracted(report) => {
-                if self.job.take().is_some() {
+                let items = report.done.len();
+                if self.finish_job(id, items, &report.ending).is_some() {
                     self.extracted(report);
                 }
             }
@@ -154,15 +153,11 @@ impl Files {
         action: Action,
         origin: Origin,
     ) -> Task<Message> {
-        let cancel = Arc::new(AtomicBool::new(false));
-        self.job = Some(Job {
-            cancel: cancel.clone(),
-            progress: Progress::default(),
-            work: Work::Transfer(action),
-            origin,
-        });
+        let (id, cancel) = self.begin_job(Work::Transfer(action), origin);
         let transfer = self.services.transfer.clone();
-        Task::run(run(planned, transfer, cancel), Message::Job)
+        Task::run(run(planned, transfer, cancel), move |event| {
+            Message::Job(id, event)
+        })
     }
 }
 

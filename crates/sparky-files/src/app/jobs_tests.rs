@@ -25,29 +25,23 @@ fn com_conflito() -> (Cena, PathBuf) {
 }
 
 #[test]
-fn colar_comeca_em_segundo_plano_e_recusa_outra_operacao() {
+fn colar_comeca_em_segundo_plano_e_aceita_outra_operacao_ao_mesmo_tempo() {
     let mut cena = Cena::nova();
     cena.tecla("G");
     cena.tecla("y");
     cena.tecla("p");
-    assert!(cena.files.job.is_some());
     cena.tecla("p");
-    let aviso = cena
-        .files
-        .notice
-        .as_ref()
-        .map(|notice| notice.text().to_owned());
-    assert_eq!(
-        aviso.as_deref(),
-        Some("Aguarde a operação em andamento terminar")
-    );
+    assert_eq!(cena.files.jobs.len(), 2);
+    let ids: Vec<u64> = cena.files.jobs.iter().map(|job| job.id).collect();
+    assert_ne!(ids[0], ids[1]);
 }
 
 #[test]
 fn esc_pede_o_cancelamento_da_operacao() {
     let mut cena = Cena::nova();
     let cancel = Arc::new(AtomicBool::new(false));
-    cena.files.job = Some(Job {
+    cena.files.jobs.push(Job {
+        id: 1,
         cancel: cancel.clone(),
         progress: Progress::default(),
         work: Work::Transfer(Action::Copy),
@@ -101,6 +95,7 @@ fn substituir_troca_o_item_e_guarda_o_antigo_na_lixeira() {
 #[test]
 fn barra_de_status_mostra_o_andamento() {
     let job = Job {
+        id: 1,
         cancel: Arc::new(AtomicBool::new(false)),
         progress: Progress {
             items_done: 1,
