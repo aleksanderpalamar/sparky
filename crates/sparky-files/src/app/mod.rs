@@ -37,6 +37,7 @@ pub mod popups;
 mod preferences;
 pub mod presentation;
 pub mod previews;
+mod properties;
 mod removal;
 mod reveal;
 pub mod search;
@@ -108,6 +109,8 @@ mod presentation_tests;
 mod previews_stamp_tests;
 #[cfg(test)]
 mod previews_tests;
+#[cfg(test)]
+mod properties_tests;
 #[cfg(test)]
 mod range_tests;
 #[cfg(test)]

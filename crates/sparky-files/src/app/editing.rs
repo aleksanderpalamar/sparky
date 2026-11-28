@@ -95,6 +95,7 @@ impl Files {
             return;
         }
         if self.details.take().is_some() {
+            self.stop_measure();
             return;
         }
         if self.context.take().is_some() {

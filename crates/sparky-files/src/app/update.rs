@@ -45,6 +45,7 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::ContextBookmark(index) => files.open_bookmark_menu(index),
         Message::ContextDismiss => context::dismiss(files),
         Message::Gallery(event) => return files.gallery_event(event),
+        Message::Measured(request, contents) => files.measured(request, contents),
         Message::OpenWithChoice(id) => files.open_with_choice(&id),
         Message::OpenWithSelect(id) => files.open_with_select(id),
         Message::OpenWithQuery(query) => files.open_with_query(query),
@@ -168,6 +169,7 @@ fn run(files: &mut Files, command: Command) -> Task<Message> {
             prompt::focus()
         }
         Command::Rename => files.start_rename(),
+        Command::Properties => files.show_properties(),
         Command::EditLocation => files.begin_location(),
         Command::NewFolder => prompt::select(files.begin_new(Kind::Directory)),
         Command::Quit => iced::exit(),

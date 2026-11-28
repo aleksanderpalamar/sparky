@@ -125,6 +125,7 @@ impl Files {
         self.input.clear();
         self.context = None;
         self.details = None;
+        self.stop_measure();
         self.open_with = None;
         self.gallery = None;
         self.refresh();

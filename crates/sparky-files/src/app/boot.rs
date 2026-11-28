@@ -16,6 +16,7 @@ use crate::adapters::gio_listing;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::icons::ThemeIcons;
 use crate::adapters::local_disk::LocalDisk;
+use crate::adapters::measure::DiskMeasure;
 use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::sort_file::SortFile;
@@ -36,7 +37,11 @@ pub fn boot() -> (Files, Task<Message>) {
     let mut files = assemble(folder_of(&start));
     match start {
         Start::Select(items) => files.reveal(&items),
-        Start::Properties(item) => files.reveal_properties(&item),
+        Start::Properties(item) => {
+            let task = files.reveal_properties(&item);
+            let (files, ready) = ready(files);
+            return (files, Task::batch([task, ready]));
+        }
         Start::Folder(_) => {}
     }
     ready(files)
@@ -65,6 +70,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         archiver: Arc::new(TarArchive),
         thumbnails: Arc::new(SharedThumbnails::from_env(FileThumbnail)),
         pictures: Arc::new(FileThumbnail),
+        measurer: Arc::new(DiskMeasure),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(DiskTrashes::new(trash.clone())),
         finder: Arc::new(TreeFinder::new(SEARCH_LIMIT)),

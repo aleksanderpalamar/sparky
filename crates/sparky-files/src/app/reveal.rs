@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 
-use crate::app::context;
 use crate::app::state::Files;
 use crate::domain::listing::Hidden;
 use crate::domain::sidebar_location::SidebarTarget;
@@ -45,8 +44,8 @@ impl Files {
         }
     }
 
-    pub fn reveal_properties(&mut self, item: &Path) {
+    pub fn reveal_properties(&mut self, item: &Path) -> iced::Task<crate::app::message::Message> {
         self.reveal(&[item.to_path_buf()]);
-        context::properties(self, item);
+        self.properties_of(item.to_path_buf())
     }
 }

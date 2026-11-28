@@ -31,7 +31,7 @@ fn um_unico_item_fica_so_selecionado_e_oculto_aparece() {
 fn propriedades_mostram_o_item_revelado() {
     let mut cena = Cena::nova();
     let item = cena.work().join("a.txt");
-    cena.files.reveal_properties(&item);
+    let _ = cena.files.reveal_properties(&item);
     assert_eq!(
         cena.files
             .details

@@ -3,6 +3,7 @@ use crate::domain::context::Action;
 use crate::domain::drop::DropTarget;
 use crate::domain::grid::ViewMode;
 use crate::domain::order::SortKey;
+use crate::domain::properties::Contents;
 use crate::domain::search::SearchEvent;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::thumbnail::Thumbnail;
@@ -77,6 +78,7 @@ pub enum Message {
     VolumesCompleted(Operation, Result<Vec<Volume>, String>),
     Chooser(crate::app::chooser::ChooserEvent),
     Gallery(GalleryEvent),
+    Measured(u64, Contents),
 }
 
 #[derive(Debug, Clone)]

@@ -1,11 +1,14 @@
 use iced::widget::{Space, button, column, container, mouse_area, row, stack, text};
+use std::time::SystemTime;
+
+use fluent_bundle::FluentArgs;
 use iced::{Background, Border, Element, Length};
 use sparky_theme::Skin;
 
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::entry::Kind;
-use crate::domain::properties::Properties;
+use crate::domain::properties::{Contents, Properties};
 use crate::domain::size::human;
 use crate::i18n;
 
@@ -27,43 +30,17 @@ pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Me
 }
 
 fn pane(skin: Skin, details: &Properties) -> Element<'static, Message> {
-    let name = details
-        .path
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| details.path.display().to_string());
-    let kind = match details.kind {
-        Kind::Directory => "folder",
-        Kind::File => "file",
-    };
-    let size = match details.kind {
-        Kind::Directory => "—".to_owned(),
-        Kind::File => human(details.size),
-    };
-    let modified = details
-        .modified
-        .map(crate::view::labels::moment)
-        .unwrap_or_else(|| i18n::text("unknown"));
     let heading = row![
         text(i18n::text("menu-properties"))
             .size(16)
             .width(Length::Fill),
         button("×").on_press(Message::ContextDismiss),
     ];
-    let content = column![
-        heading,
-        field(skin, i18n::text("name"), name),
-        field(skin, i18n::text("type"), i18n::text(kind)),
-        field(skin, i18n::text("path"), details.path.display().to_string()),
-        field(skin, i18n::text("size"), size),
-        field(skin, i18n::text("modified"), modified),
-        field(
-            skin,
-            i18n::text("permissions"),
-            format!("{:04o}", details.permissions)
-        ),
-    ]
-    .spacing(10);
+    let content = rows(details)
+        .into_iter()
+        .fold(column![heading].spacing(10), |content, (label, value)| {
+            content.push(field(skin, i18n::text(label), value))
+        });
     container(content)
         .width(480)
         .padding(16)
@@ -89,4 +66,60 @@ fn field(skin: Skin, label: String, value: String) -> Element<'static, Message> 
     ]
     .spacing(8)
     .into()
+}
+
+fn rows(details: &Properties) -> Vec<(&'static str, String)> {
+    let path = details.path.display().to_string();
+    if details.selected > 1 {
+        return vec![
+            ("name", i18n::counted("selected-items", details.selected)),
+            ("path", path),
+            ("size", contents(details.contents)),
+        ];
+    }
+    let name = details
+        .path
+        .file_name()
+        .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
+    let (kind, size) = match details.kind {
+        Kind::Directory => ("folder", ("contents", contents(details.contents))),
+        Kind::File => ("file", ("size", human(details.size))),
+    };
+    let mut rows = vec![
+        ("name", name),
+        ("type", i18n::text(kind)),
+        ("path", path),
+        size,
+    ];
+    let moment = |time: Option<SystemTime>| time.map(crate::view::labels::moment);
+    rows.push((
+        "modified",
+        moment(details.modified).unwrap_or_else(|| i18n::text("unknown")),
+    ));
+    rows.extend(moment(details.created).map(|text| ("created", text)));
+    rows.extend(moment(details.accessed).map(|text| ("accessed", text)));
+    rows.push(("permissions", format!("{:04o}", details.permissions)));
+    rows
+}
+
+fn contents(contents: Contents) -> String {
+    match contents {
+        Contents::None => "—".to_owned(),
+        Contents::Counting => i18n::text("counting"),
+        Contents::Denied => i18n::text("no-access"),
+        Contents::Counted {
+            items,
+            bytes,
+            partial,
+        } => {
+            let mut args = FluentArgs::new();
+            args.set("count", items);
+            args.set("size", human(bytes));
+            let key = match partial {
+                true => "contents-partial",
+                false => "contents-summary",
+            };
+            i18n::message(key, Some(&args))
+        }
+    }
 }
