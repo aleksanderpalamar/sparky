@@ -12,6 +12,7 @@ impl Files {
             click: self.click,
             zooms: self.zooms,
             typing: self.typing,
+            recents: self.recents,
         }
     }
 
@@ -27,6 +28,7 @@ impl Files {
                 self.click = preferences.click;
                 self.zooms = preferences.zooms;
                 self.typing = preferences.typing;
+                self.recents = preferences.recents;
                 self.align_folders();
             }
             Err(error) => self.fail(error),
@@ -37,6 +39,7 @@ impl Files {
         let next = self.preferences().toggled(preference);
         self.folders = next.folders;
         self.click = next.click;
+        self.recents = next.recents;
         self.align_folders();
         self.save_preferences();
     }

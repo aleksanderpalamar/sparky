@@ -15,6 +15,7 @@ fn mudadas() -> Preferences {
             list: 75,
         },
         typing: crate::domain::typing::Typing::Path,
+        recents: crate::domain::preferences::Recents::Hidden,
     }
 }
 

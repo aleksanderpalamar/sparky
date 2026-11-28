@@ -38,6 +38,9 @@ pub mod portal;
 pub mod preference_file;
 #[cfg(test)]
 mod preference_file_tests;
+mod recent_forget;
+#[cfg(test)]
+mod recent_forget_tests;
 mod sidebar_network;
 mod sidebar_recent;
 pub mod sidebar_source;

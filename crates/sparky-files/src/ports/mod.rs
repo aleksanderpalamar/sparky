@@ -38,6 +38,8 @@ pub trait SidebarSource: Send + Sync {
     fn favorite(&self, path: &Path, enabled: bool) -> Result<(), String>;
     fn is_favorite(&self, path: &Path) -> bool;
     fn relocated(&self, moves: &[(PathBuf, PathBuf)]) -> Result<(), String>;
+    fn forget_recent(&self, paths: &[PathBuf]) -> Result<(), String>;
+    fn clear_recent(&self) -> Result<(), String>;
 }
 
 pub trait BookmarkStore: Send + Sync {

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use sparky_config::{Editor, FileManager};
 
 use crate::domain::order::Folders;
-use crate::domain::preferences::{Click, Preferences};
+use crate::domain::preferences::{Click, Preferences, Recents};
 use crate::domain::typing::Typing;
 use crate::domain::zoom::{MAX, MIN, Zooms};
 use crate::ports::PreferenceStore;
@@ -72,6 +72,11 @@ impl PreferenceStore for PreferenceFile {
         editor.set_number(section, "zoom_grid", i32::from(preferences.zooms.grid));
         editor.set_number(section, "zoom_list", i32::from(preferences.zooms.list));
         editor.set_text(section, "typing", Some(typing_name(preferences.typing)));
+        editor.set_flag(
+            section,
+            "show_recents",
+            preferences.recents == Recents::Shown,
+        );
         let parent = self.file.parent().ok_or("invalid config directory")?;
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         let temporary = self.file.with_extension("toml.new");
@@ -93,6 +98,10 @@ fn preferences(section: FileManager) -> Preferences {
         zooms: Zooms {
             grid: section.zoom_grid.clamp(MIN, MAX),
             list: section.zoom_list.clamp(MIN, MAX),
+        },
+        recents: match section.show_recents {
+            true => Recents::Shown,
+            false => Recents::Hidden,
         },
         typing: match section.typing {
             sparky_config::Typing::Shortcuts => Typing::Shortcuts,

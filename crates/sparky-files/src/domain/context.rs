@@ -1,3 +1,4 @@
+use crate::domain::context_background::{background, travel};
 use crate::domain::context_label::label;
 use crate::domain::preferences::Preference;
 use crate::domain::tag_color::TagColor;
@@ -64,6 +65,7 @@ pub struct Offer {
     pub forward: bool,
     pub folders_first: bool,
     pub single_click: bool,
+    pub show_recents: bool,
     pub searching: bool,
     pub typing: Typing,
     pub picture: bool,
@@ -134,67 +136,12 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
     rows
 }
 
-fn travel(offer: Offer) -> Vec<Row> {
-    vec![
-        item(Action::Back, offer.back),
-        item(Action::Forward, offer.forward),
-        item(Action::EditLocation, true),
-        Row::Separator,
-    ]
-}
-
-fn background(offer: Offer) -> Vec<Row> {
-    vec![
-        item(Action::NewFolder, true),
-        item(Action::NewFile, true),
-        item(Action::OpenWith, true),
-        Row::Separator,
-        item(Action::Paste, offer.clip),
-        item(Action::SelectAll, offer.entries),
-        item(Action::CopyPath, true),
-        Row::Separator,
-        item(Action::Operations, offer.operations),
-        Row::Separator,
-        item(Action::Zoom(ZoomStep::In), true),
-        item(Action::Zoom(ZoomStep::Reset), true),
-        item(Action::Zoom(ZoomStep::Out), true),
-        Row::Separator,
-        check(Preference::FoldersFirst, offer.folders_first),
-        check(Preference::SingleClick, offer.single_click),
-        Row::Separator,
-        typing(Typing::Shortcuts, offer.typing),
-        typing(Typing::Search, offer.typing),
-        typing(Typing::Path, offer.typing),
-        typing(Typing::Prefix, offer.typing),
-        Row::Separator,
-        item(Action::Properties, true),
-    ]
-}
-
-fn item(action: Action, enabled: bool) -> Row {
+pub(super) fn item(action: Action, enabled: bool) -> Row {
     let (label, shortcut) = label(action);
     Row::Item {
         action,
         label,
         shortcut,
         enabled,
-    }
-}
-
-fn check(preference: Preference, checked: bool) -> Row {
-    let action = Action::Toggle(preference);
-    Row::Check {
-        action,
-        label: label(action).0,
-        checked,
-    }
-}
-
-fn typing(mode: Typing, current: Typing) -> Row {
-    let action = Action::Typing(mode);
-    Row::Check {
-        action,
-        label: label(action).0,
-        checked: mode == current,
     }
 }

@@ -52,6 +52,8 @@ pub fn blocked(message: &Message) -> bool {
             | Message::Sidebar(_)
             | Message::SidebarItem(_)
             | Message::RevealSidebarItem(_)
+            | Message::ForgetRecent(_)
+            | Message::ClearRecent
             | Message::UnmountVolume(_)
             | Message::EjectVolume(_)
             | Message::ToastUndo

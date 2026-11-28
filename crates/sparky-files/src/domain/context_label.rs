@@ -37,6 +37,7 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Zoom(ZoomStep::Out) => ("menu-zoom-out", "Ctrl+-"),
         Action::Toggle(Preference::FoldersFirst) => ("menu-folders-first", ""),
         Action::Toggle(Preference::SingleClick) => ("menu-single-click", ""),
+        Action::Toggle(Preference::ShowRecents) => ("menu-show-recents", ""),
         Action::OpenItemLocation => ("open-item-location", ""),
         Action::Gallery => ("menu-gallery", ""),
         Action::Operations => ("menu-operations", ""),

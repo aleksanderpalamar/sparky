@@ -44,6 +44,7 @@ pub struct FileManager {
     pub zoom_grid: u16,
     pub zoom_list: u16,
     pub typing: Typing,
+    pub show_recents: bool,
 }
 
 impl Default for FileManager {
@@ -54,6 +55,7 @@ impl Default for FileManager {
             zoom_grid: 100,
             zoom_list: 100,
             typing: Typing::Shortcuts,
+            show_recents: true,
         }
     }
 }

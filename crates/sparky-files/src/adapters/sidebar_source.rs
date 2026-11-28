@@ -111,6 +111,14 @@ impl SidebarSource for DesktopSidebar {
         }
     }
 
+    fn forget_recent(&self, paths: &[PathBuf]) -> Result<(), String> {
+        super::recent_forget::forget(&self.data, super::recent_forget::Forget::These(paths))
+    }
+
+    fn clear_recent(&self) -> Result<(), String> {
+        super::recent_forget::forget(&self.data, super::recent_forget::Forget::All)
+    }
+
     fn network_children(&self, uri: &str) -> Result<Vec<SidebarItem>, String> {
         let root = gio::File::for_uri(uri);
         let children = root
