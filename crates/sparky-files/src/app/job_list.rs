@@ -1,10 +1,10 @@
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::app::jobs::{Job, Origin, Work};
 use crate::app::message::OperationsEvent;
 use crate::app::state::Files;
 use crate::domain::transfer::{Ending, Progress};
+use crate::transfer_job::Control;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -16,17 +16,17 @@ pub struct Finished {
 }
 
 impl Files {
-    pub(super) fn begin_job(&mut self, work: Work, origin: Origin) -> (u64, Arc<AtomicBool>) {
+    pub(super) fn begin_job(&mut self, work: Work, origin: Origin) -> (u64, Control) {
         let id = NEXT.fetch_add(1, Ordering::SeqCst);
-        let cancel = Arc::new(AtomicBool::new(false));
+        let control = Control::default();
         self.jobs.push(Job {
             id,
-            cancel: cancel.clone(),
+            control: control.clone(),
             progress: Progress::default(),
             work,
             origin,
         });
-        (id, cancel)
+        (id, control)
     }
 
     pub(super) fn job_mut(&mut self, id: u64) -> Option<&mut Job> {
@@ -46,7 +46,13 @@ impl Files {
 
     pub fn cancel_job_id(&mut self, id: u64) {
         if let Some(job) = self.job_mut(id) {
-            job.cancel.store(true, Ordering::SeqCst);
+            job.control.cancel.store(true, Ordering::SeqCst);
+        }
+    }
+
+    pub fn pause_job(&mut self, id: u64, paused: bool) {
+        if let Some(job) = self.job_mut(id) {
+            job.control.paused.store(paused, Ordering::SeqCst);
         }
     }
 
@@ -59,6 +65,8 @@ impl Files {
             OperationsEvent::Open => self.operations = true,
             OperationsEvent::Close => self.operations = false,
             OperationsEvent::Cancel(id) => self.cancel_job_id(id),
+            OperationsEvent::Pause(id) => self.pause_job(id, true),
+            OperationsEvent::Resume(id) => self.pause_job(id, false),
             OperationsEvent::ClearHistory => self.clear_history(),
         }
     }

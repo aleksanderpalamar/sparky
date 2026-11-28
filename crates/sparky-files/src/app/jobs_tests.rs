@@ -42,7 +42,10 @@ fn esc_pede_o_cancelamento_da_operacao() {
     let cancel = Arc::new(AtomicBool::new(false));
     cena.files.jobs.push(Job {
         id: 1,
-        cancel: cancel.clone(),
+        control: crate::transfer_job::Control {
+            cancel: cancel.clone(),
+            ..Default::default()
+        },
         progress: Progress::default(),
         work: Work::Transfer(Action::Copy),
         origin: Origin::User,
@@ -96,7 +99,7 @@ fn substituir_troca_o_item_e_guarda_o_antigo_na_lixeira() {
 fn barra_de_status_mostra_o_andamento() {
     let job = Job {
         id: 1,
-        cancel: Arc::new(AtomicBool::new(false)),
+        control: crate::transfer_job::Control::default(),
         progress: Progress {
             items_done: 1,
             items_total: 2,

@@ -1,5 +1,7 @@
 use std::path::Path;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::domain::transfer::{Ending, Outcome, Progress, Step};
@@ -7,12 +9,36 @@ use crate::domain::undo::TrashEntry;
 use crate::ports::Transfer;
 
 const REPORT_EVERY: Duration = Duration::from_millis(100);
+const PAUSE_CHECK: Duration = Duration::from_millis(50);
+
+#[derive(Debug, Clone, Default)]
+pub struct Control {
+    pub cancel: Arc<AtomicBool>,
+    pub paused: Arc<AtomicBool>,
+}
+
+impl Control {
+    pub fn cancelled(&self) -> bool {
+        self.cancel.load(Ordering::SeqCst)
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.paused.load(Ordering::SeqCst)
+    }
+
+    pub fn proceed(&self) -> bool {
+        while self.is_paused() && !self.cancelled() {
+            thread::sleep(PAUSE_CHECK);
+        }
+        !self.cancelled()
+    }
+}
 
 pub fn execute(
     steps: Vec<Step>,
     skipped: usize,
     transfer: &dyn Transfer,
-    cancel: &AtomicBool,
+    control: &Control,
     report: &mut dyn FnMut(Progress),
 ) -> Outcome {
     let mut progress = Progress {
@@ -24,7 +50,7 @@ pub fn execute(
     let mut done = Done::default();
     let mut reported = Instant::now();
     for step in steps {
-        if cancel.load(Ordering::SeqCst) {
+        if !control.proceed() {
             return done.outcome(skipped, Ending::Cancelled);
         }
         let result = transfer.run(&step, &mut |bytes| {
@@ -33,12 +59,12 @@ pub fn execute(
                 report(progress);
                 reported = Instant::now();
             }
-            !cancel.load(Ordering::SeqCst)
+            control.proceed()
         });
         let displaced = match result {
             Ok(displaced) => displaced,
             Err(error) => {
-                let ending = match cancel.load(Ordering::SeqCst) {
+                let ending = match control.cancelled() {
                     true => Ending::Cancelled,
                     false => Ending::Failed {
                         name: name_of(&step.source),

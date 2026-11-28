@@ -71,11 +71,18 @@ fn pane(files: &Files) -> Element<'static, Message> {
 }
 
 fn running_row(skin: Skin, job: &Job) -> Element<'static, Message> {
+    let paused = job.control.is_paused();
+    let (label, toggle, event) = match paused {
+        true => (
+            i18n::with("job-paused", "progress", progress(job)),
+            "jobs-resume",
+            OperationsEvent::Resume(job.id),
+        ),
+        false => (progress(job), "jobs-pause", OperationsEvent::Pause(job.id)),
+    };
     row![
-        text(progress(job))
-            .size(13)
-            .color(skin.accent)
-            .width(Length::Fill),
+        text(label).size(13).color(skin.accent).width(Length::Fill),
+        button(text(i18n::text(toggle)).size(12)).on_press(Message::Operations(event)),
         button(text(i18n::text("jobs-cancel")).size(12))
             .on_press(Message::Operations(OperationsEvent::Cancel(job.id))),
     ]

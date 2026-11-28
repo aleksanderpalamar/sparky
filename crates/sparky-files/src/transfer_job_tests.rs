@@ -1,17 +1,17 @@
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 use crate::domain::transfer::{Action, Ending, Progress, Step};
 use crate::domain::undo::TrashEntry;
 use crate::ports::Transfer;
-use crate::transfer_job::execute;
+use crate::transfer_job::{Control, execute};
 
 struct Simulada {
     falha: Option<PathBuf>,
     cancelar_em: Option<PathBuf>,
-    cancel: Option<&'static AtomicBool>,
+    cancel: Option<Arc<AtomicBool>>,
     feitos: Mutex<Vec<PathBuf>>,
 }
 
@@ -39,8 +39,10 @@ impl Transfer for Simulada {
         if self.falha.as_ref() == Some(&step.source) {
             return Err(io::Error::other("disco cheio"));
         }
-        if self.cancelar_em.as_ref() == Some(&step.source) {
-            self.cancel.unwrap().store(true, Ordering::SeqCst);
+        if self.cancelar_em.as_ref() == Some(&step.source)
+            && let Some(cancel) = &self.cancel
+        {
+            cancel.store(true, Ordering::SeqCst);
         }
         if !advance(10) {
             return Err(io::ErrorKind::Interrupted.into());
@@ -70,7 +72,7 @@ fn executa_todos_os_passos_e_informa_o_progresso_final() {
         passos(&["a", "b"]),
         1,
         &transfer,
-        &AtomicBool::new(false),
+        &Control::default(),
         &mut |p| relatos.push(p),
     );
     assert_eq!(outcome.ending, Ending::Finished);
@@ -86,13 +88,19 @@ fn executa_todos_os_passos_e_informa_o_progresso_final() {
 
 #[test]
 fn cancelar_no_meio_para_e_guarda_o_que_ja_terminou() {
-    static CANCEL: AtomicBool = AtomicBool::new(false);
+    let control = Control::default();
     let transfer = Simulada {
         cancelar_em: Some(PathBuf::from("/o/b")),
-        cancel: Some(&CANCEL),
+        cancel: Some(control.cancel.clone()),
         ..Simulada::nova()
     };
-    let outcome = execute(passos(&["a", "b", "c"]), 0, &transfer, &CANCEL, &mut |_| {});
+    let outcome = execute(
+        passos(&["a", "b", "c"]),
+        0,
+        &transfer,
+        &control,
+        &mut |_| {},
+    );
     assert_eq!(outcome.ending, Ending::Cancelled);
     assert_eq!(outcome.completed.len(), 1);
     assert_eq!(*transfer.feitos.lock().unwrap(), [PathBuf::from("/o/a")]);
@@ -108,7 +116,7 @@ fn falha_informa_o_item_e_o_erro() {
         passos(&["a", "b", "c"]),
         0,
         &transfer,
-        &AtomicBool::new(false),
+        &Control::default(),
         &mut |_| {},
     );
     assert_eq!(
@@ -119,4 +127,39 @@ fn falha_informa_o_item_e_o_erro() {
         }
     );
     assert_eq!(outcome.completed.len(), 1);
+}
+
+#[test]
+fn pausada_espera_e_retomar_continua_do_mesmo_ponto() {
+    let control = Control::default();
+    control.paused.store(true, Ordering::SeqCst);
+    let retomar = control.clone();
+    let soltar = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        retomar.paused.store(false, Ordering::SeqCst);
+    });
+    let inicio = std::time::Instant::now();
+    let transfer = Simulada::nova();
+    let outcome = execute(passos(&["a", "b"]), 0, &transfer, &control, &mut |_| {});
+    assert!(soltar.join().is_ok());
+    assert!(inicio.elapsed() >= std::time::Duration::from_millis(150));
+    assert_eq!(outcome.ending, Ending::Finished);
+    assert_eq!(outcome.completed.len(), 2);
+}
+
+#[test]
+fn cancelar_durante_a_pausa_encerra_sem_fazer_nada() {
+    let control = Control::default();
+    control.paused.store(true, Ordering::SeqCst);
+    let cancelar = control.clone();
+    let parar = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        cancelar.cancel.store(true, Ordering::SeqCst);
+    });
+    let transfer = Simulada::nova();
+    let outcome = execute(passos(&["a", "b"]), 0, &transfer, &control, &mut |_| {});
+    assert!(parar.join().is_ok());
+    assert_eq!(outcome.ending, Ending::Cancelled);
+    assert!(outcome.completed.is_empty());
+    assert!(transfer.feitos.lock().is_ok_and(|feitos| feitos.is_empty()));
 }

@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use iced::Task;
@@ -13,6 +12,7 @@ use crate::domain::transfer::Ending;
 use crate::domain::undo::Record;
 use crate::i18n;
 use crate::ports::Archiver;
+use crate::transfer_job::Control;
 
 const INTERVAL: Duration = Duration::from_millis(100);
 
@@ -28,11 +28,11 @@ impl Files {
         if archives.is_empty() {
             return Task::none();
         }
-        let (id, cancel) = self.begin_job(Work::Extract, Origin::User);
+        let (id, control) = self.begin_job(Work::Extract, Origin::User);
         self.listing.clear_marks();
         let archiver = self.services.archiver.clone();
         let stream = background(move |send| {
-            let report = extract_all(&archives, archiver.as_ref(), &cancel, send);
+            let report = extract_all(&archives, archiver.as_ref(), &control, send);
             send(JobEvent::Extracted(report));
         });
         Task::run(stream, move |event| Message::Job(id, event))
@@ -83,7 +83,7 @@ impl Files {
 fn extract_all(
     archives: &[PathBuf],
     archiver: &dyn Archiver,
-    cancel: &AtomicBool,
+    control: &Control,
     send: &dyn Fn(JobEvent),
 ) -> ExtractReport {
     let mut done = Vec::new();
@@ -97,7 +97,7 @@ fn extract_all(
                 send(JobEvent::Progress(progress));
                 last = Instant::now();
             }
-            !cancel.load(Ordering::SeqCst)
+            control.proceed()
         });
         let ending = match result {
             Ok(Extraction::Done(path)) => {

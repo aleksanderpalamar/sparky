@@ -1,7 +1,6 @@
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
 
 use super::{FakeDisk, copia, recorte};
 use crate::adapters::home_trash::HomeTrash;
@@ -9,7 +8,7 @@ use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::transfer::LocalTransfer;
 use crate::domain::transfer::{Action, Conflict, Ending, Step};
 use crate::operations::{Failure, conflicts, plan};
-use crate::transfer_job::execute;
+use crate::transfer_job::{Control, execute};
 
 fn passos(planned: &[Step]) -> Vec<(PathBuf, PathBuf, Action, bool)> {
     planned
@@ -158,7 +157,7 @@ fn copia_link_quebrado_sem_resolver_o_alvo() {
         planned.steps,
         0,
         &transfer,
-        &AtomicBool::new(false),
+        &Control::default(),
         &mut |_| {},
     );
     assert_eq!(outcome.ending, Ending::Finished);

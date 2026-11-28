@@ -318,3 +318,6 @@ job-kind-extract = Extração
 history-finished = { $kind } concluída · { $count } itens
 history-cancelled = { $kind } cancelada · { $count } itens feitos
 history-failed = { $kind } falhou em { $name }: { $error }
+jobs-pause = Pausar
+jobs-resume = Retomar
+job-paused = Pausada · { $progress }
