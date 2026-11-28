@@ -15,13 +15,17 @@ use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
 use crate::domain::preferences::Preferences;
-use crate::domain::properties::{Contents, Properties};
+use crate::domain::properties::Properties;
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
 use crate::domain::thumbnail::Thumbnail;
 use crate::domain::transfer::{Progress, Step};
 use crate::domain::undo::TrashEntry;
+
+mod details;
+
+pub use details::{Hasher, Measurer, PermissionStore, PictureSource};
 
 pub trait IconSource {
     fn load(&mut self) -> Icons;
@@ -109,6 +113,8 @@ pub trait Opener {
     fn email(&self, paths: &[PathBuf]) -> io::Result<()>;
 
     fn new_window(&self, folder: &Path) -> io::Result<()>;
+
+    fn open_terminal(&self, folder: &Path) -> io::Result<()>;
 }
 
 pub trait Archiver: Send + Sync {
@@ -150,23 +156,6 @@ pub trait Transfer: Send + Sync {
 
 pub trait ThumbnailSource: Send + Sync {
     fn load(&self, path: &Path) -> Option<Thumbnail>;
-}
-
-pub trait PermissionStore {
-    fn mode(&self, path: &Path) -> io::Result<u32>;
-    fn set_mode(&self, path: &Path, mode: u32) -> io::Result<()>;
-}
-
-pub trait Hasher: Send + Sync {
-    fn sha256(&self, path: &Path, cancel: &AtomicBool) -> io::Result<String>;
-}
-
-pub trait Measurer: Send + Sync {
-    fn measure(&self, roots: &[PathBuf], cancel: &AtomicBool) -> Contents;
-}
-
-pub trait PictureSource: Send + Sync {
-    fn picture(&self, path: &Path) -> Option<Thumbnail>;
 }
 
 #[derive(Debug, Clone, Default)]

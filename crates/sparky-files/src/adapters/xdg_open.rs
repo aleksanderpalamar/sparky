@@ -82,6 +82,20 @@ impl Opener for XdgOpen {
         Ok(())
     }
 
+    fn open_terminal(&self, folder: &Path) -> io::Result<()> {
+        let terminal = terminal_command(std::env::var("TERMINAL").ok().as_deref());
+        let (program, arguments) = terminal.split_first().ok_or(io::ErrorKind::NotFound)?;
+        let mut child = Command::new(program)
+            .args(arguments)
+            .current_dir(folder)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        thread::spawn(move || child.wait());
+        Ok(())
+    }
+
     fn email(&self, paths: &[PathBuf]) -> io::Result<()> {
         let mut command = Command::new("xdg-email");
         for path in paths {
@@ -120,6 +134,33 @@ fn content_type(path: &Path) -> String {
 fn dedup(apps: &mut Vec<gio::AppInfo>) {
     let mut seen = std::collections::BTreeSet::new();
     apps.retain(|app| seen.insert(app.id().map(|id| id.to_string())));
+}
+
+pub fn terminal_command(configured: Option<&str>) -> Vec<String> {
+    let words: Vec<String> = configured
+        .unwrap_or_default()
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect();
+    match words.is_empty() {
+        true => vec!["sparky-terminal".to_owned()],
+        false => words,
+    }
+}
+
+#[cfg(test)]
+mod terminal_tests {
+    use super::terminal_command;
+
+    #[test]
+    fn usa_o_terminal_da_sessao_ou_o_do_sparky() {
+        assert_eq!(terminal_command(None), ["sparky-terminal"]);
+        assert_eq!(terminal_command(Some("  ")), ["sparky-terminal"]);
+        assert_eq!(
+            terminal_command(Some("kitty --single-instance")),
+            ["kitty", "--single-instance"]
+        );
+    }
 }
 
 #[cfg(test)]

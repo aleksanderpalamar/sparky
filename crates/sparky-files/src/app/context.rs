@@ -133,6 +133,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::ExtractTo => return files.begin_extract_to(),
         Action::Open => files.open_selected(),
         Action::OpenInNewTab => files.open_in_new_tabs(),
+        Action::OpenTerminal => files.open_terminal(path),
         Action::Zoom(step) => files.zoom(step),
         Action::Toggle(preference) => files.toggle(preference),
         Action::OpenItemLocation => files.reveal(&[path]),

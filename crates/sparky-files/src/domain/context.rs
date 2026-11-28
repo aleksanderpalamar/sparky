@@ -55,6 +55,7 @@ pub enum Action {
     ExtractTo,
     CopyPath,
     RenameBookmark,
+    OpenTerminal,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -109,7 +110,12 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
     if target == Target::Folder {
         rows.splice(
             2..2,
-            [Action::OpenInNewTab, Action::OpenInNewWindow].map(|action| item(action, true)),
+            [
+                Action::OpenInNewTab,
+                Action::OpenInNewWindow,
+                Action::OpenTerminal,
+            ]
+            .map(|action| item(action, true)),
         );
     }
     rows.extend(

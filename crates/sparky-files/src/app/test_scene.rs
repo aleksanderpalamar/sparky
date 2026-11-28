@@ -114,6 +114,10 @@ impl Cena {
         self.abertos.0.borrow().clone()
     }
 
+    pub fn terminais(&self) -> Vec<PathBuf> {
+        self.abertos.3.borrow().clone()
+    }
+
     pub fn janelas(&self) -> Vec<PathBuf> {
         self.abertos.2.borrow().clone()
     }

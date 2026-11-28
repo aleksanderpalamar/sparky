@@ -347,3 +347,5 @@ recent-clear = Clear recent
 recent-forgotten = Removed from recent; the file stays where it is
 recent-cleared = Recent cleared; the files stay where they are
 deleted-on = Deleted on
+menu-open-terminal = Open in terminal
+terminal-failed = Could not open the terminal: { $error }
