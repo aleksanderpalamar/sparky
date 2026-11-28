@@ -98,3 +98,47 @@ fn config_invalido_devolve_erro_e_nao_e_sobrescrito() {
     assert!(loja.save(&mudadas()).is_err());
     assert_eq!(fs::read_to_string(&arquivo).unwrap_or_default(), "[files\n");
 }
+
+#[test]
+fn tipo_invalido_no_arquivo_nao_e_sobrescrito() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("sem pasta temporaria")
+    };
+    let arquivo = dir.path().join("files.toml");
+    let invalido = "[files]\nsingle_click = \"yes\"\n";
+    assert!(fs::write(&arquivo, invalido).is_ok());
+    let loja = PreferenceFile::new(arquivo.clone(), Section::Manager);
+    assert!(loja.load().is_err());
+    assert!(loja.save(&mudadas()).is_err());
+    assert_eq!(fs::read_to_string(&arquivo).unwrap_or_default(), invalido);
+}
+
+#[test]
+fn gravacoes_ao_mesmo_tempo_nao_perdem_a_secao_da_outra() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("sem pasta temporaria")
+    };
+    let arquivo = dir.path().join("sparky/files.toml");
+    let gravar = |section: Section, grid: u16| {
+        let arquivo = arquivo.clone();
+        std::thread::spawn(move || {
+            let loja = PreferenceFile::new(arquivo, section);
+            (0..40).all(|_| {
+                let mut preferencias = mudadas();
+                preferencias.zooms.grid = grid;
+                loja.save(&preferencias).is_ok()
+            })
+        })
+    };
+    let gerenciador = gravar(Section::Manager, 150);
+    let seletor = gravar(Section::Chooser, 200);
+    assert!(gerenciador.join().unwrap_or(false));
+    assert!(seletor.join().unwrap_or(false));
+    let grade = |section| {
+        PreferenceFile::new(arquivo.clone(), section)
+            .load()
+            .map(|p| p.zooms.grid)
+    };
+    assert_eq!(grade(Section::Manager), Ok(150));
+    assert_eq!(grade(Section::Chooser), Ok(200));
+}

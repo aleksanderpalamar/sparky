@@ -1,9 +1,11 @@
 use std::fs;
 use std::io::ErrorKind;
+use std::io::Write;
 use std::path::PathBuf;
 
 use sparky_config::{Editor, FileManager};
 
+use crate::adapters::file_lock::exclusive;
 use crate::domain::order::Folders;
 use crate::domain::preferences::{Click, Preferences};
 use crate::domain::zoom::{MAX, MIN, Zooms};
@@ -60,7 +62,12 @@ impl PreferenceStore for PreferenceFile {
     }
 
     fn save(&self, preferences: &Preferences) -> Result<(), String> {
-        let mut editor = Editor::parse(&self.read()?).map_err(|error| error.to_string())?;
+        let parent = self.file.parent().ok_or("invalid config directory")?;
+        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        let _lock = exclusive(&self.file.with_extension("toml.lock"))?;
+        let current = self.read()?;
+        sparky_config::parse_files(&current).map_err(|error| error.to_string())?;
+        let mut editor = Editor::parse(&current).map_err(|error| error.to_string())?;
         let section = self.section.name();
         editor.set_flag(
             section,
@@ -70,11 +77,15 @@ impl PreferenceStore for PreferenceFile {
         editor.set_flag(section, "single_click", preferences.click == Click::Single);
         editor.set_number(section, "zoom_grid", i32::from(preferences.zooms.grid));
         editor.set_number(section, "zoom_list", i32::from(preferences.zooms.list));
-        let parent = self.file.parent().ok_or("invalid config directory")?;
-        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-        let temporary = self.file.with_extension("toml.new");
-        fs::write(&temporary, editor.contents()).map_err(|error| error.to_string())?;
-        fs::rename(&temporary, &self.file).map_err(|error| error.to_string())
+        let mut staged =
+            tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+        staged
+            .write_all(editor.contents().as_bytes())
+            .map_err(|error| error.to_string())?;
+        staged
+            .persist(&self.file)
+            .map(drop)
+            .map_err(|error| error.to_string())
     }
 }
 

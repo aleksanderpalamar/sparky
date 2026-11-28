@@ -31,7 +31,8 @@ pub enum Gesture {
 
 impl Files {
     pub fn pressed(&mut self, index: usize) {
-        let allowed = self.mode == Mode::Browse && self.sidebar_page.is_none() && !self.in_trash();
+        let pointing = matches!(self.mode, Mode::Browse | Mode::Filter);
+        let allowed = pointing && self.sidebar_page.is_none() && !self.in_trash();
         self.gesture = match allowed {
             true => Gesture::Pressed {
                 index,
@@ -52,6 +53,9 @@ impl Files {
         let Gesture::Pressed { index, at, .. } = self.gesture else {
             return;
         };
+        if self.mode != Mode::Browse {
+            return;
+        }
         if at.distance(point) < THRESHOLD {
             return;
         }

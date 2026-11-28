@@ -111,3 +111,27 @@ fn seletor_usa_a_propria_secao() {
     let seletor = PreferenceFile::new(arquivo, Section::Chooser);
     assert_eq!(seletor.load().map(|p| p.zooms.grid), Ok(125));
 }
+
+#[test]
+fn com_um_clique_tambem_abre_durante_o_filtro() {
+    let mut cena = Cena::nova();
+    alternar(&mut cena, Preference::SingleClick);
+    cena.tecla("/");
+    cena.mandar(Message::Typed("fot".to_owned()));
+    assert_eq!(cena.files.mode, super::state::Mode::Filter);
+    cena.mandar(Message::Clicked(0));
+    cena.concluir(Message::Released);
+    assert_eq!(cena.files.location, cena.work().join("Fotos"));
+}
+
+#[test]
+fn no_filtro_o_clique_nao_comeca_arraste() {
+    let mut cena = Cena::nova();
+    cena.tecla("/");
+    cena.mandar(Message::Clicked(0));
+    cena.mandar(Message::Pointer(iced::Point::new(400.0, 400.0)));
+    assert!(!matches!(
+        cena.files.gesture,
+        super::drop::Gesture::Dragging { .. }
+    ));
+}
