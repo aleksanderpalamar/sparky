@@ -1,4 +1,3 @@
-use chrono::{DateTime, Local};
 use iced::widget::{Space, button, column, container, mouse_area, row, stack, text};
 use iced::{Background, Border, Element, Length};
 use sparky_theme::Skin;
@@ -43,11 +42,7 @@ fn pane(skin: Skin, details: &Properties) -> Element<'static, Message> {
     };
     let modified = details
         .modified
-        .map(|time| {
-            DateTime::<Local>::from(time)
-                .format("%d/%m/%Y %H:%M")
-                .to_string()
-        })
+        .map(crate::view::labels::moment)
         .unwrap_or_else(|| i18n::text("unknown"));
     let heading = row![
         text(i18n::text("menu-properties"))
