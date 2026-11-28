@@ -15,6 +15,8 @@ pub mod disk_trash;
 mod disk_trash_tests;
 pub mod extract;
 #[cfg(test)]
+mod extract_password_tests;
+#[cfg(test)]
 mod extract_tests;
 pub mod file_manager1;
 #[cfg(test)]

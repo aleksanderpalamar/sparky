@@ -7,7 +7,7 @@ use crate::app::background::background;
 use crate::app::jobs::{JobEvent, Origin, Work};
 use crate::app::message::Message;
 use crate::app::state::Files;
-use crate::domain::archive::{Extraction, extractable};
+use crate::domain::archive::{Extraction, Unpack, extractable};
 use crate::domain::transfer::Ending;
 use crate::domain::undo::Record;
 use crate::i18n;
@@ -20,19 +20,38 @@ const INTERVAL: Duration = Duration::from_millis(100);
 pub struct ExtractReport {
     pub done: Vec<PathBuf>,
     pub ending: Ending,
+    pub locked: Option<Locked>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Locked {
+    pub unpack: Unpack,
+    pub rest: Vec<Unpack>,
 }
 
 impl Files {
     pub fn extract(&mut self) -> Task<Message> {
-        let archives = self.archives();
-        if archives.is_empty() {
+        let unpacks = self
+            .archives()
+            .into_iter()
+            .map(|archive| Unpack {
+                into: archive.parent().unwrap_or(Path::new("/")).to_path_buf(),
+                archive,
+                passphrase: None,
+            })
+            .collect();
+        self.run_extract(unpacks)
+    }
+
+    pub(super) fn run_extract(&mut self, unpacks: Vec<Unpack>) -> Task<Message> {
+        if unpacks.is_empty() {
             return Task::none();
         }
         let (id, control) = self.begin_job(Work::Extract, Origin::User);
         self.listing.clear_marks();
         let archiver = self.services.archiver.clone();
         let stream = background(move |send| {
-            let report = extract_all(&archives, archiver.as_ref(), &control, send);
+            let report = extract_all(unpacks, archiver.as_ref(), &control, send);
             send(JobEvent::Extracted(report));
         });
         Task::run(stream, move |event| Message::Job(id, event))
@@ -51,6 +70,10 @@ impl Files {
             self.listing.select_name(&name.to_string_lossy());
         }
         let count = report.done.len();
+        if let Some(locked) = report.locked {
+            self.ask_passphrase(locked);
+            return;
+        }
         match (&report.ending, report.done.as_slice()) {
             (Ending::Finished, [only]) => self.inform(i18n::with(
                 "extracted-into",
@@ -65,7 +88,7 @@ impl Files {
         }
     }
 
-    fn archives(&self) -> Vec<PathBuf> {
+    pub(super) fn archives(&self) -> Vec<PathBuf> {
         self.listing
             .chosen()
             .into_iter()
@@ -81,7 +104,7 @@ impl Files {
 }
 
 fn extract_all(
-    archives: &[PathBuf],
+    unpacks: Vec<Unpack>,
     archiver: &dyn Archiver,
     control: &Control,
     send: &dyn Fn(JobEvent),
@@ -90,9 +113,11 @@ fn extract_all(
     let mut last = Instant::now()
         .checked_sub(INTERVAL)
         .unwrap_or_else(Instant::now);
-    for archive in archives {
-        let into = archive.parent().unwrap_or(Path::new("/"));
-        let result = archiver.extract(archive, into, &mut |progress| {
+    let mut pending = unpacks.into_iter();
+    while let Some(unpack) = pending.next() {
+        let archive = &unpack.archive;
+        let passphrase = unpack.passphrase.as_deref();
+        let result = archiver.extract(archive, &unpack.into, passphrase, &mut |progress| {
             if last.elapsed() >= INTERVAL || progress.items_done == progress.items_total {
                 send(JobEvent::Progress(progress));
                 last = Instant::now();
@@ -105,6 +130,17 @@ fn extract_all(
                 continue;
             }
             Ok(Extraction::Cancelled) => Ending::Cancelled,
+            Ok(Extraction::Locked) => {
+                let locked = Locked {
+                    rest: pending.collect(),
+                    unpack,
+                };
+                return ExtractReport {
+                    done,
+                    ending: Ending::Finished,
+                    locked: Some(locked),
+                };
+            }
             Err(error) => Ending::Failed {
                 name: archive
                     .file_name()
@@ -113,10 +149,15 @@ fn extract_all(
                 error: error.to_string(),
             },
         };
-        return ExtractReport { done, ending };
+        return ExtractReport {
+            done,
+            ending,
+            locked: None,
+        };
     }
     ExtractReport {
         done,
         ending: Ending::Finished,
+        locked: None,
     }
 }

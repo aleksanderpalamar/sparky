@@ -126,6 +126,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
                 .map_or_else(Task::none, prompt::select);
         }
         Action::Extract => return files.extract(),
+        Action::ExtractTo => return files.begin_extract_to(),
         Action::Open => files.open_selected(),
         Action::OpenInNewTab => files.open_in_new_tabs(),
         Action::Zoom(step) => files.zoom(step),

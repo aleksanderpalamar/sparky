@@ -3,17 +3,15 @@ use iced::widget::{button, container, row, text, text_input};
 use iced::{Element, Length};
 use sparky_theme::Skin;
 
-use crate::app::jobs::{Job, Pending, Work};
 use crate::app::message::{Message, OperationsEvent};
 use crate::app::state::{Files, Mode};
 use crate::domain::clip::Clip;
 use crate::domain::entry::Kind;
-use crate::domain::transfer::Action;
 use crate::domain::wording::summary;
 use crate::i18n;
 use crate::view::batch_preview::preview;
+pub use crate::view::job_text::{conflict, progress, running};
 use crate::view::search_status;
-use fluent_bundle::FluentArgs;
 use sparky_ui::notice::Notice;
 use sparky_ui::prompt::PROMPT;
 use sparky_ui::style::{self, Highlight, PADDING, SMALL_TEXT, SPACING, STATUS_HEIGHT, TEXT_SIZE};
@@ -40,6 +38,16 @@ pub fn status(files: &Files) -> Element<'_, Message> {
         Mode::Destination(clip) => prompt(files, destination(clip), i18n::text("destination-hint")),
         Mode::Compress(_) => prompt(files, i18n::text("compress"), i18n::text("compress-keys")),
         Mode::Location(_) => prompt(files, i18n::text("location"), i18n::text("location-keys")),
+        Mode::ExtractTo(_) => prompt(
+            files,
+            i18n::text("extract-to"),
+            i18n::text("destination-hint"),
+        ),
+        Mode::Passphrase(_) => secret(
+            files,
+            i18n::text("passphrase"),
+            i18n::text("passphrase-keys"),
+        ),
         Mode::ConfirmDelete(_) => browsing(files),
         Mode::Conflict(pending) => text(conflict(pending))
             .size(TEXT_SIZE)
@@ -70,35 +78,6 @@ fn destination(clip: &Clip) -> String {
     }
 }
 
-pub fn conflict(pending: &Pending) -> String {
-    let mut args = FluentArgs::new();
-    let index = pending.decided.len();
-    args.set("count", pending.names.len());
-    args.set("index", index + 1);
-    args.set(
-        "name",
-        pending.names.get(index).cloned().unwrap_or_default(),
-    );
-    let key = match pending.names.len() {
-        1 => "conflict-question",
-        _ => "conflict-item",
-    };
-    i18n::message(key, Some(&args))
-}
-
-pub fn progress(job: &Job) -> String {
-    let key = match job.work {
-        Work::Transfer(Action::Copy) => "job-copying",
-        Work::Transfer(Action::Move) => "job-moving",
-        Work::Extract => "job-extracting",
-    };
-    let mut args = FluentArgs::new();
-    args.set("done", job.progress.items_done);
-    args.set("total", job.progress.items_total);
-    args.set("percent", job.progress.percent());
-    i18n::message(key, Some(&args))
-}
-
 fn browsing(files: &Files) -> Element<'_, Message> {
     let skin = files.skin;
     let left: Element<'_, Message> = match (files.drag_status(), files.jobs.as_slice()) {
@@ -122,16 +101,6 @@ fn browsing(files: &Files) -> Element<'_, Message> {
         .spacing(SPACING)
         .align_y(Vertical::Center)
         .into()
-}
-
-pub fn running(jobs: &[Job]) -> String {
-    let done: u64 = jobs.iter().map(|job| job.progress.bytes_done).sum();
-    let total: u64 = jobs.iter().map(|job| job.progress.bytes_total).sum();
-    let percent = (done * 100).checked_div(total).unwrap_or(0);
-    let mut args = FluentArgs::new();
-    args.set("count", jobs.len());
-    args.set("percent", percent);
-    i18n::message("jobs-running", Some(&args))
 }
 
 fn jobs_button(skin: Skin, label: String) -> Element<'static, Message> {
@@ -158,8 +127,17 @@ fn browsing_text<'a>(files: &Files, notice: Option<&Notice>) -> iced::widget::Te
 }
 
 fn prompt<'a>(files: &'a Files, label: String, keys: String) -> Element<'a, Message> {
+    field(files, label, keys, false)
+}
+
+fn secret<'a>(files: &'a Files, label: String, keys: String) -> Element<'a, Message> {
+    field(files, label, keys, true)
+}
+
+fn field<'a>(files: &'a Files, label: String, keys: String, hidden: bool) -> Element<'a, Message> {
     let skin = files.skin;
     let input = text_input("", &files.input)
+        .secure(hidden)
         .id(PROMPT)
         .on_input(Message::Typed)
         .on_submit(Message::Submit)

@@ -6,6 +6,7 @@ pub mod gallery;
 pub mod grid;
 pub mod header;
 pub mod icon;
+pub mod job_text;
 pub mod labels;
 pub mod list;
 pub mod open_with;

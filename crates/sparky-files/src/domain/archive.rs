@@ -10,6 +10,14 @@ const SUFFIXES: [&str; 13] = [
 pub enum Extraction {
     Done(PathBuf),
     Cancelled,
+    Locked,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unpack {
+    pub archive: PathBuf,
+    pub into: PathBuf,
+    pub passphrase: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

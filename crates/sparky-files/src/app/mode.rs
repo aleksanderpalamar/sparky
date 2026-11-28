@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use crate::app::extraction::Locked;
 use crate::app::jobs::Pending;
 use crate::domain::clip::Clip;
 use crate::domain::entry::Kind;
@@ -17,6 +18,8 @@ pub enum Mode {
     Destination(Clip),
     Compress(Vec<PathBuf>),
     Location(Option<Completion>),
+    ExtractTo(Vec<PathBuf>),
+    Passphrase(Locked),
     ConfirmDelete(Vec<String>),
     ConfirmEmptyTrash(usize),
     Conflict(Pending),

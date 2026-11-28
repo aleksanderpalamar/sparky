@@ -51,6 +51,7 @@ pub enum Action {
     Typing(Typing),
     Gallery,
     Operations,
+    ExtractTo,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -113,7 +114,7 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
     rows.push(Row::Separator);
     rows.extend([Action::Rename, Action::Compress].map(|action| item(action, true)));
     if target == Target::Archive {
-        rows.push(item(Action::Extract, true));
+        rows.extend([Action::Extract, Action::ExtractTo].map(|action| item(action, true)));
     }
     rows.push(item(
         Action::Email,
