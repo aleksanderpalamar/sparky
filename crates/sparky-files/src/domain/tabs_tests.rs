@@ -54,3 +54,15 @@ fn achar_uma_aba_guardada_permite_atualizar_ela() {
     }
     assert_eq!(abas.stored(0), Some(&"z"));
 }
+
+#[test]
+fn guardar_ao_lado_mantem_a_atual_e_a_ordem() {
+    let mut abas = tres();
+    assert!(abas.switch(0, "c").is_ok());
+    abas.insert_behind(vec!["x", "y"]);
+    assert_eq!(abas.active(), 0);
+    assert_eq!(abas.len(), 5);
+    assert_eq!(abas.stored(1), Some(&"x"));
+    assert_eq!(abas.stored(2), Some(&"y"));
+    assert_eq!(abas.stored(3), Some(&"b"));
+}

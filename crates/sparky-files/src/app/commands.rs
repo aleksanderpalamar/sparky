@@ -19,6 +19,8 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::First => files.listing.first(),
         Command::Last => files.listing.last(),
         Command::Open => files.open_selected(),
+        Command::OpenInNewTab => files.open_in_new_tabs(),
+        Command::OpenInNewWindow => files.open_in_new_windows(),
         Command::Parent => files.parent(),
         Command::Home => files.home(),
         Command::Complete(forward) => files.complete_location(forward),

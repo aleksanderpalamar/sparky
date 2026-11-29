@@ -29,7 +29,11 @@ use crate::ports::Opener;
 type Escolhas = Rc<RefCell<Vec<(String, Remember)>>>;
 
 #[derive(Clone, Default)]
-struct Abertos(Rc<RefCell<Vec<PathBuf>>>, Escolhas);
+struct Abertos(
+    Rc<RefCell<Vec<PathBuf>>>,
+    Escolhas,
+    Rc<RefCell<Vec<PathBuf>>>,
+);
 
 fn aplicativo(id: &str, name: &str) -> Application {
     Application {
@@ -60,6 +64,11 @@ impl Opener for Abertos {
 
     fn email(&self, paths: &[PathBuf]) -> io::Result<()> {
         self.0.borrow_mut().extend(paths.iter().cloned());
+        Ok(())
+    }
+
+    fn new_window(&self, folder: &Path) -> io::Result<()> {
+        self.2.borrow_mut().push(folder.to_path_buf());
         Ok(())
     }
 }
@@ -166,5 +175,9 @@ impl Cena {
 
     pub fn abertos(&self) -> Vec<PathBuf> {
         self.abertos.0.borrow().clone()
+    }
+
+    pub fn janelas(&self) -> Vec<PathBuf> {
+        self.abertos.2.borrow().clone()
     }
 }

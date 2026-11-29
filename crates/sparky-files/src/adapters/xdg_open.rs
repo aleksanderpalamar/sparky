@@ -71,6 +71,17 @@ impl Opener for XdgOpen {
             .map_err(io::Error::other)
     }
 
+    fn new_window(&self, folder: &Path) -> io::Result<()> {
+        let mut child = Command::new(std::env::current_exe()?)
+            .arg(folder)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        thread::spawn(move || child.wait());
+        Ok(())
+    }
+
     fn email(&self, paths: &[PathBuf]) -> io::Result<()> {
         let mut command = Command::new("xdg-email");
         for path in paths {

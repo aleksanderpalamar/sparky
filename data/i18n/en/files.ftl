@@ -1,5 +1,7 @@
 menu-open = Open
 menu-open-with = Open with...
+menu-open-in-new-tab = Open in new tab
+menu-open-in-new-window = Open in new window
 menu-cut = Cut
 menu-copy = Copy
 menu-move-to = Move to...

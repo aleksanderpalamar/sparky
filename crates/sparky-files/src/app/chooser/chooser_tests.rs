@@ -155,3 +155,14 @@ fn seletor_nao_abre_uri_de_rede_digitada() {
     assert_eq!(cena.files.network_pending, None);
     assert!(cena.files.notice.is_some());
 }
+
+#[test]
+fn seletor_nao_abre_pasta_em_nova_aba_nem_janela() {
+    let (mut cena, _) = cena(abrir(), Vec::new());
+    cena.files.listing.select_name("Fotos");
+    for modifiers in [Modifiers::CTRL, Modifiers::SHIFT] {
+        mandar(&mut cena, Message::Key(Key::Named(Named::Enter), modifiers));
+    }
+    assert_eq!(cena.files.tabs.len(), 1);
+    assert!(cena.janelas().is_empty());
+}

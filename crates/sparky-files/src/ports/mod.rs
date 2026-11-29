@@ -89,6 +89,8 @@ pub trait Opener {
     fn open_with(&self, path: &Path, id: &str, remember: Remember) -> io::Result<()>;
 
     fn email(&self, paths: &[PathBuf]) -> io::Result<()>;
+
+    fn new_window(&self, folder: &Path) -> io::Result<()>;
 }
 
 pub trait Archiver: Send + Sync {

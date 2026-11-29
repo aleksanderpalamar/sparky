@@ -1,0 +1,33 @@
+use crate::domain::context::Action;
+
+pub fn label(action: Action) -> (&'static str, &'static str) {
+    match action {
+        Action::Open => ("menu-open", "Enter"),
+        Action::OpenWith => ("menu-open-with", ""),
+        Action::Cut => ("menu-cut", "Ctrl+X"),
+        Action::Copy => ("menu-copy", "Ctrl+C"),
+        Action::MoveTo => ("menu-move-to", ""),
+        Action::CopyTo => ("menu-copy-to", ""),
+        Action::Rename => ("menu-rename", "F2"),
+        Action::Compress => ("menu-compress", ""),
+        Action::Extract => ("menu-extract", "e"),
+        Action::Email => ("menu-email", ""),
+        Action::Trash => ("menu-trash", "Delete"),
+        Action::Delete => ("menu-delete", "Shift+Delete"),
+        Action::Properties => ("menu-properties", "Alt+Enter"),
+        Action::NewFolder => ("menu-new-folder", "Ctrl+Shift+N"),
+        Action::NewFile => ("menu-new-file", ""),
+        Action::Paste => ("menu-paste", "Ctrl+V"),
+        Action::SelectAll => ("menu-select-all", "Ctrl+A"),
+        Action::Restore => ("menu-restore", ""),
+        Action::RestoreAll => ("menu-restore-all", ""),
+        Action::Tag(Some(color)) => (color.label(), ""),
+        Action::Tag(None) => ("menu-no-color", ""),
+        Action::RemoveBookmark => ("menu-remove-bookmark", ""),
+        Action::Back => ("menu-back", "Alt+←"),
+        Action::Forward => ("menu-forward", "Alt+→"),
+        Action::EditLocation => ("menu-edit-location", "Ctrl+L"),
+        Action::OpenInNewTab => ("menu-open-in-new-tab", "Ctrl+Enter"),
+        Action::OpenInNewWindow => ("menu-open-in-new-window", "Shift+Enter"),
+    }
+}

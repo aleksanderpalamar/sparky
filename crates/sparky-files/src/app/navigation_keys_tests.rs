@@ -37,3 +37,12 @@ fn ctrl_l_edita_o_local_e_tab_completa_so_no_campo_do_local() {
     assert_eq!(tab(Modifiers::empty()), Some(Command::Complete(true)));
     assert_eq!(tab(Modifiers::SHIFT), Some(Command::Complete(false)));
 }
+
+#[test]
+fn ctrl_e_shift_enter_abrem_em_nova_aba_e_janela_sem_mudar_enter() {
+    let enter = |modifiers| browse(&Key::Named(Named::Enter), modifiers);
+    assert_eq!(enter(Modifiers::CTRL), Some(Command::OpenInNewTab));
+    assert_eq!(enter(Modifiers::SHIFT), Some(Command::OpenInNewWindow));
+    assert_eq!(enter(Modifiers::empty()), Some(Command::Open));
+    assert_eq!(enter(Modifiers::ALT), Some(Command::Properties));
+}

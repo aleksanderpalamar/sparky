@@ -32,6 +32,12 @@ impl<T> Tabs<T> {
         self.slots.insert(self.active, None);
     }
 
+    pub fn insert_behind(&mut self, tabs: Vec<T>) {
+        for (offset, tab) in tabs.into_iter().enumerate() {
+            self.slots.insert(self.active + 1 + offset, Some(tab));
+        }
+    }
+
     pub fn switch(&mut self, index: usize, current: T) -> Result<T, T> {
         if index == self.active || index >= self.slots.len() {
             return Err(current);

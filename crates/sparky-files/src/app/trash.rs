@@ -33,6 +33,8 @@ impl Files {
                     | Command::Trash
                     | Command::Delete
                     | Command::Extract
+                    | Command::OpenInNewTab
+                    | Command::OpenInNewWindow
             )
     }
 
