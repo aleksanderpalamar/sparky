@@ -47,6 +47,7 @@ mod preferences;
 pub mod presentation;
 pub mod previews;
 mod properties;
+mod recent;
 mod removal;
 mod reveal;
 mod run_command;
@@ -133,6 +134,8 @@ mod previews_tests;
 mod properties_tests;
 #[cfg(test)]
 mod range_tests;
+#[cfg(test)]
+mod recent_tests;
 #[cfg(test)]
 mod removal_tests;
 #[cfg(test)]

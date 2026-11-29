@@ -1,6 +1,8 @@
 pub mod chooser;
+mod trash;
 
-use std::ffi::{OsStr, OsString};
+pub use trash::{EmptyReport, TrashDisks, TrashStore};
+
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
@@ -39,6 +41,8 @@ pub trait SidebarSource: Send + Sync {
     fn favorite(&self, path: &Path, enabled: bool) -> Result<(), String>;
     fn is_favorite(&self, path: &Path) -> bool;
     fn relocated(&self, moves: &[(PathBuf, PathBuf)]) -> Result<(), String>;
+    fn forget_recent(&self, paths: &[PathBuf]) -> Result<(), String>;
+    fn clear_recent(&self) -> Result<(), String>;
 }
 
 pub trait BookmarkStore: Send + Sync {
@@ -171,30 +175,4 @@ pub trait Measurer: Send + Sync {
 
 pub trait PictureSource: Send + Sync {
     fn picture(&self, path: &Path) -> Option<Thumbnail>;
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct EmptyReport {
-    pub removed: usize,
-    pub errors: Vec<String>,
-}
-
-pub trait TrashDisks: Send + Sync {
-    fn others(&self) -> Vec<std::sync::Arc<dyn TrashStore>>;
-}
-
-pub trait TrashStore: Send + Sync {
-    fn open(&self) -> io::Result<PathBuf>;
-
-    fn directory(&self) -> PathBuf;
-
-    fn label(&self) -> Option<String> {
-        None
-    }
-
-    fn names(&self) -> io::Result<Vec<OsString>>;
-
-    fn restore(&self, name: &OsStr) -> io::Result<PathBuf>;
-
-    fn empty(&self) -> io::Result<EmptyReport>;
 }

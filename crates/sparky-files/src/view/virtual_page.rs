@@ -41,6 +41,11 @@ pub fn view(files: &Files) -> Element<'_, Message> {
                     .on_press(Message::RevealSidebarItem(index))
                     .style(move |_, status| style::entry(skin, Highlight::Plain, status)),
             );
+            line = line.push(
+                button(text(i18n::text("recent-forget")))
+                    .on_press(Message::ForgetRecent(index))
+                    .style(move |_, status| style::entry(skin, Highlight::Plain, status)),
+            );
         }
         if files.sidebar_page == Some(SidebarLocation::Favorites) {
             line = line.push(

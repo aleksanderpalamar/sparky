@@ -20,6 +20,7 @@ impl Grava for PreferenceFile {
             Change::Zoom(ViewMode::Grid, preferences.zooms.grid),
             Change::Zoom(ViewMode::List, preferences.zooms.list),
             Change::Typing(preferences.typing),
+            Change::Recents(preferences.recents),
         ];
         changes
             .into_iter()
@@ -36,6 +37,7 @@ fn mudadas() -> Preferences {
             list: 75,
         },
         typing: crate::domain::typing::Typing::Path,
+        recents: crate::domain::preferences::Recents::Hidden,
     }
 }
 

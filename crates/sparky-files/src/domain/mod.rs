@@ -16,6 +16,7 @@ pub mod clip_payload;
 #[cfg(test)]
 mod clip_payload_tests;
 pub mod context;
+mod context_background;
 pub mod context_label;
 pub mod context_row;
 pub mod debounce;

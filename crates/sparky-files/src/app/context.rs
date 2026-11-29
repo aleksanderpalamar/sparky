@@ -101,6 +101,7 @@ impl Files {
             forward: self.history.next().is_some(),
             folders_first: self.preferences().is_on(Preference::FoldersFirst),
             single_click: self.preferences().is_on(Preference::SingleClick),
+            show_recents: self.preferences().is_on(Preference::ShowRecents),
             searching: self.search.is_some(),
             typing: self.typing,
             picture: self.picture_selected(),

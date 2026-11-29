@@ -6,6 +6,7 @@ use crate::app::message::{Message, TrashEvent};
 use crate::app::state::Files;
 use crate::domain::grid::ViewMode;
 use crate::domain::listing::Hidden;
+use crate::domain::sidebar_location::SidebarLocation;
 use crate::i18n;
 use sparky_ui::style::{self, Highlight};
 use sparky_ui::style::{HEADER_HEIGHT, PADDING, SMALL_TEXT, SPACING, TITLE_SIZE};
@@ -70,6 +71,14 @@ pub fn header(files: &Files) -> Element<'_, Message> {
             i18n::text("favorite-action"),
             Message::FavoriteSelected,
             true,
+        ));
+    }
+    if files.sidebar_page == Some(SidebarLocation::Recent) && files.search.is_none() {
+        heading = heading.push(trash_button(
+            files,
+            i18n::text("recent-clear"),
+            Message::ClearRecent,
+            !files.sidebar_items.is_empty(),
         ));
     }
     if files.sidebar_page.is_none() {

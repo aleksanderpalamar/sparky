@@ -59,6 +59,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::Sidebar(page) => files.open_sidebar(page),
         Message::SidebarItem(index) => return files.open_sidebar_item(index),
         Message::RevealSidebarItem(index) => files.reveal_sidebar_item(index),
+        Message::ForgetRecent(index) => files.forget_recent(index),
+        Message::ClearRecent => files.clear_recent(),
         Message::NetworkLoaded(uri, result) => files.network_loaded(&uri, result),
         Message::FavoriteSelected => files.toggle_favorite(),
         Message::RemoveFavorite(index) => files.remove_favorite(index),

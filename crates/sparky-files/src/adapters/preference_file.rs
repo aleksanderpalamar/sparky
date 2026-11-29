@@ -8,7 +8,7 @@ use sparky_config::{Editor, FileManager};
 use crate::adapters::file_lock::exclusive;
 use crate::domain::grid::ViewMode;
 use crate::domain::order::Folders;
-use crate::domain::preferences::{Change, Click, Preferences};
+use crate::domain::preferences::{Change, Click, Preferences, Recents};
 use crate::domain::typing::Typing;
 use crate::domain::zoom::{MAX, MIN, Zooms};
 use crate::ports::PreferenceStore;
@@ -102,6 +102,10 @@ fn preferences(section: FileManager) -> Preferences {
             grid: section.zoom_grid.clamp(MIN, MAX),
             list: section.zoom_list.clamp(MIN, MAX),
         },
+        recents: match section.show_recents {
+            true => Recents::Shown,
+            false => Recents::Hidden,
+        },
         typing: match section.typing {
             sparky_config::Typing::Shortcuts => Typing::Shortcuts,
             sparky_config::Typing::Search => Typing::Search,
@@ -127,6 +131,9 @@ fn edit(editor: &mut Editor, section: &str, change: Change) {
             editor.set_flag(section, "folders_first", folders == Folders::First);
         }
         Change::Click(click) => editor.set_flag(section, "single_click", click == Click::Single),
+        Change::Recents(recents) => {
+            editor.set_flag(section, "show_recents", recents == Recents::Shown)
+        }
         Change::Zoom(ViewMode::Grid, zoom) => {
             editor.set_number(section, "zoom_grid", i32::from(zoom))
         }

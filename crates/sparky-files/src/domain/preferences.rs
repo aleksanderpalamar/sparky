@@ -10,10 +10,18 @@ pub enum Click {
     Single,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Recents {
+    #[default]
+    Shown,
+    Hidden,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Change {
     Folders(Folders),
     Click(Click),
+    Recents(Recents),
     Zoom(ViewMode, u16),
     Typing(Typing),
 }
@@ -22,6 +30,7 @@ pub enum Change {
 pub enum Preference {
     FoldersFirst,
     SingleClick,
+    ShowRecents,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -30,6 +39,7 @@ pub struct Preferences {
     pub click: Click,
     pub zooms: Zooms,
     pub typing: Typing,
+    pub recents: Recents,
 }
 
 impl Preferences {
@@ -37,6 +47,7 @@ impl Preferences {
         match preference {
             Preference::FoldersFirst => self.folders == Folders::First,
             Preference::SingleClick => self.click == Click::Single,
+            Preference::ShowRecents => self.recents == Recents::Shown,
         }
     }
 
@@ -53,6 +64,13 @@ impl Preferences {
                 click: match self.click {
                     Click::Double => Click::Single,
                     Click::Single => Click::Double,
+                },
+                ..self
+            },
+            Preference::ShowRecents => Self {
+                recents: match self.recents {
+                    Recents::Shown => Recents::Hidden,
+                    Recents::Hidden => Recents::Shown,
                 },
                 ..self
             },

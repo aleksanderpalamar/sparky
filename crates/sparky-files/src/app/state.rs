@@ -31,7 +31,7 @@ use crate::domain::icons::Icons;
 use crate::domain::listing::Listing;
 use crate::domain::order::Folders;
 use crate::domain::places::Place;
-use crate::domain::preferences::Click;
+use crate::domain::preferences::{Click, Recents};
 use crate::domain::properties::Properties;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
@@ -86,6 +86,7 @@ pub struct Files {
     pub click: Click,
     pub sorts: SortMemory,
     pub typing: Typing,
+    pub recents: Recents,
     pub prefix: String,
     pub prefix_at: Option<Instant>,
     pub gallery: Option<Gallery>,
@@ -153,6 +154,7 @@ impl Files {
             click: Click::Double,
             sorts: SortMemory::default(),
             typing: Typing::Shortcuts,
+            recents: Recents::Shown,
             prefix: String::new(),
             prefix_at: None,
             gallery: None,

@@ -8,6 +8,7 @@ use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::drop::DropTarget;
 use crate::domain::icons::IconKind;
+use crate::domain::preferences::Recents;
 use crate::domain::sidebar_location::SidebarLocation;
 use crate::i18n;
 use crate::view::icon::sidebar_icon;
@@ -27,14 +28,17 @@ pub fn sidebar(files: &Files) -> Element<'_, Message> {
         .iter()
         .enumerate()
         .map(|(index, volume)| device(files, volume, index));
-    let mut content = column![
-        Column::with_children(home).spacing(3),
+    let recent = (files.recents == Recents::Shown).then(|| {
         virtual_button(
             files,
             SidebarLocation::Recent,
             IconKind::Recent,
-            "place-recent"
-        ),
+            "place-recent",
+        )
+    });
+    let mut content = column![
+        Column::with_children(home).spacing(3),
+        Column::with_children(recent).spacing(3),
         virtual_button(
             files,
             SidebarLocation::Favorites,
