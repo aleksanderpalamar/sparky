@@ -15,6 +15,7 @@ use crate::app::bookmarks::BookmarkBar;
 use crate::app::chooser::Chooser;
 use crate::app::drop::Gesture;
 use crate::app::gallery::Gallery;
+use crate::app::history::Travel;
 use crate::app::jobs::Job;
 pub use crate::app::mode::Mode;
 use crate::app::previews::Previews;
@@ -74,6 +75,7 @@ pub struct Files {
     pub search: Option<Search>,
     pub tabs: Tabs<Tab>,
     pub history: History<Visit>,
+    pub traveling: Option<(Travel, Visit)>,
     pub gesture: Gesture,
     pub held: Override,
     pub keys: Modifiers,
@@ -137,6 +139,7 @@ impl Files {
             search: None,
             tabs: Tabs::default(),
             history: History::default(),
+            traveling: None,
             gesture: Gesture::Idle,
             held: Override::None,
             keys: Modifiers::empty(),
