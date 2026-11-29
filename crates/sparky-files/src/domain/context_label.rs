@@ -1,5 +1,6 @@
 use crate::domain::context::Action;
 use crate::domain::preferences::Preference;
+use crate::domain::typing::Typing;
 use crate::domain::zoom::ZoomStep;
 
 pub fn label(action: Action) -> (&'static str, &'static str) {
@@ -37,5 +38,9 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Toggle(Preference::FoldersFirst) => ("menu-folders-first", ""),
         Action::Toggle(Preference::SingleClick) => ("menu-single-click", ""),
         Action::OpenItemLocation => ("open-item-location", ""),
+        Action::Typing(Typing::Shortcuts) => ("menu-typing-shortcuts", ""),
+        Action::Typing(Typing::Search) => ("menu-typing-search", ""),
+        Action::Typing(Typing::Path) => ("menu-typing-path", ""),
+        Action::Typing(Typing::Prefix) => ("menu-typing-prefix", ""),
     }
 }

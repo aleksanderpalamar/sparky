@@ -52,6 +52,7 @@ pub mod thumbnail_key;
 pub mod toast;
 pub mod transfer;
 pub mod trash_info;
+pub mod typing;
 pub mod undo;
 
 #[cfg(test)]

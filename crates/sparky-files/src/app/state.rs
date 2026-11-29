@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 
 pub use crate::app::popups::{ContextMenu, OpenWith};
 use iced::keyboard::Modifiers;
@@ -35,6 +35,7 @@ use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
 use crate::domain::tabs::Tabs;
 use crate::domain::toast::Toast;
+use crate::domain::typing::Typing;
 use crate::domain::undo::Journal;
 use crate::domain::zoom::Zooms;
 use crate::ports::TrashStore;
@@ -80,6 +81,9 @@ pub struct Files {
     pub folders: Folders,
     pub click: Click,
     pub sorts: SortMemory,
+    pub typing: Typing,
+    pub prefix: String,
+    pub prefix_at: Option<Instant>,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -139,6 +143,9 @@ impl Files {
             folders: Folders::First,
             click: Click::Double,
             sorts: SortMemory::default(),
+            typing: Typing::Shortcuts,
+            prefix: String::new(),
+            prefix_at: None,
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),

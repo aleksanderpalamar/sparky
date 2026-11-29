@@ -20,8 +20,7 @@ pub fn update(files: &mut Files, message: Message) -> Task<Message> {
     if pointer {
         return task;
     }
-    files.fill_visible();
-    Task::batch([task, files.request_previews()])
+    files.present(task)
 }
 
 fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
@@ -130,6 +129,9 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
     }
     if context::is_open(files) {
         return Task::none();
+    }
+    if let Some(task) = files.typed_key(key, modifiers) {
+        return task;
     }
     let command = match &files.mode {
         Mode::Browse => keys::browse(key, modifiers),

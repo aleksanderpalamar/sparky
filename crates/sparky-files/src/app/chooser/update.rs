@@ -118,6 +118,11 @@ fn activate(files: &mut Files, index: usize) -> Task<Message> {
 }
 
 fn pressed(files: &mut Files, key: Key, modifiers: Modifiers) -> Task<Message> {
+    if let Some(task) = files.typed_key(&key, modifiers) {
+        touch(files);
+        files.follow();
+        return files.present(task);
+    }
     if files.mode == Mode::Browse && files.context.is_none() {
         match keys::browse(&key, modifiers) {
             Some(Command::Open) => return accept(files),

@@ -7,7 +7,11 @@ mod activation_tests;
 #[cfg(test)]
 mod chooser_tests;
 #[cfg(test)]
+mod navigation_tests;
+#[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod typing_tests;
 #[cfg(test)]
 mod zoom_tests;
 

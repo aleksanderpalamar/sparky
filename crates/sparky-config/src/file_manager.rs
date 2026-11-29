@@ -15,6 +15,27 @@ pub struct FilesConfig {
     pub file_chooser: FileManager,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Typing {
+    #[default]
+    Shortcuts,
+    Search,
+    Path,
+    Prefix,
+}
+
+impl Typing {
+    pub fn name(self) -> &'static str {
+        match self {
+            Typing::Shortcuts => "shortcuts",
+            Typing::Search => "search",
+            Typing::Path => "path",
+            Typing::Prefix => "prefix",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct FileManager {
@@ -22,6 +43,7 @@ pub struct FileManager {
     pub single_click: bool,
     pub zoom_grid: u16,
     pub zoom_list: u16,
+    pub typing: Typing,
 }
 
 impl Default for FileManager {
@@ -31,6 +53,7 @@ impl Default for FileManager {
             single_click: false,
             zoom_grid: 100,
             zoom_list: 100,
+            typing: Typing::Shortcuts,
         }
     }
 }
@@ -71,6 +94,24 @@ mod tests {
         assert!(config.files.folders_first);
         assert!(!config.file_chooser.folders_first);
         assert!(!config.file_chooser.single_click);
+    }
+
+    #[test]
+    fn modo_de_digitacao_aceita_os_quatro_nomes() {
+        let Ok(config) = parse_files("[files]\ntyping = \"prefix\"\n") else {
+            panic!("o modo deveria ser aceito");
+        };
+        assert_eq!(config.files.typing, super::Typing::Prefix);
+        assert_eq!(config.file_chooser.typing, super::Typing::Shortcuts);
+        assert!(parse_files("[files]\ntyping = \"magico\"\n").is_err());
+        for typing in [
+            super::Typing::Shortcuts,
+            super::Typing::Search,
+            super::Typing::Path,
+        ] {
+            let texto = format!("[files]\ntyping = \"{}\"\n", typing.name());
+            assert!(parse_files(&texto).is_ok_and(|config| config.files.typing == typing));
+        }
     }
 
     #[test]

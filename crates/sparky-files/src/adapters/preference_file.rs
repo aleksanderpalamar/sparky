@@ -9,6 +9,7 @@ use crate::adapters::file_lock::exclusive;
 use crate::domain::grid::ViewMode;
 use crate::domain::order::Folders;
 use crate::domain::preferences::{Change, Click, Preferences};
+use crate::domain::typing::Typing;
 use crate::domain::zoom::{MAX, MIN, Zooms};
 use crate::ports::PreferenceStore;
 
@@ -101,7 +102,23 @@ fn preferences(section: FileManager) -> Preferences {
             grid: section.zoom_grid.clamp(MIN, MAX),
             list: section.zoom_list.clamp(MIN, MAX),
         },
+        typing: match section.typing {
+            sparky_config::Typing::Shortcuts => Typing::Shortcuts,
+            sparky_config::Typing::Search => Typing::Search,
+            sparky_config::Typing::Path => Typing::Path,
+            sparky_config::Typing::Prefix => Typing::Prefix,
+        },
     }
+}
+
+fn typing_name(typing: Typing) -> &'static str {
+    match typing {
+        Typing::Shortcuts => sparky_config::Typing::Shortcuts,
+        Typing::Search => sparky_config::Typing::Search,
+        Typing::Path => sparky_config::Typing::Path,
+        Typing::Prefix => sparky_config::Typing::Prefix,
+    }
+    .name()
 }
 
 fn edit(editor: &mut Editor, section: &str, change: Change) {
@@ -116,5 +133,6 @@ fn edit(editor: &mut Editor, section: &str, change: Change) {
         Change::Zoom(ViewMode::List, zoom) => {
             editor.set_number(section, "zoom_list", i32::from(zoom))
         }
+        Change::Typing(typing) => editor.set_text(section, "typing", Some(typing_name(typing))),
     }
 }
