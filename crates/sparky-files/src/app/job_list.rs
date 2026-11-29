@@ -3,7 +3,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::app::jobs::{Job, Origin, Work};
 use crate::app::message::OperationsEvent;
 use crate::app::state::Files;
+use crate::domain::claim::Claim;
 use crate::domain::transfer::{Ending, Progress};
+use crate::i18n;
 use crate::transfer_job::Control;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -16,7 +18,16 @@ pub struct Finished {
 }
 
 impl Files {
-    pub(super) fn begin_job(&mut self, work: Work, origin: Origin) -> (u64, Control) {
+    pub(super) fn begin_job(
+        &mut self,
+        work: Work,
+        origin: Origin,
+        claim: Claim,
+    ) -> Option<(u64, Control)> {
+        if self.jobs.iter().any(|job| job.claim.clashes(&claim)) {
+            self.fail(i18n::text("job-overlap"));
+            return None;
+        }
         let id = NEXT.fetch_add(1, Ordering::SeqCst);
         let control = Control::default();
         self.jobs.push(Job {
@@ -25,8 +36,9 @@ impl Files {
             progress: Progress::default(),
             work,
             origin,
+            claim,
         });
-        (id, control)
+        Some((id, control))
     }
 
     pub(super) fn job_mut(&mut self, id: u64) -> Option<&mut Job> {

@@ -9,6 +9,7 @@ use crate::app::background::background;
 use crate::app::extraction::ExtractReport;
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
+use crate::domain::claim::Claim;
 use crate::domain::clip::Clip;
 use crate::domain::transfer::{Action, Conflict, Outcome, Progress};
 use crate::domain::undo::TrashEntry;
@@ -24,6 +25,7 @@ pub struct Job {
     pub progress: Progress,
     pub work: Work,
     pub origin: Origin,
+    pub claim: Claim,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -153,7 +155,10 @@ impl Files {
         action: Action,
         origin: Origin,
     ) -> Task<Message> {
-        let (id, control) = self.begin_job(Work::Transfer(action), origin);
+        let claim = Claim::of(&planned.steps);
+        let Some((id, control)) = self.begin_job(Work::Transfer(action), origin, claim) else {
+            return Task::none();
+        };
         let transfer = self.services.transfer.clone();
         Task::run(run(planned, transfer, control), move |event| {
             Message::Job(id, event)

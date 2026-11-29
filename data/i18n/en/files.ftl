@@ -164,6 +164,7 @@ conflict-question = { $count ->
 job-copying = Copying { $done } of { $total } · { $percent }% · Esc cancels
 job-moving = Moving { $done } of { $total } · { $percent }% · Esc cancels
 job-busy = Wait for the current operation to finish
+job-overlap = Another operation is already using these items
 job-cancelling = Cancelling…
 job-cancelled = { $count ->
     [0] Cancelled before the first item

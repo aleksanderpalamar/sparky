@@ -180,3 +180,14 @@ fn painel_aberto_segura_os_atalhos_da_lista() {
     assert_eq!(cena.files.mode, Mode::Browse);
     assert!(cena.work().join("a.txt").exists());
 }
+
+#[test]
+fn recortar_de_novo_o_que_ja_esta_sendo_movido_e_recusado() {
+    let mut cena = Cena::nova();
+    let [a, b] = destinos(&cena);
+    let origem = Clip::Cut(vec![cena.work().join("a.txt")]);
+    let _ = cena.files.transfer(origem.clone(), a);
+    let _ = cena.files.transfer(origem, b);
+    assert_eq!(cena.files.jobs.len(), 1);
+    assert!(cena.files.notice.is_some());
+}
