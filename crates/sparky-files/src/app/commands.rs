@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-
-use crate::app::context;
 use crate::app::keys::Command;
 use crate::app::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
@@ -44,10 +41,6 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::NextTab => files.step_tab(true),
         Command::PreviousTab => files.step_tab(false),
         Command::SelectAll => files.listing.select_all(),
-        Command::Properties => {
-            let path = selected_path(files);
-            context::properties(files, &path);
-        }
         Command::Filter
         | Command::Create
         | Command::NewFolder
@@ -60,17 +53,10 @@ pub(super) fn act(files: &mut Files, command: Command) {
         | Command::Extract
         | Command::Search
         | Command::Undo
+        | Command::Properties
         | Command::Back
         | Command::Forward
         | Command::EditLocation
         | Command::Refresh => {}
     }
-}
-
-fn selected_path(files: &Files) -> PathBuf {
-    let selected = files.listing.selected();
-    selected.map_or_else(
-        || files.location.clone(),
-        |entry| files.location.join(&entry.name),
-    )
 }

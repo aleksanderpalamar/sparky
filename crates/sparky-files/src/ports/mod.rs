@@ -16,7 +16,7 @@ use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
 use crate::domain::order::{SortDirection, SortKey};
 use crate::domain::preferences::{Change, Preferences};
-use crate::domain::properties::Properties;
+use crate::domain::properties::{Contents, Properties};
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
@@ -149,6 +149,10 @@ pub trait Transfer: Send + Sync {
 
 pub trait ThumbnailSource: Send + Sync {
     fn load(&self, path: &Path) -> Option<Thumbnail>;
+}
+
+pub trait Measurer: Send + Sync {
+    fn measure(&self, roots: &[PathBuf], cancel: &AtomicBool) -> Contents;
 }
 
 pub trait PictureSource: Send + Sync {

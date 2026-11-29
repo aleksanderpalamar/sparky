@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use iced::Task;
 use sparky_ui::prompt;
@@ -57,6 +57,7 @@ pub fn dismiss(files: &mut Files) {
     files.context = None;
     files.details = None;
     files.open_with = None;
+    files.stop_measure();
 }
 
 pub fn is_open(files: &Files) -> bool {
@@ -78,13 +79,6 @@ pub fn choose(files: &mut Files, action: Action) -> Task<Message> {
         .name
         .map_or_else(|| files.location.clone(), |name| files.location.join(name));
     run(files, action, path)
-}
-
-pub fn properties(files: &mut Files, path: &Path) {
-    match files.services.disk.properties(path) {
-        Ok(details) => files.details = Some(details),
-        Err(error) => files.fail(error),
-    }
 }
 
 impl Files {
@@ -145,7 +139,8 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::Email => email(files),
         Action::Trash => files.ask_trash(),
         Action::Delete => files.ask_delete(),
-        Action::Properties => properties(files, &path),
+        Action::Properties if path == files.location => return files.properties_of(path),
+        Action::Properties => return files.show_properties(),
         Action::Paste => return files.paste(),
         Action::SelectAll => files.listing.select_all(),
         Action::Restore => files.restore_selected(),

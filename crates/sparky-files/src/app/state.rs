@@ -19,6 +19,7 @@ use crate::app::history::Travel;
 use crate::app::jobs::Job;
 pub use crate::app::mode::Mode;
 use crate::app::previews::Previews;
+use crate::app::properties::Measure;
 use crate::app::search::Search;
 pub use crate::app::services::{Services, Setup};
 use crate::app::tabs::Tab;
@@ -86,6 +87,7 @@ pub struct Files {
     pub prefix: String,
     pub prefix_at: Option<Instant>,
     pub gallery: Option<Gallery>,
+    pub measure: Option<Measure>,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -149,6 +151,7 @@ impl Files {
             prefix: String::new(),
             prefix_at: None,
             gallery: None,
+            measure: None,
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),
