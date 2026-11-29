@@ -18,15 +18,15 @@ pub struct Planned {
     pub skipped: usize,
 }
 
-pub fn conflicts(clip: &Clip, into: &Path, disk: &dyn Disk) -> Vec<String> {
+pub fn conflicts(clip: &Clip, into: &Path, disk: &dyn Disk) -> Vec<PathBuf> {
     let Ok(resolved_into) = disk.canonicalize(into) else {
         return Vec::new();
     };
     clip.paths()
         .iter()
         .filter(|source| !same_folder(source, &resolved_into, disk))
-        .map(|source| file_name(source))
-        .filter(|name| disk.exists(&into.join(name)))
+        .filter(|source| disk.exists(&into.join(file_name(source))))
+        .cloned()
         .collect()
 }
 
@@ -43,7 +43,7 @@ pub fn plan_by(
     clip: &Clip,
     into: &Path,
     disk: &dyn Disk,
-    choose: &dyn Fn(&str) -> Conflict,
+    choose: &dyn Fn(&Path) -> Conflict,
 ) -> Result<Planned, Failure> {
     let resolved_into = disk.canonicalize(into).map_err(failed("destino"))?;
     let mut planned = Planned {
@@ -65,7 +65,11 @@ pub fn plan_by(
         };
         let taken =
             |candidate: &str| chosen.contains(candidate) || disk.exists(&into.join(candidate));
-        let (target, replace) = match (taken(&name), same, choose(&name)) {
+        let decision = match chosen.contains(&name) {
+            true => Conflict::KeepBoth,
+            false => choose(source),
+        };
+        let (target, replace) = match (taken(&name), same, decision) {
             (false, _, _) => (name.clone(), false),
             (true, true, _) | (true, _, Conflict::KeepBoth) => (free_name(&name, taken), false),
             (true, false, Conflict::Skip) => {

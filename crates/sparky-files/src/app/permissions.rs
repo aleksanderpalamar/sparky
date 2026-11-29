@@ -21,11 +21,11 @@ impl Files {
         let modes: Vec<u32> = targets.iter().map(|(_, mode)| *mode).collect();
         let enabled = wanted(&modes, bit);
         let mut failure = None;
-        for (path, mode) in &targets {
-            let changed = self
-                .services
-                .permissions
-                .set_mode(path, apply(*mode, bit, enabled));
+        for (path, _) in &targets {
+            let permissions = &self.services.permissions;
+            let changed = permissions
+                .mode(path)
+                .and_then(|current| permissions.set_mode(path, apply(current, bit, enabled)));
             if let Err(error) = changed {
                 failure.get_or_insert_with(|| format!("{}: {error}", self.shown(path)));
             }

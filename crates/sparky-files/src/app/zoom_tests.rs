@@ -4,7 +4,7 @@ use super::message::Message;
 use super::test_scene::Cena;
 use crate::domain::context::{Action, Target};
 use crate::domain::grid::ViewMode;
-use crate::domain::zoom::{DEFAULT, ZoomStep};
+use crate::domain::zoom::{DEFAULT, Toward, ZoomStep};
 
 fn ctrl(cena: &mut Cena, tecla: &str) {
     cena.mandar(Message::Key(Key::Character(tecla.into()), Modifiers::CTRL));
@@ -53,15 +53,26 @@ fn zoom_vale_para_todas_as_abas() {
 fn ctrl_e_roda_do_mouse_ampliam_e_reduzem_sem_rolar() {
     let mut cena = Cena::nova();
     cena.mandar(Message::Modifiers(Modifiers::CTRL));
-    cena.mandar(Message::Scrolled(-3));
+    cena.mandar(Message::Wheel(-3, Toward::Up));
     assert_eq!(cena.files.zooms.grid, 125);
-    cena.mandar(Message::Scrolled(3));
-    cena.mandar(Message::Scrolled(3));
+    cena.mandar(Message::Wheel(3, Toward::Down));
+    cena.mandar(Message::Wheel(3, Toward::Down));
     assert_eq!(cena.files.zooms.grid, 75);
     assert_eq!(cena.files.viewport.top(), 0);
     cena.mandar(Message::Modifiers(Modifiers::empty()));
-    cena.mandar(Message::Scrolled(3));
+    cena.mandar(Message::Wheel(3, Toward::Down));
     assert_eq!(cena.files.zooms.grid, 75);
+}
+
+#[test]
+fn ctrl_e_movimento_pequeno_do_touchpad_tambem_amplia() {
+    let mut cena = Cena::nova();
+    cena.mandar(Message::Modifiers(Modifiers::CTRL));
+    cena.mandar(Message::Wheel(0, Toward::Up));
+    cena.mandar(Message::Wheel(0, Toward::Up));
+    assert_eq!(cena.files.zooms.grid, 150);
+    cena.mandar(Message::Wheel(0, Toward::Still));
+    assert_eq!(cena.files.zooms.grid, 150);
 }
 
 #[test]
