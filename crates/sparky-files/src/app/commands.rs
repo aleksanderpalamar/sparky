@@ -55,6 +55,8 @@ pub(super) fn act(files: &mut Files, command: Command) {
         | Command::Extract
         | Command::Search
         | Command::Undo
+        | Command::Back
+        | Command::Forward
         | Command::Refresh => {}
     }
 }
