@@ -1,15 +1,12 @@
 use iced::Task;
 use iced::keyboard::{Key, Modifiers};
 
-use crate::app::commands::act;
 use crate::app::context;
-use crate::app::keys::{self, Answer, Command};
+use crate::app::keys::{self, Answer};
 use crate::app::message::Message;
+use crate::app::run_command::run;
 use crate::app::state::{Files, Mode};
-use crate::app::virtual_commands::virtual_command;
 use crate::app::volumes;
-use crate::domain::entry::Kind;
-use sparky_ui::prompt;
 
 pub fn update(files: &mut Files, message: Message) -> Task<Message> {
     let pointer = matches!(
@@ -49,6 +46,7 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::CalculateChecksum => return files.calculate_checksum(),
         Message::Checksummed(request, result) => files.checksummed(request, result),
         Message::TogglePermission(bit) => files.toggle_permission(bit),
+        Message::Operations(event) => files.operations_event(event),
         Message::OpenWithChoice(id) => files.open_with_choice(&id),
         Message::OpenWithSelect(id) => files.open_with_select(id),
         Message::OpenWithQuery(query) => files.open_with_query(query),
@@ -83,7 +81,7 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
             volumes::completed(files, operation, result)
         }
         Message::FolderChanged => files.refresh(),
-        Message::Job(event) => files.job_event(event),
+        Message::Job(id, event) => files.job_event(id, event),
         Message::Tick => {
             files.tick_toast();
             files.reload_bookmarks();
@@ -151,46 +149,4 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
         | Mode::Compress(_) => None,
     };
     command.map_or_else(Task::none, |command| run(files, command))
-}
-
-fn run(files: &mut Files, command: Command) -> Task<Message> {
-    if files.sidebar_page.is_some() {
-        return virtual_command(files, command);
-    }
-    if files.blocks_in_trash(command) || files.blocks_in_search(command) {
-        return Task::none();
-    }
-    files.notice = None;
-    match command {
-        Command::Search => files.begin_search(),
-        Command::Filter => files.begin_filter(),
-        Command::Create => files.begin_create(),
-        Command::Rename => files.start_rename(),
-        Command::Properties => files.show_properties(),
-        Command::Back => files.back(),
-        Command::Forward => files.forward(),
-        Command::EditLocation => files.begin_location(),
-        Command::NewFolder => prompt::select(files.begin_new(Kind::Directory)),
-        Command::Quit => iced::exit(),
-        Command::View(mode) => {
-            files.change_view(mode);
-            Task::none()
-        }
-        Command::Volume(index) => {
-            let device = files.volumes.get(index).map(|volume| volume.path.clone());
-            device.map_or_else(Task::none, |device| volumes::open(files, &device))
-        }
-        Command::UnmountCurrent => volumes::unmount_current(files),
-        Command::Paste => files.paste(),
-        Command::Extract => files.extract(),
-        Command::Undo => files.undo(),
-        Command::Refresh => {
-            files.refresh();
-            volumes::refresh(files)
-        }
-        other => {
-            act(files, other);
-            Task::none()
-        }
-    }
 }

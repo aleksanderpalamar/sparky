@@ -94,7 +94,7 @@ fn uma_pasta_nao_pode_ser_solta_sobre_ela_mesma_nem_sobre_arquivo() {
     let arquivo = indice(&cena, "a.txt");
     soltar_em(&mut cena, DropTarget::Entry(arquivo));
     assert!(cena.work().join("Fotos").is_dir());
-    assert!(cena.files.job.is_none());
+    assert!(cena.files.jobs.is_empty());
 }
 
 #[test]

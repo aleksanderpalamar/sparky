@@ -111,12 +111,16 @@ fn recorte_concluido_nao_limpa_uma_selecao_mais_nova() {
     cena.mandar(Message::Key(Key::Character("v".into()), Modifiers::CTRL));
     let nova = Clip::Copy(vec![cena.work().join("a.txt")]);
     *cena.area.leitura.borrow_mut() = Pasted::Files(nova.clone());
-    cena.files.job_event(JobEvent::Done(Outcome {
-        completed: Vec::new(),
-        displaced: Vec::new(),
-        skipped: 0,
-        ending: Ending::Finished,
-    }));
+    let id = cena.files.jobs.first().map_or(0, |job| job.id);
+    cena.files.job_event(
+        id,
+        JobEvent::Done(Outcome {
+            completed: Vec::new(),
+            displaced: Vec::new(),
+            skipped: 0,
+            ending: Ending::Finished,
+        }),
+    );
     assert_eq!(*cena.area.limpezas.borrow(), 0);
     assert_eq!(cena.files.clip, Some(nova));
 }

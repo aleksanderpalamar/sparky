@@ -1,10 +1,10 @@
 use iced::alignment::Vertical;
-use iced::widget::{container, row, text, text_input};
+use iced::widget::{button, container, row, text, text_input};
 use iced::{Element, Length};
 use sparky_theme::Skin;
 
 use crate::app::jobs::{Job, Pending, Work};
-use crate::app::message::Message;
+use crate::app::message::{Message, OperationsEvent};
 use crate::app::state::{Files, Mode};
 use crate::domain::clip::Clip;
 use crate::domain::entry::Kind;
@@ -16,7 +16,7 @@ use crate::view::search_status;
 use fluent_bundle::FluentArgs;
 use sparky_ui::notice::Notice;
 use sparky_ui::prompt::PROMPT;
-use sparky_ui::style::{self, PADDING, SMALL_TEXT, SPACING, STATUS_HEIGHT, TEXT_SIZE};
+use sparky_ui::style::{self, Highlight, PADDING, SMALL_TEXT, SPACING, STATUS_HEIGHT, TEXT_SIZE};
 
 const PROMPT_WIDTH: f32 = 420.0;
 
@@ -92,22 +92,46 @@ pub fn progress(job: &Job) -> String {
 
 fn browsing(files: &Files) -> Element<'_, Message> {
     let skin = files.skin;
-    let left = match (files.drag_status(), &files.job, &files.notice) {
-        (Some(hint), _, _) => text(hint).color(skin.accent),
-        (None, Some(job), _) => text(progress(job)).color(skin.accent),
-        (None, None, notice) => browsing_text(files, notice.as_ref()),
+    let left: Element<'_, Message> = match (files.drag_status(), files.jobs.as_slice()) {
+        (Some(hint), _) => text(hint)
+            .color(skin.accent)
+            .size(TEXT_SIZE)
+            .width(Length::Fill)
+            .into(),
+        (None, [only]) => jobs_button(skin, progress(only)),
+        (None, [_, _, ..]) => jobs_button(skin, running(&files.jobs)),
+        (None, []) => browsing_text(files, files.notice.as_ref())
+            .size(TEXT_SIZE)
+            .width(Length::Fill)
+            .into(),
     };
     let hints = match files.size.width < 720.0 {
         true => "short-hints",
         false => "browse-hints",
     };
-    row![
-        left.size(TEXT_SIZE).width(Length::Fill),
-        hint(skin, i18n::text(hints))
-    ]
-    .spacing(SPACING)
-    .align_y(Vertical::Center)
-    .into()
+    row![left, hint(skin, i18n::text(hints))]
+        .spacing(SPACING)
+        .align_y(Vertical::Center)
+        .into()
+}
+
+pub fn running(jobs: &[Job]) -> String {
+    let done: u64 = jobs.iter().map(|job| job.progress.bytes_done).sum();
+    let total: u64 = jobs.iter().map(|job| job.progress.bytes_total).sum();
+    let percent = (done * 100).checked_div(total).unwrap_or(0);
+    let mut args = FluentArgs::new();
+    args.set("count", jobs.len());
+    args.set("percent", percent);
+    i18n::message("jobs-running", Some(&args))
+}
+
+fn jobs_button(skin: Skin, label: String) -> Element<'static, Message> {
+    button(text(label).size(TEXT_SIZE).color(skin.accent))
+        .padding(0)
+        .width(Length::Fill)
+        .on_press(Message::Operations(OperationsEvent::Open))
+        .style(move |_, status| style::entry(skin, Highlight::Plain, status))
+        .into()
 }
 
 fn browsing_text<'a>(files: &Files, notice: Option<&Notice>) -> iced::widget::Text<'a> {

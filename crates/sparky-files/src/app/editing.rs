@@ -94,6 +94,9 @@ impl Files {
         if self.gallery.take().is_some() {
             return;
         }
+        if std::mem::take(&mut self.operations) {
+            return;
+        }
         if self.open_with.take().is_some() {
             return;
         }

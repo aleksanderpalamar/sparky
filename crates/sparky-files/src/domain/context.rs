@@ -50,6 +50,7 @@ pub enum Action {
     OpenItemLocation,
     Typing(Typing),
     Gallery,
+    Operations,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -63,6 +64,7 @@ pub struct Offer {
     pub searching: bool,
     pub typing: Typing,
     pub picture: bool,
+    pub operations: bool,
 }
 
 pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
@@ -139,6 +141,8 @@ fn background(offer: Offer) -> Vec<Row> {
         Row::Separator,
         item(Action::Paste, offer.clip),
         item(Action::SelectAll, offer.entries),
+        Row::Separator,
+        item(Action::Operations, offer.operations),
         Row::Separator,
         item(Action::Zoom(ZoomStep::In), true),
         item(Action::Zoom(ZoomStep::Reset), true),

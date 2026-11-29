@@ -101,7 +101,7 @@ fn arrastar_uma_pasta_para_os_marcadores_adiciona_sem_mover() {
     cena.concluir(Message::Released);
     assert_eq!(gravados(&cena), ["Fotos"]);
     assert!(cena.work().join("Fotos").is_dir());
-    assert!(cena.files.job.is_none());
+    assert!(cena.files.jobs.is_empty());
 }
 
 #[test]

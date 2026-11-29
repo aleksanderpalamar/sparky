@@ -39,6 +39,7 @@ pub fn label(action: Action) -> (&'static str, &'static str) {
         Action::Toggle(Preference::SingleClick) => ("menu-single-click", ""),
         Action::OpenItemLocation => ("open-item-location", ""),
         Action::Gallery => ("menu-gallery", ""),
+        Action::Operations => ("menu-operations", ""),
         Action::Typing(Typing::Shortcuts) => ("menu-typing-shortcuts", ""),
         Action::Typing(Typing::Search) => ("menu-typing-search", ""),
         Action::Typing(Typing::Path) => ("menu-typing-path", ""),
