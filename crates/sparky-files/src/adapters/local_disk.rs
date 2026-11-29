@@ -10,7 +10,7 @@ use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::staged;
 use crate::adapters::tree::remove_tree;
 use crate::domain::entry::{Entry, Kind, Meta};
-use crate::domain::properties::{Contents, Properties};
+use crate::domain::properties::{Checksum, Contents, Properties};
 use crate::domain::undo::TrashEntry;
 use crate::ports::{Disk, TrashStore};
 
@@ -123,9 +123,10 @@ impl Disk for LocalDisk {
 
     fn properties(&self, path: &Path) -> io::Result<Properties> {
         let metadata = fs::metadata(path)?;
-        let (kind, contents) = match metadata.is_dir() {
-            true => (Kind::Directory, Contents::Counting),
-            false => (Kind::File, Contents::None),
+        let (kind, contents, checksum) = match metadata.file_type() {
+            kind if kind.is_dir() => (Kind::Directory, Contents::Counting, Checksum::None),
+            kind if kind.is_file() => (Kind::File, Contents::None, Checksum::Available),
+            _ => (Kind::File, Contents::None, Checksum::None),
         };
         Ok(Properties {
             path: path.to_path_buf(),
@@ -137,6 +138,7 @@ impl Disk for LocalDisk {
             permissions: metadata.permissions().mode() & 0o7777,
             selected: 1,
             contents,
+            checksum,
         })
     }
 }

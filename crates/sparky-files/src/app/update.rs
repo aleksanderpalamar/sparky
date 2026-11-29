@@ -46,6 +46,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::ContextDismiss => context::dismiss(files),
         Message::Gallery(event) => return files.gallery_event(event),
         Message::Measured(request, contents) => files.measured(request, contents),
+        Message::CalculateChecksum => return files.calculate_checksum(),
+        Message::Checksummed(request, result) => files.checksummed(request, result),
         Message::OpenWithChoice(id) => files.open_with_choice(&id),
         Message::OpenWithSelect(id) => files.open_with_select(id),
         Message::OpenWithQuery(query) => files.open_with_query(query),

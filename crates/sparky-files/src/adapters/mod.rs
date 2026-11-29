@@ -3,6 +3,7 @@ pub mod archive;
 pub mod bookmark_file;
 #[cfg(test)]
 mod bookmark_file_tests;
+pub mod checksum;
 pub mod clipboard;
 pub mod clipboard_request;
 pub mod clipboard_server;
@@ -64,5 +65,7 @@ pub mod xdg_open;
 mod home_trash_tests;
 #[cfg(test)]
 mod local_disk_tests;
+#[cfg(test)]
+mod special_file_tests;
 #[cfg(test)]
 mod test_bus;

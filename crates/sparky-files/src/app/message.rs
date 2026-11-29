@@ -81,6 +81,8 @@ pub enum Message {
     Chooser(crate::app::chooser::ChooserEvent),
     Gallery(GalleryEvent),
     Measured(u64, Contents),
+    CalculateChecksum,
+    Checksummed(u64, Result<String, String>),
 }
 
 #[derive(Debug, Clone)]

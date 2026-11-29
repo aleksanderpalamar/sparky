@@ -11,6 +11,7 @@ pub mod bookmarks;
 #[cfg(test)]
 mod bookmarks_tests;
 pub mod boot;
+mod checksum;
 pub mod chooser;
 pub mod clipboard;
 mod commands;
@@ -60,6 +61,8 @@ pub mod volumes;
 
 #[cfg(test)]
 mod batch_tests;
+#[cfg(test)]
+mod checksum_tests;
 #[cfg(test)]
 mod clipboard_files_tests;
 #[cfg(test)]

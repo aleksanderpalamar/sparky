@@ -8,6 +8,7 @@ use sparky_xdg::UserDirs;
 
 use crate::adapters::archive::TarArchive;
 use crate::adapters::bookmark_file::BookmarkFile;
+use crate::adapters::checksum::Sha256Hasher;
 use crate::adapters::clipboard::WaylandClipboard;
 use crate::adapters::compositor_drag::CompositorDrag;
 use crate::adapters::disk_trash::DiskTrashes;
@@ -71,6 +72,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         thumbnails: Arc::new(SharedThumbnails::from_env(FileThumbnail)),
         pictures: Arc::new(FileThumbnail),
         measurer: Arc::new(DiskMeasure),
+        hasher: Arc::new(Sha256Hasher),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(DiskTrashes::new(trash.clone())),
         finder: Arc::new(TreeFinder::new(SEARCH_LIMIT)),
