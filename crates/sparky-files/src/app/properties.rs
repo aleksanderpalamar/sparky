@@ -24,7 +24,9 @@ impl Files {
             [only] => self.properties_of(only.clone()),
             _ => {
                 self.stop_measure();
-                self.details = Some(Properties::selection(self.location.clone(), chosen.len()));
+                let mut details = Properties::selection(self.location.clone(), chosen.len());
+                details.modes = self.read_modes(&chosen);
+                self.details = Some(details);
                 self.start_measure(chosen)
             }
         }
@@ -33,8 +35,9 @@ impl Files {
     pub fn properties_of(&mut self, path: PathBuf) -> Task<Message> {
         self.stop_measure();
         match self.services.disk.properties(&path) {
-            Ok(details) => {
+            Ok(mut details) => {
                 let counting = details.contents == Contents::Counting;
+                details.modes = self.read_modes(std::slice::from_ref(&path));
                 self.details = Some(details);
                 match counting {
                     true => self.start_measure(vec![path]),

@@ -1,4 +1,6 @@
-use iced::widget::{Space, button, column, container, mouse_area, row, stack, text};
+use iced::widget::{Column, Row, Space, button, column, container, mouse_area, row, stack, text};
+use sparky_ui::style::{self, Highlight};
+use std::path::PathBuf;
 use std::time::SystemTime;
 
 use fluent_bundle::FluentArgs;
@@ -8,6 +10,7 @@ use sparky_theme::Skin;
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::entry::Kind;
+use crate::domain::permissions::{ACCESSES, Access, Bit, CLASSES, Class, State, state};
 use crate::domain::properties::{Checksum, Contents, Properties};
 use crate::domain::size::human;
 use crate::i18n;
@@ -41,10 +44,13 @@ fn pane(skin: Skin, details: &Properties) -> Element<'static, Message> {
         .fold(column![heading].spacing(10), |content, (label, value)| {
             content.push(field(skin, i18n::text(label), value))
         });
-    let content = match checksum(skin, &details.checksum) {
-        Some(line) => content.push(line),
-        None => content,
-    };
+    let content = [
+        checksum(skin, &details.checksum),
+        permissions(skin, &details.modes),
+    ]
+    .into_iter()
+    .flatten()
+    .fold(content, Column::push);
     container(content)
         .width(480)
         .padding(16)
@@ -143,5 +149,52 @@ fn checksum(skin: Skin, checksum: &Checksum) -> Option<Element<'static, Message>
         ),
         Checksum::Calculating => Some(field(skin, label, i18n::text("counting"))),
         Checksum::Done(sum) | Checksum::Failed(sum) => Some(field(skin, label, sum.clone())),
+    }
+}
+
+fn permissions(skin: Skin, modes: &[(PathBuf, u32)]) -> Option<Element<'static, Message>> {
+    if modes.is_empty() {
+        return None;
+    }
+    let values: Vec<u32> = modes.iter().map(|(_, mode)| *mode).collect();
+    let lines = CLASSES.map(|class| {
+        let toggles = ACCESSES.map(|access| toggle(skin, &values, Bit { class, access }));
+        row![
+            text(i18n::text(class_label(class)))
+                .size(12)
+                .color(skin.dark_foreground)
+                .width(110),
+            Row::with_children(toggles).spacing(4),
+        ]
+        .spacing(8)
+        .into()
+    });
+    Some(Column::with_children(lines).spacing(6).into())
+}
+
+fn toggle(skin: Skin, values: &[u32], bit: Bit) -> Element<'static, Message> {
+    let current = state(values, bit);
+    let mark = match current {
+        State::On => "✓ ",
+        State::Mixed => "– ",
+        State::Off => "",
+    };
+    let label = match bit.access {
+        Access::Read => "perm-read",
+        Access::Write => "perm-write",
+        Access::Execute => "perm-execute",
+    };
+    button(text(format!("{mark}{}", i18n::text(label))).size(12))
+        .padding([4, 8])
+        .on_press(Message::TogglePermission(bit))
+        .style(move |_, status| style::entry(skin, Highlight::when(current == State::On), status))
+        .into()
+}
+
+fn class_label(class: Class) -> &'static str {
+    match class {
+        Class::Owner => "perm-owner",
+        Class::Group => "perm-group",
+        Class::Others => "perm-others",
     }
 }

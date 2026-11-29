@@ -139,6 +139,7 @@ impl Disk for LocalDisk {
             selected: 1,
             contents,
             checksum,
+            modes: Vec::new(),
         })
     }
 }

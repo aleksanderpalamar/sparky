@@ -18,6 +18,7 @@ use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::icons::ThemeIcons;
 use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::measure::DiskMeasure;
+use crate::adapters::permissions::LocalPermissions;
 use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::sort_file::SortFile;
@@ -73,6 +74,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         pictures: Arc::new(FileThumbnail),
         measurer: Arc::new(DiskMeasure),
         hasher: Arc::new(Sha256Hasher),
+        permissions: Box::new(LocalPermissions),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(DiskTrashes::new(trash.clone())),
         finder: Arc::new(TreeFinder::new(SEARCH_LIMIT)),

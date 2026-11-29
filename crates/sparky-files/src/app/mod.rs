@@ -35,6 +35,7 @@ pub mod mode;
 pub mod navigation;
 mod open_new;
 pub mod open_with;
+mod permissions;
 pub mod popups;
 mod preferences;
 pub mod presentation;
@@ -105,6 +106,8 @@ mod navigation_keys_tests;
 mod open_new_tests;
 #[cfg(test)]
 mod open_with_tests;
+#[cfg(test)]
+mod permissions_tests;
 #[cfg(test)]
 mod preferences_tests;
 #[cfg(test)]

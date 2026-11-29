@@ -36,6 +36,7 @@ pub struct Properties {
     pub selected: usize,
     pub contents: Contents,
     pub checksum: Checksum,
+    pub modes: Vec<(PathBuf, u32)>,
 }
 
 impl Properties {
@@ -51,6 +52,7 @@ impl Properties {
             selected,
             contents: Contents::Counting,
             checksum: Checksum::None,
+            modes: Vec::new(),
         }
     }
 }

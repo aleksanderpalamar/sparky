@@ -17,6 +17,7 @@ use crate::adapters::finder::TreeFinder;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::measure::DiskMeasure;
+use crate::adapters::permissions::LocalPermissions;
 use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::sort_file::SortFile;
@@ -130,6 +131,7 @@ fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoF
         pictures: Arc::new(FileThumbnail),
         measurer: Arc::new(DiskMeasure),
         hasher: Arc::new(Sha256Hasher),
+        permissions: Box::new(LocalPermissions),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(NoDiskTrashes),
         finder: Arc::new(TreeFinder::new(100)),
