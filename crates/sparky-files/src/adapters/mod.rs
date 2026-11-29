@@ -16,6 +16,7 @@ mod disk_trash_tests;
 pub mod extract;
 #[cfg(test)]
 mod extract_tests;
+pub mod file_lock;
 pub mod file_manager1;
 #[cfg(test)]
 mod file_manager1_tests;
@@ -65,5 +66,7 @@ pub mod xdg_open;
 mod home_trash_tests;
 #[cfg(test)]
 mod local_disk_tests;
+#[cfg(test)]
+mod special_file_tests;
 #[cfg(test)]
 mod test_bus;

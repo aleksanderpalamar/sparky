@@ -6,6 +6,7 @@ use crate::domain::sidebar_location::SidebarLocation;
 pub enum Visit {
     Folder(PathBuf),
     Sidebar(SidebarLocation),
+    Remote(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

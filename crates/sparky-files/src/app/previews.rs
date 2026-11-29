@@ -63,6 +63,11 @@ impl Previews {
 }
 
 impl Files {
+    pub fn present(&mut self, task: Task<Message>) -> Task<Message> {
+        self.fill_visible();
+        Task::batch([task, self.request_previews()])
+    }
+
     pub fn request_previews(&mut self) -> Task<Message> {
         if self.sidebar_page.is_some() {
             return Task::none();

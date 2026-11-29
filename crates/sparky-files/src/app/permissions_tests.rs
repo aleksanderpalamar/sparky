@@ -93,3 +93,15 @@ fn falha_ao_mudar_avisa_e_nao_finge_sucesso() {
             .is_some_and(|details| details.modes.is_empty())
     );
 }
+
+#[test]
+fn alternar_preserva_o_que_mudou_fora_com_o_painel_aberto() {
+    let mut cena = Cena::nova();
+    let arquivo = cena.work().join("a.txt");
+    definir(&arquivo, 0o644);
+    cena.files.listing.select_name("a.txt");
+    propriedades(&mut cena);
+    definir(&arquivo, 0o600);
+    cena.mandar(Message::TogglePermission(DONO_EXECUTA));
+    assert_eq!(modo(&arquivo), 0o700);
+}
