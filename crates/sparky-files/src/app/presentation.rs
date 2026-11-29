@@ -3,17 +3,37 @@ use iced::Size;
 use super::keys::Reach;
 use super::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
-use crate::view::style::layout_for;
+use crate::domain::zoom::{Toward, ZoomStep};
+use crate::view::style::{layout_for, metrics};
 
 impl Files {
     pub fn resize(&mut self, size: Size) {
         self.size = size;
-        self.layout = layout_for(self.view_mode, size);
+        self.layout = layout_for(self.view_mode, size, metrics(self.zooms));
         self.viewport.resize(
             self.layout.rows,
             self.listing.cursor() / self.layout.columns,
             self.layout.row_count(self.listing.len()),
         );
+    }
+
+    pub fn zoom(&mut self, step: ZoomStep) {
+        self.zooms.apply(self.view_mode, step);
+        self.resize(self.size);
+    }
+
+    pub fn scrolled(&mut self, lines: isize) {
+        self.viewport
+            .scroll(lines, self.layout.row_count(self.listing.len()));
+    }
+
+    pub fn wheel(&mut self, lines: isize, toward: Toward) {
+        match (self.keys.control(), toward) {
+            (true, Toward::Up) => self.zoom(ZoomStep::In),
+            (true, Toward::Down) => self.zoom(ZoomStep::Out),
+            (true, Toward::Still) => {}
+            (false, _) => self.scrolled(lines),
+        }
     }
 
     pub fn change_view(&mut self, mode: ViewMode) {

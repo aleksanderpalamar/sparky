@@ -131,6 +131,8 @@ mod undo_tests;
 mod volume_pending_tests;
 #[cfg(test)]
 mod volumes_tests;
+#[cfg(test)]
+mod zoom_tests;
 
 use iced::Task;
 use iced_layershell::actions::IcedXdgWindowSettings;

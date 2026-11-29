@@ -12,11 +12,11 @@ use crate::domain::order::SortKey;
 use crate::i18n;
 use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
-use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH};
+use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
 use sparky_ui::style::{self, Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
-use sparky_ui::wheel;
 
 pub fn list(files: &Files) -> Element<'_, Message> {
+    let row_height = metrics(files.zooms).row_height;
     let range = files.viewport.range(files.listing.len());
     let rows = range.filter_map(|index| {
         let entry = files.listing.get(index)?;
@@ -30,7 +30,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
         false => Column::with_children(rows).into(),
     };
     let area = mouse_area(container(body).width(Length::Fill).height(Length::Fill))
-        .on_scroll(|delta| Message::Scrolled(wheel::rows(delta, ROW_HEIGHT)))
+        .on_scroll(move |delta| crate::view::wheel::message(delta, row_height))
         .on_right_press(Message::ContextBackground);
     column![titles(files), area]
         .width(Length::Fill)
@@ -45,6 +45,7 @@ fn entry_row<'a>(
     highlight: Highlight,
 ) -> Element<'a, Message> {
     let skin = files.skin;
+    let size = metrics(files.zooms);
     let tone = labels::tone(&files.listing, entry);
     let path = files.location.join(&entry.name);
     let place = files
@@ -53,7 +54,7 @@ fn entry_row<'a>(
         .find(|place| place.path == path)
         .map(|place| place.icon);
     let line = row![
-        entry_icon(files, entry, place, 22.0),
+        entry_icon(files, entry, place, size.list_icon),
         text(labels::name(entry, tone))
             .size(TEXT_SIZE)
             .color(tone_color(skin, tone))
@@ -70,7 +71,7 @@ fn entry_row<'a>(
     .spacing(SPACING)
     .align_y(Vertical::Center);
     let cell = container(line)
-        .height(ROW_HEIGHT)
+        .height(size.row_height)
         .width(Length::Fill)
         .padding([0.0, PADDING])
         .align_y(Vertical::Center)

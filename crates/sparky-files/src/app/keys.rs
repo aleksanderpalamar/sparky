@@ -1,4 +1,5 @@
 use crate::domain::grid::{Direction, ViewMode};
+use crate::domain::zoom::ZoomStep;
 use iced::keyboard::key::Named;
 use iced::keyboard::{Key, Modifiers};
 
@@ -55,6 +56,7 @@ pub enum Command {
     OpenInNewTab,
     OpenInNewWindow,
     Extend(Reach),
+    Zoom(ZoomStep),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -146,6 +148,9 @@ fn control_command(text: &str, modifiers: Modifiers) -> Option<Command> {
         "l" => Some(Command::EditLocation),
         "1" => Some(Command::View(ViewMode::Grid)),
         "2" => Some(Command::View(ViewMode::List)),
+        "=" | "+" => Some(Command::Zoom(ZoomStep::In)),
+        "-" => Some(Command::Zoom(ZoomStep::Out)),
+        "0" => Some(Command::Zoom(ZoomStep::Reset)),
         _ => None,
     }
 }

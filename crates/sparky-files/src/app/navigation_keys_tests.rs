@@ -68,3 +68,16 @@ fn shift_com_setas_e_paginas_estende_a_selecao_sem_mudar_os_atalhos_com_shift() 
     let ctrl_shift = browse(&Key::Named(Named::Tab), Modifiers::CTRL | Modifiers::SHIFT);
     assert_eq!(ctrl_shift, Some(Command::PreviousTab));
 }
+
+#[test]
+fn ctrl_com_mais_menos_e_zero_controlam_o_zoom_sem_tirar_ctrl_1_e_ctrl_2() {
+    use crate::domain::grid::ViewMode;
+    use crate::domain::zoom::ZoomStep;
+    let ctrl = |text: &str| browse(&Key::Character(text.into()), Modifiers::CTRL);
+    assert_eq!(ctrl("="), Some(Command::Zoom(ZoomStep::In)));
+    assert_eq!(ctrl("+"), Some(Command::Zoom(ZoomStep::In)));
+    assert_eq!(ctrl("-"), Some(Command::Zoom(ZoomStep::Out)));
+    assert_eq!(ctrl("0"), Some(Command::Zoom(ZoomStep::Reset)));
+    assert_eq!(ctrl("1"), Some(Command::View(ViewMode::Grid)));
+    assert_eq!(ctrl("2"), Some(Command::View(ViewMode::List)));
+}

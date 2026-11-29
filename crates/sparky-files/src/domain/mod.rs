@@ -52,6 +52,9 @@ pub mod undo;
 #[cfg(test)]
 mod thumbnail_tests;
 pub mod wording;
+pub mod zoom;
+#[cfg(test)]
+mod zoom_tests;
 
 #[cfg(test)]
 mod context_tests;

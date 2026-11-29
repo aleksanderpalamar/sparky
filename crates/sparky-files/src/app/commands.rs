@@ -20,6 +20,7 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::Last => files.listing.last(),
         Command::Open => files.open_selected(),
         Command::Extend(reach) => files.extend_selection(reach),
+        Command::Zoom(step) => files.zoom(step),
         Command::OpenInNewTab => files.open_in_new_tabs(),
         Command::OpenInNewWindow => files.open_in_new_windows(),
         Command::Parent => files.parent(),

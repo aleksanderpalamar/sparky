@@ -25,7 +25,7 @@ use crate::app::message::Message;
 use crate::app::state::{Files, Services, Setup};
 use crate::domain::launch::{self, Start};
 use crate::domain::places::places;
-use crate::view::style::{WINDOW_HEIGHT, WINDOW_WIDTH, rows_for};
+use crate::view::style::{ROW_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH, rows_for};
 
 const SEARCH_LIMIT: usize = 5000;
 
@@ -53,7 +53,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
             .collect(),
         home,
         skin: Skin::new(sparky_theme::current_palette()),
-        rows: rows_for(WINDOW_HEIGHT),
+        rows: rows_for(WINDOW_HEIGHT, ROW_HEIGHT),
     };
     let services = Services {
         disk: Box::new(LocalDisk::new(trash.clone()).with_remote(gio_listing::remote_root())),

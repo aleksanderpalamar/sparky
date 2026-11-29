@@ -8,6 +8,8 @@ mod activation_tests;
 mod chooser_tests;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod zoom_tests;
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
