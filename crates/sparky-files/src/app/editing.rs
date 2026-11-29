@@ -1,6 +1,7 @@
 use std::{mem, path::PathBuf};
 
 use iced::Task;
+use sparky_ui::prompt;
 
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
@@ -31,9 +32,10 @@ impl Files {
         Some(stem)
     }
 
-    pub fn begin_create(&mut self) {
+    pub fn begin_create(&mut self) -> Task<Message> {
         self.input.clear();
         self.mode = Mode::Create;
+        prompt::focus()
     }
 
     pub fn begin_new(&mut self, kind: Kind) -> usize {
@@ -45,9 +47,10 @@ impl Files {
         self.input.chars().count()
     }
 
-    pub fn begin_filter(&mut self) {
+    pub fn begin_filter(&mut self) -> Task<Message> {
         self.input = self.listing.filter().to_owned();
         self.mode = Mode::Filter;
+        prompt::focus()
     }
 
     pub fn type_text(&mut self, text: String) {
@@ -74,6 +77,7 @@ impl Files {
             }
             Mode::Destination(clip) => return self.finish_destination(clip, &input),
             Mode::Search => return self.start_search(&input),
+            Mode::Location(_) => return self.finish_location(&input),
             Mode::Compress(paths) => return self.start_archive(paths, &input),
             Mode::ConfirmDelete(names) => self.mode = Mode::ConfirmDelete(names),
             Mode::ConfirmEmptyTrash(count) => self.mode = Mode::ConfirmEmptyTrash(count),
@@ -113,6 +117,7 @@ impl Files {
             | Mode::New(_)
             | Mode::Destination(_)
             | Mode::Compress(_)
+            | Mode::Location(_)
             | Mode::ConfirmDelete(_)
             | Mode::ConfirmEmptyTrash(_)
             | Mode::Conflict(_) => {}

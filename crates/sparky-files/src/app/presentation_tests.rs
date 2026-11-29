@@ -156,7 +156,7 @@ fn renomear_para_fora_da_pagina_mantem_item_visivel() {
 fn criar_fora_da_pagina_mantem_item_visivel() {
     let mut scene = many();
     scene.mandar(Message::View(ViewMode::List));
-    scene.files.begin_create();
+    let _ = scene.files.begin_create();
     scene.mandar(Message::Typed("z-novo.txt".to_owned()));
     scene.mandar(Message::Submit);
     assert_eq!(scene.selecionado().as_deref(), Some("z-novo.txt"));

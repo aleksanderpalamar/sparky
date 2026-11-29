@@ -138,6 +138,7 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
         Mode::Browse => keys::browse(key, modifiers),
         Mode::Filter => keys::filtering(key),
         Mode::Search => None,
+        Mode::Location(_) => keys::locating(key, modifiers),
         Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) => return files.confirm(key),
         Mode::Conflict(_) => {
             return keys::conflict(key)
@@ -163,17 +164,12 @@ fn run(files: &mut Files, command: Command) -> Task<Message> {
     files.notice = None;
     match command {
         Command::Search => files.begin_search(),
-        Command::Filter => {
-            files.begin_filter();
-            prompt::focus()
-        }
-        Command::Create => {
-            files.begin_create();
-            prompt::focus()
-        }
+        Command::Filter => files.begin_filter(),
+        Command::Create => files.begin_create(),
         Command::Rename => files.start_rename(),
         Command::Back => files.back(),
         Command::Forward => files.forward(),
+        Command::EditLocation => files.begin_location(),
         Command::NewFolder => prompt::select(files.begin_new(Kind::Directory)),
         Command::Quit => iced::exit(),
         Command::View(mode) => {
