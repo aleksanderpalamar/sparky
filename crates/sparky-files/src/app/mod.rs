@@ -168,6 +168,8 @@ mod volume_pending_tests;
 #[cfg(test)]
 mod volumes_tests;
 #[cfg(test)]
+mod zip_tests;
+#[cfg(test)]
 mod zoom_tests;
 
 pub use launch::{run, serve};
