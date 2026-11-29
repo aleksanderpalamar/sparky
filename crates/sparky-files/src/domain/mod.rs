@@ -61,6 +61,8 @@ mod grid_tests;
 #[cfg(test)]
 mod icons_tests;
 #[cfg(test)]
+mod listing_range_tests;
+#[cfg(test)]
 mod listing_tests;
 #[cfg(test)]
 mod order_tests;

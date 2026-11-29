@@ -84,6 +84,7 @@ impl Files {
     }
 
     pub fn hold_keys(&mut self, modifiers: Modifiers) {
+        self.keys = modifiers;
         self.held = Override::from_keys(modifiers.control(), modifiers.shift());
     }
 

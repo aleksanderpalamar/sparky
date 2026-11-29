@@ -21,6 +21,7 @@ pub fn allowed(command: Command) -> bool {
             | Command::ToggleHidden
             | Command::Filter
             | Command::Mark
+            | Command::Extend(_)
             | Command::SelectAll
             | Command::SortNext
             | Command::SortReverse

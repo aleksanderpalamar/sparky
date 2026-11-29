@@ -113,10 +113,7 @@ fn apply(files: &mut Files, message: Message) {
     match message {
         Message::Escape => files.escape(),
         Message::Typed(text) => files.type_text(text),
-        Message::Clicked(index) => {
-            files.listing.select(index);
-            files.pressed(index);
-        }
+        Message::Clicked(index) => files.click(index),
         Message::Activated(index) if files.listing.get(index).is_some() => {
             files.listing.select(index);
             files.open_selected();
