@@ -1,6 +1,7 @@
 use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::PathBuf;
+use std::time::SystemTime;
 
 #[derive(Debug, Clone, Default)]
 pub struct EmptyReport {
@@ -18,6 +19,10 @@ pub trait TrashStore: Send + Sync {
     fn directory(&self) -> PathBuf;
 
     fn label(&self) -> Option<String> {
+        None
+    }
+
+    fn deleted(&self, _name: &OsStr) -> Option<SystemTime> {
         None
     }
 

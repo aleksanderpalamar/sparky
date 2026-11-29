@@ -46,9 +46,13 @@ impl Files {
         if self.sidebar_page.is_some() {
             return None;
         }
+        self.trash_at(&self.location)
+    }
+
+    pub(super) fn trash_at(&self, directory: &std::path::Path) -> Option<Arc<dyn TrashStore>> {
         std::iter::once(&self.services.trash)
             .chain(&self.other_trashes)
-            .find(|trash| trash.directory() == self.location)
+            .find(|trash| trash.directory() == directory)
             .cloned()
     }
 

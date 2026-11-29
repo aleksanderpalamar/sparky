@@ -347,3 +347,4 @@ recent-forget = Remove from recent
 recent-clear = Clear recent
 recent-forgotten = Removed from recent; the file stays where it is
 recent-cleared = Recent cleared; the files stay where they are
+deleted-on = Deleted on

@@ -6,6 +6,7 @@ use std::io::{self, Write};
 use std::path::Component;
 use std::path::{Path, PathBuf};
 
+use crate::adapters::trash_files::{deleted, remove_item, safe_directory};
 use crate::domain::naming::free_name;
 use crate::domain::trash_info::{info, original_in};
 use crate::domain::undo::TrashEntry;
@@ -35,6 +36,10 @@ impl TrashStore for HomeTrash {
                 |name| name.to_string_lossy().into_owned(),
             )
         })
+    }
+
+    fn deleted(&self, name: &OsStr) -> Option<std::time::SystemTime> {
+        deleted(&self.root, name)
     }
 
     fn names(&self) -> io::Result<Vec<OsString>> {
@@ -104,25 +109,6 @@ impl TrashStore for HomeTrash {
         }
         Ok(report)
     }
-}
-
-fn safe_directory(path: &Path) -> io::Result<bool> {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_dir() => Ok(true),
-        Ok(_) => Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            crate::i18n::text("trash-invalid-directory"),
-        )),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error),
-    }
-}
-
-fn remove_item(path: &Path) -> io::Result<()> {
-    if fs::symlink_metadata(path)?.file_type().is_dir() {
-        return fs::remove_dir_all(path);
-    }
-    fs::remove_file(path)
 }
 
 impl HomeTrash {
