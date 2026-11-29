@@ -20,8 +20,7 @@ pub fn update(files: &mut Files, message: Message) -> Task<Message> {
     if pointer {
         return task;
     }
-    files.fill_visible();
-    Task::batch([task, files.request_previews()])
+    files.present(task)
 }
 
 fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
