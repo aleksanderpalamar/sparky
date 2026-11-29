@@ -141,3 +141,56 @@ fn menu_nao_executa_voltar_sem_historico() {
     assert_eq!(cena.files.location, cena.work());
     assert!(cena.files.notice.is_none());
 }
+
+fn uri(caminho: &std::path::Path) -> String {
+    gio::prelude::FileExt::uri(&gio::File::for_path(caminho)).to_string()
+}
+
+fn abrir_remoto(cena: &mut Cena, endereco: &str) {
+    let tarefa = cena.files.load_network(endereco.to_owned());
+    super::test_tasks::concluir(&mut cena.files, tarefa, 10);
+}
+
+#[test]
+fn voltar_para_uma_pasta_remota_reabre_a_mesma_pasta() {
+    let mut cena = Cena::nova();
+    let [a, b, ..] = pastas(&cena);
+    let remota = uri(&a);
+    abrir_remoto(&mut cena, &remota);
+    assert_eq!(cena.files.network_uri.as_deref(), Some(remota.as_str()));
+    cena.files.go(b.clone());
+    cena.concluir(Message::Key(Key::Named(Named::ArrowLeft), Modifiers::ALT));
+    assert_eq!(cena.files.network_uri.as_deref(), Some(remota.as_str()));
+    cena.concluir(Message::Key(Key::Named(Named::ArrowRight), Modifiers::ALT));
+    assert_eq!(cena.files.location, b);
+    assert_eq!(cena.files.network_uri, None);
+}
+
+#[test]
+fn navegar_entre_pastas_remotas_entra_no_historico() {
+    let mut cena = Cena::nova();
+    let [a, b, ..] = pastas(&cena);
+    let (primeira, segunda) = (uri(&a), uri(&b));
+    abrir_remoto(&mut cena, &primeira);
+    abrir_remoto(&mut cena, &segunda);
+    cena.concluir(Message::Key(Key::Named(Named::ArrowLeft), Modifiers::ALT));
+    assert_eq!(cena.files.network_uri.as_deref(), Some(primeira.as_str()));
+    cena.concluir(Message::Key(Key::Named(Named::ArrowLeft), Modifiers::ALT));
+    assert_eq!(cena.files.network_uri, None);
+    assert_eq!(cena.files.location, cena.work());
+}
+
+#[test]
+fn falha_ao_voltar_para_pasta_remota_mantem_o_historico() {
+    let mut cena = Cena::nova();
+    let [a, b, ..] = pastas(&cena);
+    let remota = uri(&a);
+    abrir_remoto(&mut cena, &remota);
+    cena.files.go(b.clone());
+    assert!(fs::remove_dir(&a).is_ok());
+    cena.concluir(Message::Key(Key::Named(Named::ArrowLeft), Modifiers::ALT));
+    assert_eq!(cena.files.location, b);
+    assert!(cena.files.notice.is_some());
+    assert_eq!(cena.files.history.previous(), Some(&Visit::Remote(remota)));
+    assert!(cena.files.traveling.is_none());
+}
