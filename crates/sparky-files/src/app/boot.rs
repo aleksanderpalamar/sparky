@@ -64,6 +64,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         volumes: Arc::new(sparky_storage::desktop::system()),
         archiver: Arc::new(TarArchive),
         thumbnails: Arc::new(SharedThumbnails::from_env(FileThumbnail)),
+        pictures: Arc::new(FileThumbnail),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(DiskTrashes::new(trash.clone())),
         finder: Arc::new(TreeFinder::new(SEARCH_LIMIT)),

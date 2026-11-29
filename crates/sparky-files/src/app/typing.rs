@@ -25,7 +25,8 @@ impl Files {
         }
         match self.typing {
             Typing::Shortcuts => None,
-            Typing::Search => self.type_search(text),
+            Typing::Search if self.chooser.is_none() => self.type_search(text),
+            Typing::Search => None,
             Typing::Path => {
                 let task = self.begin_location();
                 self.input.push_str(text);

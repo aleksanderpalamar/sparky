@@ -151,6 +151,10 @@ pub trait ThumbnailSource: Send + Sync {
     fn load(&self, path: &Path) -> Option<Thumbnail>;
 }
 
+pub trait PictureSource: Send + Sync {
+    fn picture(&self, path: &Path) -> Option<Thumbnail>;
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct EmptyReport {
     pub removed: usize,

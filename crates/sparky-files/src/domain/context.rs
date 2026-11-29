@@ -49,6 +49,7 @@ pub enum Action {
     Toggle(Preference),
     OpenItemLocation,
     Typing(Typing),
+    Gallery,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -61,6 +62,7 @@ pub struct Offer {
     pub single_click: bool,
     pub searching: bool,
     pub typing: Typing,
+    pub picture: bool,
 }
 
 pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
@@ -90,6 +92,9 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
         item(Action::OpenWith, true),
         Row::Separator,
     ];
+    if offer.picture && target == Target::File {
+        rows.insert(1, item(Action::Gallery, true));
+    }
     if offer.searching {
         rows.insert(2, item(Action::OpenItemLocation, true));
     }

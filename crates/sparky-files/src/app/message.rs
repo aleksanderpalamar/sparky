@@ -78,6 +78,15 @@ pub enum Message {
     EjectVolume(String),
     VolumesCompleted(Operation, Result<Vec<Volume>, String>),
     Chooser(crate::app::chooser::ChooserEvent),
+    Gallery(GalleryEvent),
+}
+
+#[derive(Debug, Clone)]
+pub enum GalleryEvent {
+    Next,
+    Previous,
+    Close,
+    Ready(u64, Option<Thumbnail>),
 }
 
 #[derive(Debug, Clone, Copy)]

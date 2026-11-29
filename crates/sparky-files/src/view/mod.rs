@@ -2,6 +2,7 @@ pub mod batch_preview;
 pub mod chooser_bar;
 pub mod context;
 pub mod delete_dialog;
+pub mod gallery;
 pub mod grid;
 pub mod header;
 pub mod icon;

@@ -125,6 +125,7 @@ fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoF
         volumes: Arc::new(NoVolumes),
         archiver: Arc::new(ArquivosComprimidos),
         thumbnails: Arc::new(FileThumbnail),
+        pictures: Arc::new(FileThumbnail),
         trash: Arc::new(trash.clone()),
         trash_disks: Arc::new(NoDiskTrashes),
         finder: Arc::new(TreeFinder::new(100)),

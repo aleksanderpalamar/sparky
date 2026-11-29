@@ -53,6 +53,12 @@ pub fn background(files: &mut Files) {
     });
 }
 
+pub fn dismiss(files: &mut Files) {
+    files.context = None;
+    files.details = None;
+    files.open_with = None;
+}
+
 pub fn is_open(files: &Files) -> bool {
     files.context.is_some() || files.details.is_some() || files.open_with.is_some()
 }
@@ -97,6 +103,7 @@ impl Files {
             single_click: self.preferences().is_on(Preference::SingleClick),
             searching: self.search.is_some(),
             typing: self.typing,
+            picture: self.picture_selected(),
         };
         context::entries(target, offer)
     }
@@ -129,6 +136,7 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::Zoom(step) => files.zoom(step),
         Action::Toggle(preference) => files.toggle(preference),
         Action::OpenItemLocation => files.reveal(&[path]),
+        Action::Gallery => return files.open_gallery(),
         Action::Typing(typing) => files.set_typing(typing),
         Action::OpenInNewWindow => files.open_in_new_windows(),
         Action::OpenWith => return files.begin_open_with(path),
