@@ -16,6 +16,7 @@ use crate::adapters::gio_listing;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::icons::ThemeIcons;
 use crate::adapters::local_disk::LocalDisk;
+use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::thumbnail::FileThumbnail;
 use crate::adapters::thumbnail_cache::SharedThumbnails;
@@ -73,6 +74,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
             trash.clone(),
             gio_listing::remote_root(),
         )),
+        preferences: Box::new(PreferenceFile::from_env(Section::Manager)),
     };
     Files::new(setup, services)
 }

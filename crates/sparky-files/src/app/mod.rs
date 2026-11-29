@@ -33,6 +33,7 @@ pub mod navigation;
 mod open_new;
 pub mod open_with;
 pub mod popups;
+mod preferences;
 pub mod presentation;
 pub mod previews;
 mod removal;
@@ -94,6 +95,8 @@ mod open_new_tests;
 #[cfg(test)]
 mod open_with_tests;
 #[cfg(test)]
+mod preferences_tests;
+#[cfg(test)]
 mod presentation_tests;
 #[cfg(test)]
 mod previews_stamp_tests;
@@ -115,6 +118,8 @@ mod sidebar_tests;
 mod sort_tests;
 #[cfg(test)]
 mod tabs_tests;
+#[cfg(test)]
+mod test_opener;
 #[cfg(test)]
 mod test_scene;
 #[cfg(test)]

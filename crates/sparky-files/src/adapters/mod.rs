@@ -28,6 +28,9 @@ pub mod home_trash;
 pub mod icons;
 pub mod local_disk;
 pub mod portal;
+pub mod preference_file;
+#[cfg(test)]
+mod preference_file_tests;
 mod sidebar_network;
 mod sidebar_recent;
 pub mod sidebar_source;

@@ -120,6 +120,7 @@ impl Files {
 
     fn load_tab(&mut self, tab: Tab) {
         self.restore_tab(tab);
+        self.align_folders();
         self.mode = Mode::Browse;
         self.input.clear();
         self.context = None;

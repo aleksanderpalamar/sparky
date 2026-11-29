@@ -14,6 +14,7 @@ use crate::domain::clip::{ClipOffer, Pasted};
 use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
+use crate::domain::preferences::Preferences;
 use crate::domain::properties::Properties;
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
@@ -41,6 +42,11 @@ pub trait SidebarSource: Send + Sync {
 pub trait BookmarkStore: Send + Sync {
     fn load(&self) -> Result<Vec<Bookmark>, String>;
     fn save(&self, bookmarks: &[Bookmark]) -> Result<(), String>;
+}
+
+pub trait PreferenceStore {
+    fn load(&self) -> Result<Preferences, String>;
+    fn save(&self, preferences: &Preferences) -> Result<(), String>;
 }
 
 pub trait FileClipboard {

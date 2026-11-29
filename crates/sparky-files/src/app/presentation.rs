@@ -20,6 +20,7 @@ impl Files {
     pub fn zoom(&mut self, step: ZoomStep) {
         self.zooms.apply(self.view_mode, step);
         self.resize(self.size);
+        self.save_preferences();
     }
 
     pub fn scrolled(&mut self, lines: isize) {

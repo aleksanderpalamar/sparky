@@ -13,6 +13,7 @@ pub mod clip_payload;
 mod clip_payload_tests;
 pub mod context;
 pub mod context_label;
+pub mod context_row;
 pub mod debounce;
 pub mod destination;
 pub mod drop;
@@ -31,6 +32,7 @@ mod location_input_tests;
 pub mod naming;
 pub mod order;
 pub mod places;
+pub mod preferences;
 pub mod properties;
 pub mod relocation;
 #[cfg(test)]
