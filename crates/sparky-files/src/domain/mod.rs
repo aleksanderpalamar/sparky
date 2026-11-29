@@ -11,6 +11,7 @@ pub mod claim;
 #[cfg(test)]
 mod claim_tests;
 pub mod clip;
+pub mod clip_content;
 pub mod clip_payload;
 #[cfg(test)]
 mod clip_payload_tests;

@@ -38,6 +38,7 @@ pub mod mode;
 pub mod navigation;
 mod open_new;
 pub mod open_with;
+mod paste_content;
 mod permissions;
 pub mod popups;
 mod preferences;
@@ -114,6 +115,8 @@ mod open_new_tests;
 mod open_with_tests;
 #[cfg(test)]
 mod operations_tests;
+#[cfg(test)]
+mod paste_content_tests;
 #[cfg(test)]
 mod permissions_tests;
 #[cfg(test)]

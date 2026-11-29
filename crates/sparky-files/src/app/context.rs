@@ -142,6 +142,8 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::OpenWith => return files.begin_open_with(path),
         Action::Cut => files.cut(),
         Action::Copy => files.copy(),
+        Action::CopyPath if path == files.location => files.copy_path_of(path),
+        Action::CopyPath => files.copy_path(),
         Action::Email => email(files),
         Action::Trash => files.ask_trash(),
         Action::Delete => files.ask_delete(),

@@ -60,15 +60,6 @@ pub enum JobEvent {
 }
 
 impl Files {
-    pub fn paste(&mut self) -> Task<Message> {
-        let Some(clip) = self.clipboard_clip() else {
-            self.inform(i18n::text("nothing-to-paste"));
-            return Task::none();
-        };
-        let into = self.location.clone();
-        self.transfer_from(clip.clone(), into, Origin::Pasted(clip))
-    }
-
     pub fn transfer(&mut self, clip: Clip, into: PathBuf) -> Task<Message> {
         self.transfer_from(clip, into, Origin::User)
     }

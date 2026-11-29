@@ -57,6 +57,7 @@ pub enum Command {
     OpenInNewWindow,
     Extend(Reach),
     Zoom(ZoomStep),
+    CopyPath,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,6 +137,7 @@ fn control_command(text: &str, modifiers: Modifiers) -> Option<Command> {
         "f" => Some(Command::Search),
         "t" => Some(Command::NewTab),
         "w" => Some(Command::CloseTab),
+        "c" if modifiers.shift() => Some(Command::CopyPath),
         "c" => Some(Command::Copy),
         "x" => Some(Command::Cut),
         "v" => Some(Command::Paste),

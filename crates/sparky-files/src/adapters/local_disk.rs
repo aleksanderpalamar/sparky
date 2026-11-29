@@ -71,6 +71,11 @@ impl Disk for LocalDisk {
         fs::create_dir(path)
     }
 
+    fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+        std::io::Write::write_all(&mut file, bytes)
+    }
+
     fn create_file(&self, path: &Path) -> io::Result<()> {
         OpenOptions::new()
             .write(true)
