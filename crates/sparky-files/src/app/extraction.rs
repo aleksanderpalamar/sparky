@@ -101,7 +101,7 @@ fn extract_all(
                 send(JobEvent::Progress(progress));
                 last = Instant::now();
             }
-            control.proceed()
+            control.pace()
         });
         let ending = match result {
             Ok(Extraction::Done(path)) => {

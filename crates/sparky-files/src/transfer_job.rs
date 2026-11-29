@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::domain::transfer::{Ending, Outcome, Progress, Step};
+use crate::domain::transfer::{Ending, Outcome, Pace, Progress, Step};
 use crate::domain::undo::TrashEntry;
 use crate::ports::Transfer;
 
@@ -24,6 +24,14 @@ impl Control {
 
     pub fn is_paused(&self) -> bool {
         self.paused.load(Ordering::SeqCst)
+    }
+
+    pub fn pace(&self) -> Pace {
+        match (self.cancelled(), self.is_paused()) {
+            (true, _) => Pace::Stop,
+            (false, true) => Pace::Hold,
+            (false, false) => Pace::Go,
+        }
     }
 
     pub fn proceed(&self) -> bool {
