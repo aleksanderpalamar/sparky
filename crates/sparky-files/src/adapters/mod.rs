@@ -37,6 +37,7 @@ pub mod local_disk;
 pub mod measure;
 #[cfg(test)]
 mod measure_tests;
+mod passphrase;
 pub mod permissions;
 pub mod portal;
 pub mod preference_file;

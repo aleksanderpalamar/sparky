@@ -11,6 +11,7 @@ use rustix::process::{Pid, kill_process};
 use tempfile::TempDir;
 
 use crate::adapters::extract_pace::{Run, settle, steer};
+use crate::adapters::passphrase::locked;
 use crate::adapters::staged::rename_noreplace;
 use crate::domain::archive::{Extraction, Placement, extractable, placement};
 use crate::domain::naming::free_name;
@@ -101,10 +102,6 @@ fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
             .filter(|line| !line.is_empty())
             .count(),
     ))
-}
-
-fn locked(message: &str) -> bool {
-    message.to_lowercase().contains("passphrase")
 }
 
 fn follow(
