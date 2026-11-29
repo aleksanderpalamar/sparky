@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 
 use crate::adapters::extract;
 use crate::domain::archive::Extraction;
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 use crate::ports::Archiver;
 
 pub struct TarArchive;
@@ -14,7 +14,7 @@ impl Archiver for TarArchive {
         &self,
         archive: &Path,
         into: &Path,
-        advance: &mut dyn FnMut(Progress) -> bool,
+        advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction> {
         extract::extract(archive, into, advance)
     }

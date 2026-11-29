@@ -85,3 +85,23 @@ fn seletor_lembra_em_arquivo_proprio() {
     assert!(!gerenciador.exists());
     assert!(fs::read_to_string(arquivo).is_ok_and(|texto| texto.contains("size")));
 }
+
+#[test]
+fn outra_janela_ordenando_outra_pasta_nao_apaga_esta() {
+    let mut cena = Cena::nova();
+    pastas(&cena);
+    let mut outra = cena.reaberta();
+    cena.files.go(cena.work().join("A"));
+    cena.mandar(Message::Sort(SortKey::Size));
+    outra.go(cena.work().join("B"));
+    outra.arrange(outra.listing.order().choose(SortKey::Type));
+    let terceira = cena.reaberta();
+    assert_eq!(
+        terceira.sorts.recall(&cena.work().join("A")),
+        Some((SortKey::Size, SortDirection::Ascending))
+    );
+    assert_eq!(
+        terceira.sorts.recall(&cena.work().join("B")),
+        Some((SortKey::Type, SortDirection::Ascending))
+    );
+}

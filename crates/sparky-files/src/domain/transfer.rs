@@ -29,6 +29,13 @@ pub struct Step {
     pub replace: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pace {
+    Go,
+    Hold,
+    Stop,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Progress {
     pub items_done: usize,
