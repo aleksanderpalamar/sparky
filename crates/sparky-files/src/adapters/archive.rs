@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 
 use crate::adapters::extract;
 use crate::domain::archive::{Extraction, Packing, packing};
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 use crate::ports::Archiver;
 
 pub struct TarArchive;
@@ -14,7 +14,7 @@ impl Archiver for TarArchive {
         &self,
         archive: &Path,
         into: &Path,
-        advance: &mut dyn FnMut(Progress) -> bool,
+        advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction> {
         extract::extract(archive, into, advance)
     }
@@ -91,6 +91,7 @@ impl Archiver for TarArchive {
 #[cfg(test)]
 mod tests {
     use super::TarArchive;
+    use crate::domain::transfer::Pace;
     use crate::ports::Archiver;
     use std::fs;
     use std::process::Command;
@@ -112,7 +113,9 @@ mod tests {
         fs::remove_dir_all(&folder).unwrap();
         let back = root.path().join("volta");
         fs::create_dir(&back).unwrap();
-        let done = TarArchive.extract(&archive, &back, &mut |_| true).unwrap();
+        let done = TarArchive
+            .extract(&archive, &back, &mut |_| Pace::Go)
+            .unwrap();
         let crate::domain::archive::Extraction::Done(path) = done else {
             panic!("a extração deveria terminar")
         };
