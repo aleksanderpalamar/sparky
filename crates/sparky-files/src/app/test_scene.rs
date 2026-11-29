@@ -7,6 +7,7 @@ use iced::keyboard::{Key, Modifiers};
 use sparky_theme::Skin;
 use tempfile::TempDir;
 
+use super::test_dialogs::JanelaFalsa;
 use super::test_opener::Abertos;
 use super::test_sources::{
     AreaFalsa, ArquivosComprimidos, ArrastoFalso, NoDiskTrashes, NoIcons, NoVolumes,
@@ -33,6 +34,7 @@ pub struct Cena {
     pub files: Files,
     pub area: AreaFalsa,
     pub arrastos: ArrastoFalso,
+    pub janela: JanelaFalsa,
     abertos: Abertos,
 }
 
@@ -48,20 +50,28 @@ impl Cena {
         let abertos = Abertos::default();
         let area = AreaFalsa::default();
         let arrastos = ArrastoFalso::default();
+        let janela = JanelaFalsa::default();
         Self {
             files: Files::new(
                 preparo(dir.path()),
-                servicos(dir.path(), &abertos, &area, &arrastos),
+                servicos(dir.path(), &abertos, &area, &arrastos, &janela),
             ),
             dir,
             area,
             arrastos,
+            janela,
             abertos,
         }
     }
 
     pub fn reaberta(&self) -> Files {
-        let servicos = servicos(self.dir.path(), &self.abertos, &self.area, &self.arrastos);
+        let servicos = servicos(
+            self.dir.path(),
+            &self.abertos,
+            &self.area,
+            &self.arrastos,
+            &self.janela,
+        );
         Files::new(preparo(self.dir.path()), servicos)
     }
 
@@ -123,7 +133,13 @@ impl Cena {
     }
 }
 
-fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoFalso) -> Services {
+fn servicos(
+    dir: &Path,
+    abertos: &Abertos,
+    area: &AreaFalsa,
+    arrastos: &ArrastoFalso,
+    janela: &JanelaFalsa,
+) -> Services {
     let trash = HomeTrash::new(dir.join("Trash"));
     Services {
         disk: Box::new(LocalDisk::new(trash.clone())),
@@ -140,6 +156,7 @@ fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoF
         trash_disks: Arc::new(NoDiskTrashes),
         finder: Arc::new(TreeFinder::new(100)),
         dragger: Arc::new(arrastos.clone()),
+        dialogs: Arc::new(janela.clone()),
         bookmarks: Arc::new(BookmarkFile::new(dir.join("config/sparky/bookmarks"))),
         clipboard: Box::new(area.clone()),
         sidebar: Arc::new(DesktopSidebar::new(dir.join("data"))),

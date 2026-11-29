@@ -19,6 +19,7 @@ use crate::adapters::icons::ThemeIcons;
 use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::measure::DiskMeasure;
 use crate::adapters::permissions::LocalPermissions;
+use crate::adapters::portal::dialog::ProcessDialogs;
 use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
 use crate::adapters::sort_file::SortFile;
@@ -35,12 +36,25 @@ use crate::view::style::{ROW_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH, rows_for};
 const SEARCH_LIMIT: usize = 5000;
 
 pub fn boot() -> (Files, Task<Message>) {
-    let start = launch::parse(&env::args().skip(1).collect::<Vec<_>>());
+    let start = launch::opened(
+        launch::parse(&env::args().skip(1).collect::<Vec<_>>()),
+        Path::is_file,
+    );
+    let start = match start {
+        Start::Extract(item) => Start::Extract(std::path::absolute(&item).unwrap_or(item)),
+        other => other,
+    };
     let mut files = assemble(folder_of(&start));
     match start {
         Start::Select(items) => files.reveal(&items),
         Start::Properties(item) => {
             let task = files.reveal_properties(&item);
+            let (files, ready) = ready(files);
+            return (files, Task::batch([task, ready]));
+        }
+        Start::Extract(item) => {
+            files.reveal(std::slice::from_ref(&item));
+            let task = files.ask_extract_destination(vec![item]);
             let (files, ready) = ready(files);
             return (files, Task::batch([task, ready]));
         }
@@ -79,6 +93,9 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         trash_disks: Arc::new(DiskTrashes::new(trash.clone())),
         finder: Arc::new(TreeFinder::new(SEARCH_LIMIT)),
         dragger: Arc::new(CompositorDrag),
+        dialogs: Arc::new(ProcessDialogs::new(
+            env::current_exe().unwrap_or_else(|_| PathBuf::from("sparky-files")),
+        )),
         bookmarks: Arc::new(BookmarkFile::from_env()),
         clipboard: Box::new(WaylandClipboard),
         sidebar: std::sync::Arc::new(DesktopSidebar::from_env()),
@@ -109,7 +126,7 @@ fn folder_of(start: &Start) -> Option<PathBuf> {
             .first()
             .and_then(|item| item.parent())
             .map(Path::to_path_buf),
-        Start::Properties(item) => item.parent().map(Path::to_path_buf),
+        Start::Properties(item) | Start::Extract(item) => item.parent().map(Path::to_path_buf),
     }
 }
 

@@ -8,14 +8,12 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::Down => files.move_cursor(Direction::Down),
         Command::Up => files.move_cursor(Direction::Up),
         Command::Left if files.view_mode == ViewMode::List => files.parent(),
-        Command::Right if files.view_mode == ViewMode::List => files.open_selected(),
         Command::Left => files.move_cursor(Direction::Left),
         Command::Right => files.move_cursor(Direction::Right),
         Command::PageDown => files.listing.move_by(page),
         Command::PageUp => files.listing.move_by(-page),
         Command::First => files.listing.first(),
         Command::Last => files.listing.last(),
-        Command::Open => files.open_selected(),
         Command::Extend(reach) => files.extend_selection(reach),
         Command::Zoom(step) => files.zoom(step),
         Command::OpenInNewTab => files.open_in_new_tabs(),
@@ -42,7 +40,8 @@ pub(super) fn act(files: &mut Files, command: Command) {
         Command::NextTab => files.step_tab(true),
         Command::PreviousTab => files.step_tab(false),
         Command::SelectAll => files.listing.select_all(),
-        Command::Filter
+        Command::Open
+        | Command::Filter
         | Command::Create
         | Command::NewFolder
         | Command::Rename

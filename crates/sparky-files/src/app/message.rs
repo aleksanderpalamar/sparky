@@ -56,6 +56,7 @@ pub enum Message {
     OpenWithRemember(bool),
     OpenWithConfirm,
     ArchiveCompleted(PathBuf, Result<(), String>),
+    ExtractDestination(Vec<PathBuf>, crate::ports::chooser::Shown),
     PreviewReady(PathBuf, Option<SystemTime>, Option<Thumbnail>),
     Resized(Size),
     Place(usize),

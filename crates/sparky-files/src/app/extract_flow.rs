@@ -29,6 +29,14 @@ impl Files {
             self.fail(i18n::text("need-destination"));
             return Task::none();
         };
+        self.extract_into(archives, into)
+    }
+
+    pub(super) fn extract_into(
+        &mut self,
+        archives: Vec<std::path::PathBuf>,
+        into: std::path::PathBuf,
+    ) -> Task<Message> {
         match self.services.disk.properties(&into) {
             Ok(details) if details.kind == Kind::Directory => {}
             Ok(_) => {

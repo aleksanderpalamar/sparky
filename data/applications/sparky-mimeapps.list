@@ -1,5 +1,15 @@
 [Default Applications]
 inode/directory=sparky-files.desktop
+application/x-compressed-tar=sparky-files.desktop
+application/x-bzip2-compressed-tar=sparky-files.desktop
+application/x-bzip-compressed-tar=sparky-files.desktop
+application/x-xz-compressed-tar=sparky-files.desktop
+application/x-zstd-compressed-tar=sparky-files.desktop
+application/x-lz4-compressed-tar=sparky-files.desktop
+application/x-tar=sparky-files.desktop
+application/zip=sparky-files.desktop
+application/x-7z-compressed=sparky-files.desktop
+application/vnd.rar=sparky-files.desktop
 image/png=sparky-image.desktop
 image/jpeg=sparky-image.desktop
 image/webp=sparky-image.desktop

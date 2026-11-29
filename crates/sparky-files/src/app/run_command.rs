@@ -8,6 +8,7 @@ use crate::app::state::Files;
 use crate::app::virtual_commands::virtual_command;
 use crate::app::volumes;
 use crate::domain::entry::Kind;
+use crate::domain::grid::ViewMode;
 
 pub(super) fn run(files: &mut Files, command: Command) -> Task<Message> {
     if files.sidebar_page.is_some() {
@@ -18,6 +19,8 @@ pub(super) fn run(files: &mut Files, command: Command) -> Task<Message> {
     }
     files.notice = None;
     match command {
+        Command::Open => files.open_selected(),
+        Command::Right if files.view_mode == ViewMode::List => files.open_selected(),
         Command::Search => files.begin_search(),
         Command::Filter => files.begin_filter(),
         Command::Create => files.begin_create(),
