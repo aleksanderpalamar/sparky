@@ -66,4 +66,6 @@ mod home_trash_tests;
 #[cfg(test)]
 mod local_disk_tests;
 #[cfg(test)]
+mod special_file_tests;
+#[cfg(test)]
 mod test_bus;
