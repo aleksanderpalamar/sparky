@@ -1,5 +1,5 @@
 use std::fs;
-use std::io::Cursor;
+use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 
 use quick_xml::events::{BytesStart, Event};
@@ -20,9 +20,18 @@ pub fn forget(data: &Path, which: Forget<'_>) -> Result<(), String> {
         Err(error) => return Err(error.to_string()),
     };
     let kept = filtered(&contents, &which).map_err(|error| error.to_string())?;
-    let temporary = file.with_extension("xbel.new");
-    fs::write(&temporary, kept).map_err(|error| error.to_string())?;
-    fs::rename(&temporary, &file).map_err(|error| error.to_string())
+    replace(&file, data, &kept).map_err(|error| error.to_string())
+}
+
+fn replace(file: &Path, data: &Path, contents: &[u8]) -> std::io::Result<()> {
+    let permissions = fs::metadata(file)?.permissions();
+    let mut staged = tempfile::NamedTempFile::new_in(data)?;
+    staged.as_file().set_permissions(permissions)?;
+    staged.write_all(contents)?;
+    staged
+        .persist(file)
+        .map(|_| ())
+        .map_err(|error| error.error)
 }
 
 fn filtered(contents: &str, which: &Forget<'_>) -> quick_xml::Result<Vec<u8>> {

@@ -57,3 +57,19 @@ fn sem_arquivo_de_recentes_nao_falha() {
     };
     assert_eq!(forget(dir.path(), Forget::All), Ok(()));
 }
+
+#[test]
+fn reescrever_o_historico_mantem_as_permissoes_do_arquivo() {
+    use std::os::unix::fs::PermissionsExt;
+    let (dir, a, _) = cenario();
+    let historico = dir.path().join("recently-used.xbel");
+    for modo in [0o600, 0o640] {
+        assert!(fs::set_permissions(&historico, fs::Permissions::from_mode(modo)).is_ok());
+        assert_eq!(
+            forget(dir.path(), Forget::These(std::slice::from_ref(&a))),
+            Ok(())
+        );
+        let atual = fs::metadata(&historico).map(|dados| dados.permissions().mode() & 0o777);
+        assert_eq!(atual.ok(), Some(modo));
+    }
+}
