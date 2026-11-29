@@ -7,6 +7,7 @@ use crate::app::tabs::Tab;
 use crate::domain::entry::Entry;
 use crate::domain::history::History;
 use crate::domain::listing::Listing;
+use crate::i18n;
 
 impl Files {
     pub fn open_in_new_tabs(&mut self) {
@@ -23,6 +24,12 @@ impl Files {
             if let Err(error) = self.services.opener.new_window(&folder) {
                 self.fail(format!("{}: {error}", self.shown(&folder)));
             }
+        }
+    }
+
+    pub fn open_terminal(&mut self, folder: PathBuf) {
+        if let Err(error) = self.services.opener.open_terminal(&folder) {
+            self.fail(i18n::with("terminal-failed", "error", error.to_string()));
         }
     }
 

@@ -111,3 +111,34 @@ fn lixeira_nao_abre_pasta_descartada_em_nova_aba() {
     assert_eq!(cena.files.tabs.len(), 1);
     assert!(cena.janelas().is_empty());
 }
+
+#[test]
+fn abrir_no_terminal_pela_pasta_e_pela_area_vazia() {
+    let mut cena = Cena::nova();
+    let indice = (0..cena.files.listing.len())
+        .find(|indice| {
+            cena.files
+                .listing
+                .get(*indice)
+                .is_some_and(|item| item.name == "Fotos")
+        })
+        .unwrap_or_default();
+    assert!(
+        cena.files
+            .menu_rows(Target::Folder)
+            .iter()
+            .any(|row| row.offers(Action::OpenTerminal))
+    );
+    assert!(
+        !cena
+            .files
+            .menu_rows(Target::File)
+            .iter()
+            .any(|row| row.action() == Some(Action::OpenTerminal))
+    );
+    cena.mandar(Message::ContextEntry(indice));
+    cena.mandar(Message::ContextAction(Action::OpenTerminal));
+    cena.mandar(Message::ContextBackground);
+    cena.mandar(Message::ContextAction(Action::OpenTerminal));
+    assert_eq!(cena.terminais(), [cena.work().join("Fotos"), cena.work()]);
+}

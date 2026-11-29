@@ -18,6 +18,7 @@ pub(super) fn background(offer: Offer) -> Vec<Row> {
         item(Action::NewFolder, true),
         item(Action::NewFile, true),
         item(Action::OpenWith, true),
+        item(Action::OpenTerminal, true),
         Row::Separator,
         item(Action::Paste, offer.clip),
         item(Action::SelectAll, offer.entries),
