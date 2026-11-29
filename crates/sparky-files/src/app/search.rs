@@ -13,7 +13,7 @@ use crate::app::sorting::detailed;
 use crate::app::state::{Files, Mode};
 use crate::domain::context::Action;
 use crate::domain::listing::Listing;
-use crate::domain::search::{Finish, Query, SearchEvent};
+use crate::domain::search::{Finish, Query, Scope, SearchEvent};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -23,11 +23,16 @@ pub struct Search {
     pub query: String,
     pub cancel: Arc<AtomicBool>,
     pub finish: Option<Finish>,
+    pub scope: Scope,
+}
+
+pub(super) fn next_id() -> u64 {
+    NEXT.fetch_add(1, Ordering::SeqCst)
 }
 
 impl Files {
     pub fn begin_search(&mut self) -> Task<Message> {
-        if self.sidebar_page.is_some() || self.in_trash() {
+        if self.search_scope().is_none() {
             return Task::none();
         }
         self.input = self
@@ -40,11 +45,15 @@ impl Files {
     }
 
     pub(super) fn start_search(&mut self, input: &str) -> Task<Message> {
-        let Some(query) = Query::new(input) else {
+        let (Some(query), Some(scope)) = (Query::new(input), self.search_scope()) else {
             return Task::none();
         };
         self.stop_search();
-        let id = NEXT.fetch_add(1, Ordering::SeqCst);
+        if scope != Scope::Folder {
+            self.search_here(query, scope);
+            return Task::none();
+        }
+        let id = next_id();
         let cancel = Arc::new(AtomicBool::new(false));
         let hidden = self.listing.hidden();
         self.listing = Listing::arranged(Vec::new(), hidden, self.listing.order());
@@ -55,6 +64,7 @@ impl Files {
             query: query.text().to_owned(),
             cancel: cancel.clone(),
             finish: None,
+            scope,
         });
         let finder = self.services.finder.clone();
         let root: PathBuf = self.location.clone();
@@ -83,8 +93,17 @@ impl Files {
     }
 
     pub fn end_search(&mut self) {
-        if self.stop_search() {
-            self.go(self.location.clone());
+        let scope = self.search.as_ref().map(|search| search.scope);
+        if !self.stop_search() {
+            return;
+        }
+        match scope {
+            Some(Scope::Recent) => {
+                self.show_sidebar(crate::domain::sidebar_location::SidebarLocation::Recent);
+            }
+            _ => {
+                self.go(self.location.clone());
+            }
         }
     }
 
@@ -97,6 +116,16 @@ impl Files {
     }
 
     pub(super) fn prune_search(&mut self) {
+        if let Some(search) = self
+            .search
+            .clone()
+            .filter(|search| search.scope != Scope::Folder)
+        {
+            if let Some(query) = Query::new(&search.query) {
+                self.filter_scope(&query, search.scope);
+            }
+            return;
+        }
         let disk = self.services.disk.as_ref();
         let location = &self.location;
         self.listing

@@ -18,6 +18,7 @@ impl Files {
     pub(super) fn show_sidebar(&mut self, page: SidebarLocation) -> bool {
         match self.services.sidebar.list(page) {
             Ok(items) => {
+                self.stop_search();
                 self.sidebar_items = items;
                 self.sidebar_page = Some(page);
                 self.network_uri = None;
@@ -127,6 +128,7 @@ impl Files {
         match result {
             Ok(items) => {
                 let left = self.here();
+                self.stop_search();
                 self.sidebar_items = items;
                 self.sidebar_page = Some(SidebarLocation::Network);
                 self.network_uri = Some(uri.to_owned());

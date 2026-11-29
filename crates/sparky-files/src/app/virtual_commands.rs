@@ -33,6 +33,7 @@ pub(super) fn virtual_command(files: &mut Files, command: Command) -> Task<Messa
             files.refresh();
         }
         Command::Quit => return iced::exit(),
+        Command::Search => return files.begin_search(),
         Command::Undo => return files.undo(),
         Command::NewTab => files.open_tab(),
         Command::CloseTab => files.close_tab(files.tabs.active()),

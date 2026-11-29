@@ -9,6 +9,13 @@ pub struct Query {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scope {
+    Folder,
+    Recent,
+    Trash,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Finish {
     Complete,
     Limited,
