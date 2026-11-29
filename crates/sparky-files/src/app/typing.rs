@@ -5,12 +5,13 @@ use iced::keyboard::{Key, Modifiers};
 
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
+use crate::domain::preferences::Change;
 use crate::domain::typing::{PREFIX_TIMEOUT, Typing, prefix_match};
 
 impl Files {
     pub fn set_typing(&mut self, typing: Typing) {
         self.typing = typing;
-        self.save_preferences();
+        self.store_change(Change::Typing(typing));
     }
 
     pub(super) fn typed_key(&mut self, key: &Key, modifiers: Modifiers) -> Option<Task<Message>> {

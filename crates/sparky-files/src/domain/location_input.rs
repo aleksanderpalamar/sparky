@@ -2,6 +2,7 @@ use std::path::{Component, Path, PathBuf};
 
 use sparky_ui::natural;
 
+use crate::domain::clip_payload::path_of;
 use crate::domain::destination;
 
 pub const COMPLETIONS: usize = 8;
@@ -46,8 +47,10 @@ pub fn typed(input: &str, current: &Path, home: &Path) -> Option<Typed> {
     if let Some(uri) = remote(input) {
         return Some(Typed::Remote(uri.to_owned()));
     }
-    let local = input.strip_prefix("file://").unwrap_or(input);
-    destination::resolve(local, current, home).map(|path| Typed::Folder(normalize(&path)))
+    if input.starts_with("file://") {
+        return path_of(input).map(|path| Typed::Folder(normalize(&path)));
+    }
+    destination::resolve(input, current, home).map(|path| Typed::Folder(normalize(&path)))
 }
 
 pub fn normalize(path: &Path) -> PathBuf {
