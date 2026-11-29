@@ -12,9 +12,7 @@ impl Listing {
         self.order = order;
         sort(&mut self.entries, order);
         self.refresh();
-        if let Some(name) = selected {
-            self.select_name(&name);
-        }
+        self.restore(selected);
     }
 
     pub fn hidden(&self) -> Hidden {
@@ -25,9 +23,7 @@ impl Listing {
         let selected = self.selected_name();
         self.hidden = self.hidden.toggled();
         self.refresh();
-        if let Some(name) = selected {
-            self.select_name(&name);
-        }
+        self.restore(selected);
     }
 
     pub fn filter(&self) -> &str {
@@ -47,9 +43,7 @@ impl Listing {
         self.entries.extend(entries);
         sort(&mut self.entries, self.order);
         self.refresh();
-        if let Some(name) = selected {
-            self.select_name(&name);
-        }
+        self.restore(selected);
     }
 
     pub fn retain(&mut self, keep: impl Fn(&Entry) -> bool) {
@@ -59,8 +53,6 @@ impl Listing {
         self.marked
             .retain(|name| entries.iter().any(|entry| &entry.name == name));
         self.refresh();
-        if let Some(name) = selected {
-            self.select_name(&name);
-        }
+        self.restore(selected);
     }
 }
