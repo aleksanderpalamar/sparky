@@ -1,3 +1,4 @@
+use crate::domain::grid::ViewMode;
 use crate::domain::order::Folders;
 use crate::domain::typing::Typing;
 use crate::domain::zoom::Zooms;
@@ -14,6 +15,15 @@ pub enum Recents {
     #[default]
     Shown,
     Hidden,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    Folders(Folders),
+    Click(Click),
+    Recents(Recents),
+    Zoom(ViewMode, u16),
+    Typing(Typing),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

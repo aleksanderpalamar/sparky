@@ -87,7 +87,7 @@ fn nome_ocupado_no_destino_vira_conflito_e_segue_a_escolha() {
     let disk = FakeDisk::with(&["/h/a.txt", "/h/b.txt", "/h/Docs/a.txt"]);
     let clip = copia(&["/h/a.txt", "/h/b.txt"]);
     let into = Path::new("/h/Docs");
-    assert_eq!(conflicts(&clip, into, &disk), ["a.txt"]);
+    assert_eq!(conflicts(&clip, into, &disk), [caminho("/h/a.txt")]);
     let ambos = plan(&clip, into, &disk, Conflict::KeepBoth).unwrap();
     assert_eq!(ambos.steps[0].target, caminho("/h/Docs/a (cópia).txt"));
     let substitui = plan(&clip, into, &disk, Conflict::Replace).unwrap();

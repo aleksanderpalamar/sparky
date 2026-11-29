@@ -95,3 +95,21 @@ fn cancelado_para_logo() {
     let contado = DiskMeasure.measure(&[dir.path().to_path_buf()], &AtomicBool::new(true));
     assert_eq!(contado, Contents::Counting);
 }
+
+#[test]
+fn link_escolhido_para_pasta_conta_o_destino_sem_seguir_links_internos() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("sem pasta temporaria")
+    };
+    let alvo = dir.path().join("alvo");
+    assert!(fs::create_dir(&alvo).is_ok());
+    assert!(fs::write(alvo.join("a.txt"), "1234").is_ok());
+    assert!(std::os::unix::fs::symlink(&alvo, alvo.join("volta")).is_ok());
+    let link = dir.path().join("atalho");
+    assert!(std::os::unix::fs::symlink(&alvo, &link).is_ok());
+    let contado = DiskMeasure.measure(&[link], &sem_cancelar());
+    let Contents::Counted { items, partial, .. } = contado else {
+        panic!("contagem nao terminou: {contado:?}")
+    };
+    assert_eq!((items, partial), (2, false));
+}

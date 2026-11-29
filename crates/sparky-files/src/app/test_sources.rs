@@ -10,7 +10,7 @@ use crate::domain::archive::{Extraction, extractable};
 use crate::domain::clip::{ClipOffer, Pasted};
 use crate::domain::icons::Icons;
 use crate::domain::image::ImageMime;
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 use crate::ports::{Archiver, FileClipboard, IconSource, TrashDisks, TrashStore};
 
 #[derive(Clone)]
@@ -131,7 +131,7 @@ impl Archiver for ArquivosComprimidos {
         archive: &Path,
         into: &Path,
         passphrase: Option<&str>,
-        advance: &mut dyn FnMut(Progress) -> bool,
+        advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction> {
         if archive.to_string_lossy().contains("trancado") && passphrase != Some("segredo") {
             return Ok(Extraction::Locked);
@@ -146,7 +146,7 @@ impl Archiver for ArquivosComprimidos {
             items_total: 1,
             ..Progress::default()
         };
-        if !advance(progress) {
+        if advance(progress) == Pace::Stop {
             return Ok(Extraction::Cancelled);
         }
         fs::create_dir(&target)?;

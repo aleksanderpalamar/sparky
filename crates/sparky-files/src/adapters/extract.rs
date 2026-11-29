@@ -7,16 +7,19 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
+use rustix::process::{Pid, kill_process};
 use tempfile::TempDir;
 
+use crate::adapters::extract_pace::{Run, settle, steer};
+use crate::adapters::passphrase::locked;
 use crate::adapters::staged::rename_noreplace;
 use crate::domain::archive::{Extraction, Placement, extractable, placement};
 use crate::domain::naming::free_name;
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 use crate::i18n;
 
 const TOOL: &str = "bsdtar";
-const POLL: Duration = Duration::from_millis(100);
+pub(super) const POLL: Duration = Duration::from_millis(100);
 const NO_PASSPHRASE: &str = "\u{1}sparky-files-sem-senha";
 
 enum Followed {
@@ -29,7 +32,7 @@ pub fn extract(
     archive: &Path,
     into: &Path,
     passphrase: Option<&str>,
-    advance: &mut dyn FnMut(Progress) -> bool,
+    advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Extraction> {
     let passphrase = passphrase.unwrap_or(NO_PASSPHRASE);
     let Some(total) = count(archive, passphrase)? else {
@@ -39,7 +42,7 @@ pub fn extract(
         items_total: total,
         ..Progress::default()
     };
-    if !advance(progress) {
+    if !settle(advance, progress) {
         return Ok(Extraction::Cancelled);
     }
     let staging = tempfile::Builder::new()
@@ -58,25 +61,24 @@ pub fn extract(
         .spawn()?;
     let complaint = match follow(&mut child, &mut progress, advance)? {
         Followed::Finished(complaint) => complaint,
-        Followed::Locked => {
-            let _ = child.wait();
-            return Ok(Extraction::Locked);
-        }
-        Followed::Cancelled => {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Ok(Extraction::Cancelled);
-        }
+        Followed::Locked => return Ok(abandon(&mut child, Extraction::Locked)),
+        Followed::Cancelled => return Ok(abandon(&mut child, Extraction::Cancelled)),
     };
     if !child.wait()?.success() {
         return Err(io::Error::other(
             complaint.unwrap_or_else(|| i18n::text("extract-failed")),
         ));
     }
-    if !advance(progress) {
+    if !settle(advance, progress) {
         return Ok(Extraction::Cancelled);
     }
     place(staging, into, &stem(archive)).map(Extraction::Done)
+}
+
+fn abandon(child: &mut Child, ending: Extraction) -> Extraction {
+    let _ = child.kill();
+    let _ = child.wait();
+    ending
 }
 
 fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
@@ -102,20 +104,17 @@ fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
     ))
 }
 
-fn locked(message: &str) -> bool {
-    message.to_lowercase().contains("passphrase")
-}
-
 fn follow(
     child: &mut Child,
     progress: &mut Progress,
-    advance: &mut dyn FnMut(Progress) -> bool,
+    advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Followed> {
     let Some(stderr) = child.stderr.take() else {
         return Ok(Followed::Finished(None));
     };
     let lines = read_lines(stderr);
     let mut complaint = None;
+    let mut run = Run::Running;
     loop {
         match lines.recv_timeout(POLL) {
             Ok(line) => {
@@ -132,9 +131,15 @@ fn follow(
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return Ok(Followed::Finished(complaint)),
         }
-        if !advance(*progress) {
+        let pace = advance(*progress);
+        if pace == Pace::Stop {
             return Ok(Followed::Cancelled);
         }
+        let (next, signal) = steer(run, pace);
+        if let Some(signal) = signal {
+            let _ = kill_process(Pid::from_child(child), signal);
+        }
+        run = next;
     }
 }
 

@@ -26,6 +26,7 @@ mod tag_palette;
 pub mod toast;
 pub mod trash_sidebar;
 pub mod virtual_page;
+pub mod wheel;
 
 use iced::widget::{column, container, row};
 use iced::{Element, Length};
