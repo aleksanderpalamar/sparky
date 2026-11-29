@@ -2,9 +2,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use iced::Task;
+use iced::keyboard::key::Named;
+use iced::keyboard::{Key, Modifiers};
 
 use super::jobs::JobEvent;
 use super::message::{Message, OperationsEvent};
+use super::state::Mode;
 use super::test_scene::Cena;
 use super::test_tasks::concluir;
 use crate::domain::clip::Clip;
@@ -166,4 +169,25 @@ fn cancelar_durante_a_pausa_mantem_a_origem_e_nao_cria_o_destino() {
         cena.files.finished.last().map(|feita| feita.ending.clone()),
         Some(Ending::Cancelled)
     );
+}
+
+#[test]
+fn painel_aberto_segura_os_atalhos_da_lista() {
+    let mut cena = Cena::nova();
+    cena.files.listing.select_name("a.txt");
+    cena.mandar(Message::Operations(OperationsEvent::Open));
+    cena.mandar(Message::Key(Key::Named(Named::Delete), Modifiers::SHIFT));
+    assert_eq!(cena.files.mode, Mode::Browse);
+    assert!(cena.work().join("a.txt").exists());
+}
+
+#[test]
+fn recortar_de_novo_o_que_ja_esta_sendo_movido_e_recusado() {
+    let mut cena = Cena::nova();
+    let [a, b] = destinos(&cena);
+    let origem = Clip::Cut(vec![cena.work().join("a.txt")]);
+    let _ = cena.files.transfer(origem.clone(), a);
+    let _ = cena.files.transfer(origem, b);
+    assert_eq!(cena.files.jobs.len(), 1);
+    assert!(cena.files.notice.is_some());
 }

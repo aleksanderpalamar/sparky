@@ -1,6 +1,8 @@
 pub mod chooser;
+mod trash;
 
-use std::ffi::{OsStr, OsString};
+pub use trash::{EmptyReport, TrashDisks, TrashStore};
+
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
@@ -14,13 +16,14 @@ use crate::domain::clip::{ClipOffer, Pasted};
 use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
-use crate::domain::preferences::Preferences;
+use crate::domain::order::{SortDirection, SortKey};
+use crate::domain::preferences::{Change, Preferences};
 use crate::domain::properties::{Contents, Properties};
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
 use crate::domain::thumbnail::Thumbnail;
-use crate::domain::transfer::{Progress, Step};
+use crate::domain::transfer::{Pace, Progress, Step};
 use crate::domain::undo::TrashEntry;
 
 pub trait IconSource {
@@ -49,12 +52,17 @@ pub trait BookmarkStore: Send + Sync {
 
 pub trait PreferenceStore {
     fn load(&self) -> Result<Preferences, String>;
-    fn save(&self, preferences: &Preferences) -> Result<(), String>;
+    fn change(&self, change: Change) -> Result<Preferences, String>;
 }
 
 pub trait SortStore {
     fn load(&self) -> Result<SortMemory, String>;
-    fn save(&self, memory: &SortMemory) -> Result<(), String>;
+    fn remember(
+        &self,
+        folder: &Path,
+        key: SortKey,
+        direction: SortDirection,
+    ) -> Result<SortMemory, String>;
 }
 
 pub trait FileClipboard {
@@ -119,7 +127,7 @@ pub trait Archiver: Send + Sync {
         archive: &Path,
         into: &Path,
         passphrase: Option<&str>,
-        advance: &mut dyn FnMut(Progress) -> bool,
+        advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction>;
 }
 
@@ -167,30 +175,4 @@ pub trait Measurer: Send + Sync {
 
 pub trait PictureSource: Send + Sync {
     fn picture(&self, path: &Path) -> Option<Thumbnail>;
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct EmptyReport {
-    pub removed: usize,
-    pub errors: Vec<String>,
-}
-
-pub trait TrashDisks: Send + Sync {
-    fn others(&self) -> Vec<std::sync::Arc<dyn TrashStore>>;
-}
-
-pub trait TrashStore: Send + Sync {
-    fn open(&self) -> io::Result<PathBuf>;
-
-    fn directory(&self) -> PathBuf;
-
-    fn label(&self) -> Option<String> {
-        None
-    }
-
-    fn names(&self) -> io::Result<Vec<OsString>>;
-
-    fn restore(&self, name: &OsStr) -> io::Result<PathBuf>;
-
-    fn empty(&self) -> io::Result<EmptyReport>;
 }

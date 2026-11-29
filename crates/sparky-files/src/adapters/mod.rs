@@ -14,10 +14,14 @@ pub mod disk_trash;
 #[cfg(test)]
 mod disk_trash_tests;
 pub mod extract;
+mod extract_pace;
 #[cfg(test)]
 mod extract_password_tests;
 #[cfg(test)]
+mod extract_pause_tests;
+#[cfg(test)]
 mod extract_tests;
+pub mod file_lock;
 pub mod file_manager1;
 #[cfg(test)]
 mod file_manager1_tests;
@@ -33,6 +37,7 @@ pub mod local_disk;
 pub mod measure;
 #[cfg(test)]
 mod measure_tests;
+mod passphrase;
 pub mod permissions;
 pub mod portal;
 pub mod preference_file;
@@ -70,5 +75,7 @@ pub mod xdg_open;
 mod home_trash_tests;
 #[cfg(test)]
 mod local_disk_tests;
+#[cfg(test)]
+mod special_file_tests;
 #[cfg(test)]
 mod test_bus;

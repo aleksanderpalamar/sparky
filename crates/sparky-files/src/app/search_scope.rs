@@ -18,9 +18,11 @@ impl Files {
     }
 
     pub(super) fn search_here(&mut self, query: Query, scope: Scope) {
-        self.filter_scope(&query, scope);
         self.notice = None;
         self.mode = Mode::Browse;
+        if !self.filter_scope(&query, scope) {
+            return;
+        }
         self.search = Some(Search {
             id: crate::app::search::next_id(),
             query: query.text().to_owned(),
@@ -30,15 +32,15 @@ impl Files {
         });
     }
 
-    pub(super) fn filter_scope(&mut self, query: &Query, scope: Scope) {
+    pub(super) fn filter_scope(&mut self, query: &Query, scope: Scope) -> bool {
         match scope {
             Scope::Recent => self.filter_recent(query),
             Scope::Trash => self.filter_trash(query),
-            Scope::Folder => {}
+            Scope::Folder => true,
         }
     }
 
-    fn filter_recent(&mut self, query: &Query) {
+    fn filter_recent(&mut self, query: &Query) -> bool {
         let hidden = self.listing.hidden();
         match self.services.sidebar.list(SidebarLocation::Recent) {
             Ok(items) => {
@@ -48,12 +50,16 @@ impl Files {
                     .filter(|item| query.matches(&item.name))
                     .collect();
                 self.sidebar_cursor = 0;
+                true
             }
-            Err(error) => self.fail(error),
+            Err(error) => {
+                self.fail(error);
+                false
+            }
         }
     }
 
-    fn filter_trash(&mut self, query: &Query) {
+    fn filter_trash(&mut self, query: &Query) -> bool {
         match self.listed(&self.location) {
             Ok(entries) => {
                 let found = entries
@@ -62,8 +68,12 @@ impl Files {
                     .collect();
                 self.listing.replace(found);
                 self.fill_visible();
+                true
             }
-            Err(error) => self.fail(format!("{}: {error}", self.shown(&self.location))),
+            Err(error) => {
+                self.fail(format!("{}: {error}", self.shown(&self.location)));
+                false
+            }
         }
     }
 }
