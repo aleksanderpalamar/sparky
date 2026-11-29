@@ -1,8 +1,11 @@
 use std::path::{Path, PathBuf};
 
+use iced::Task;
 use sparky_ui::viewport::Viewport;
 
+use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
+use crate::domain::archive;
 use crate::domain::entry::Kind;
 use crate::domain::listing::Listing;
 
@@ -41,30 +44,32 @@ impl Files {
         }
     }
 
-    pub fn open_selected(&mut self) {
+    pub fn open_selected(&mut self) -> Task<Message> {
         if self.sidebar_page.is_some() {
-            return;
+            return Task::none();
         }
         if self.in_trash() {
             self.inform("Restaure o item para abri-lo".to_owned());
-            return;
+            return Task::none();
         }
         let Some(entry) = self.listing.selected() else {
-            return;
+            return Task::none();
         };
         let path = self.location.join(&entry.name);
         if !self.services.disk.exists(&path) {
             let name = entry.name.clone();
             self.fail(crate::i18n::with("item-gone", "name", name));
             self.refresh();
-            return;
+            return Task::none();
         }
-        match entry.kind {
-            Kind::Directory => {
+        match (entry.kind, archive::extractable(&entry.name)) {
+            (Kind::Directory, _) => {
                 self.go(path);
             }
-            Kind::File => self.launch(&path),
+            (Kind::File, Some(_)) => return self.ask_extract_destination(vec![path]),
+            (Kind::File, None) => self.launch(&path),
         }
+        Task::none()
     }
 
     pub fn parent(&mut self) {

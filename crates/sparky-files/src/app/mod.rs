@@ -23,6 +23,7 @@ pub mod drop;
 pub mod editing;
 mod empty_trash;
 pub mod events;
+mod extract_destination;
 mod extract_flow;
 pub mod extraction;
 mod files_helpers;
@@ -91,6 +92,8 @@ mod empty_trash_tests;
 #[cfg(test)]
 mod extract_tests;
 #[cfg(test)]
+mod open_archive_tests;
+#[cfg(test)]
 mod files_tests;
 #[cfg(test)]
 mod folder_change_tests;
@@ -156,6 +159,8 @@ mod sort_memory_tests;
 mod sort_tests;
 #[cfg(test)]
 mod tabs_tests;
+#[cfg(test)]
+mod test_dialogs;
 #[cfg(test)]
 mod test_opener;
 #[cfg(test)]

@@ -53,6 +53,9 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::OpenWithRemember(always) => files.open_with_remember(always),
         Message::OpenWithConfirm => files.open_with_confirm(),
         Message::ArchiveCompleted(path, result) => files.archive_completed(path, result),
+        Message::ExtractDestination(archives, shown) => {
+            return files.extract_destination(archives, shown);
+        }
         Message::PreviewReady(path, stamp, image) => files.preview_ready(path, stamp, image),
         Message::Trash(action) => files.handle_trash(action),
         Message::TrashEmptied(result) => files.trash_emptied(result),
@@ -100,6 +103,10 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
 fn steer(files: &mut Files, message: Message) -> Task<Message> {
     let task = match message {
         Message::Key(key, modifiers) => key_pressed(files, &key, modifiers),
+        Message::Activated(index) if files.listing.get(index).is_some() => {
+            files.listing.select(index);
+            files.open_selected()
+        }
         other => {
             apply(files, other);
             Task::none()
@@ -114,10 +121,6 @@ fn apply(files: &mut Files, message: Message) {
         Message::Escape => files.escape(),
         Message::Typed(text) => files.type_text(text),
         Message::Clicked(index) => files.click(index),
-        Message::Activated(index) if files.listing.get(index).is_some() => {
-            files.listing.select(index);
-            files.open_selected();
-        }
         Message::Place(index) => files.place(index),
         _ => {}
     }

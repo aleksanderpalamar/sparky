@@ -5,6 +5,7 @@ use sparky_storage::VolumeSource;
 use sparky_theme::Skin;
 
 use crate::domain::places::Place;
+use crate::ports::chooser::Dialogs;
 use crate::ports::{
     Archiver, BookmarkStore, Disk, Dragger, FileClipboard, Finder, Hasher, IconSource, Measurer,
     Opener, PermissionStore, PictureSource, PreferenceStore, SidebarSource, SortStore,
@@ -29,6 +30,7 @@ pub struct Services {
     pub trash_disks: Arc<dyn TrashDisks>,
     pub finder: Arc<dyn Finder>,
     pub dragger: Arc<dyn Dragger>,
+    pub dialogs: Arc<dyn Dialogs>,
     pub bookmarks: Arc<dyn BookmarkStore>,
     pub preferences: Box<dyn PreferenceStore>,
     pub sorts: Box<dyn SortStore>,
