@@ -123,8 +123,12 @@ impl Archiver for ArquivosComprimidos {
         &self,
         archive: &Path,
         into: &Path,
+        passphrase: Option<&str>,
         advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction> {
+        if archive.to_string_lossy().contains("trancado") && passphrase != Some("segredo") {
+            return Ok(Extraction::Locked);
+        }
         let name = archive
             .file_name()
             .map(|name| name.to_string_lossy().into_owned());

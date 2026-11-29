@@ -118,6 +118,7 @@ pub trait Archiver: Send + Sync {
         &self,
         archive: &Path,
         into: &Path,
+        passphrase: Option<&str>,
         advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction>;
 }

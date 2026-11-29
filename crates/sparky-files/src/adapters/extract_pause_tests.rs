@@ -3,7 +3,8 @@ use std::process::Command;
 
 use rustix::process::Signal;
 
-use crate::adapters::extract::{Run, extract, steer};
+use crate::adapters::extract::extract;
+use crate::adapters::extract_pace::{Run, steer};
 use crate::domain::archive::Extraction;
 use crate::domain::transfer::Pace;
 
@@ -41,7 +42,7 @@ fn extracao_pausada_e_retomada_termina_normalmente() {
         .status();
     assert!(feito.is_ok_and(|status| status.success()));
     let mut chamadas = 0;
-    let resultado = extract(&arquivo, dir.path(), &mut |_| {
+    let resultado = extract(&arquivo, dir.path(), None, &mut |_| {
         chamadas += 1;
         match chamadas {
             2..=6 => Pace::Hold,
@@ -67,7 +68,7 @@ fn cancelar_durante_a_pausa_encerra_o_processo() {
         .status();
     assert!(feito.is_ok_and(|status| status.success()));
     let mut chamadas = 0;
-    let resultado = extract(&arquivo, dir.path(), &mut |_| {
+    let resultado = extract(&arquivo, dir.path(), None, &mut |_| {
         chamadas += 1;
         match chamadas {
             1 => Pace::Go,

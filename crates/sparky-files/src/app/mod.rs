@@ -21,6 +21,7 @@ pub mod drop;
 pub mod editing;
 mod empty_trash;
 pub mod events;
+mod extract_flow;
 pub mod extraction;
 mod files_helpers;
 mod gallery;

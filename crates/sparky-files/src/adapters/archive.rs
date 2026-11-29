@@ -14,9 +14,10 @@ impl Archiver for TarArchive {
         &self,
         archive: &Path,
         into: &Path,
+        passphrase: Option<&str>,
         advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction> {
-        extract::extract(archive, into, advance)
+        extract::extract(archive, into, passphrase, advance)
     }
 
     fn create(&self, paths: &[PathBuf], target: &Path) -> io::Result<()> {
@@ -114,7 +115,7 @@ mod tests {
         let back = root.path().join("volta");
         fs::create_dir(&back).unwrap();
         let done = TarArchive
-            .extract(&archive, &back, &mut |_| Pace::Go)
+            .extract(&archive, &back, None, &mut |_| Pace::Go)
             .unwrap();
         let crate::domain::archive::Extraction::Done(path) = done else {
             panic!("a extração deveria terminar")

@@ -8,7 +8,7 @@ use crate::adapters::extract::extract;
 use crate::domain::archive::Extraction;
 use crate::domain::transfer::{Pace, Progress};
 
-fn pasta() -> TempDir {
+pub(super) fn pasta() -> TempDir {
     let Ok(dir) = tempfile::tempdir() else {
         panic!("sem pasta temporária")
     };
@@ -34,7 +34,7 @@ fn ritmo(continuar: bool) -> Pace {
     }
 }
 
-fn nomes(dir: &Path) -> Vec<String> {
+pub(super) fn nomes(dir: &Path) -> Vec<String> {
     let mut nomes: Vec<String> = fs::read_dir(dir)
         .map(|items| {
             items
@@ -49,7 +49,7 @@ fn nomes(dir: &Path) -> Vec<String> {
 
 fn extrair(arquivo: &Path, destino: &Path) -> (std::io::Result<Extraction>, Vec<Progress>) {
     let mut vistos = Vec::new();
-    let resultado = extract(arquivo, destino, &mut |progress| {
+    let resultado = extract(arquivo, destino, None, &mut |progress| {
         vistos.push(progress);
         Pace::Go
     });
@@ -102,7 +102,7 @@ fn cancelar_nao_deixa_nada_para_tras() {
     compactar(&arquivo, dir.path(), &["a.txt"]);
     let antes = nomes(dir.path());
     let mut chamadas = 0;
-    let resultado = extract(&arquivo, dir.path(), &mut |_| {
+    let resultado = extract(&arquivo, dir.path(), None, &mut |_| {
         chamadas += 1;
         ritmo(chamadas < 2)
     });
@@ -156,7 +156,7 @@ fn cancelar_depois_do_ultimo_progresso_nao_publica_os_arquivos() {
     let arquivo = dir.path().join("x.tar");
     compactar(&arquivo, &origem, &["a.txt"]);
     let mut concluidos = false;
-    let resultado = extract(&arquivo, &destino, &mut |progress| {
+    let resultado = extract(&arquivo, &destino, None, &mut |progress| {
         let continuar = !concluidos;
         concluidos = progress.items_done == progress.items_total;
         ritmo(continuar)
