@@ -2,9 +2,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use iced::Task;
+use iced::keyboard::key::Named;
+use iced::keyboard::{Key, Modifiers};
 
 use super::jobs::JobEvent;
 use super::message::{Message, OperationsEvent};
+use super::state::Mode;
 use super::test_scene::Cena;
 use super::test_tasks::concluir;
 use crate::domain::clip::Clip;
@@ -116,4 +119,14 @@ fn painel_abre_pelo_status_e_pelo_menu_e_limpa_o_historico() {
     assert!(!cena.files.operations);
     let rows = cena.files.menu_rows(Target::Background);
     assert!(rows.iter().any(|row| row.is_disabled(Action::Operations)));
+}
+
+#[test]
+fn painel_aberto_segura_os_atalhos_da_lista() {
+    let mut cena = Cena::nova();
+    cena.files.listing.select_name("a.txt");
+    cena.mandar(Message::Operations(OperationsEvent::Open));
+    cena.mandar(Message::Key(Key::Named(Named::Delete), Modifiers::SHIFT));
+    assert_eq!(cena.files.mode, Mode::Browse);
+    assert!(cena.work().join("a.txt").exists());
 }

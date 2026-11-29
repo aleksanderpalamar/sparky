@@ -61,7 +61,10 @@ pub fn dismiss(files: &mut Files) {
 }
 
 pub fn is_open(files: &Files) -> bool {
-    files.context.is_some() || files.details.is_some() || files.open_with.is_some()
+    files.context.is_some()
+        || files.details.is_some()
+        || files.open_with.is_some()
+        || files.operations
 }
 
 pub fn choose(files: &mut Files, action: Action) -> Task<Message> {
