@@ -25,12 +25,15 @@ fn com_conflito() -> (Cena, PathBuf) {
 }
 
 #[test]
-fn colar_comeca_em_segundo_plano_e_aceita_outra_operacao_ao_mesmo_tempo() {
+fn colar_comeca_em_segundo_plano_e_aceita_outra_operacao_independente() {
     let mut cena = Cena::nova();
     cena.tecla("G");
     cena.tecla("y");
     cena.tecla("p");
-    cena.tecla("p");
+    let fotos = cena.work().join("Fotos");
+    let _ = cena
+        .files
+        .transfer(Clip::Copy(vec![cena.work().join("a.txt")]), fotos);
     assert_eq!(cena.files.jobs.len(), 2);
     let ids: Vec<u64> = cena.files.jobs.iter().map(|job| job.id).collect();
     assert_ne!(ids[0], ids[1]);
@@ -49,6 +52,7 @@ fn esc_pede_o_cancelamento_da_operacao() {
         progress: Progress::default(),
         work: Work::Transfer(Action::Copy),
         origin: Origin::User,
+        claim: Default::default(),
     });
     cena.nomeada(Named::Escape);
     cena.mandar(Message::Escape);
@@ -58,7 +62,8 @@ fn esc_pede_o_cancelamento_da_operacao() {
 #[test]
 fn nome_existente_pergunta_antes_de_copiar() {
     let (cena, fotos) = com_conflito();
-    assert!(matches!(&cena.files.mode, Mode::Conflict(pending) if pending.names == ["a.txt"]));
+    let origem = cena.work().join("a.txt");
+    assert!(matches!(&cena.files.mode, Mode::Conflict(pending) if pending.sources == [origem]));
     assert_eq!(fs::read_to_string(fotos.join("a.txt")).unwrap(), "antiga");
 }
 
@@ -108,6 +113,7 @@ fn barra_de_status_mostra_o_andamento() {
         },
         work: Work::Transfer(Action::Move),
         origin: Origin::User,
+        claim: Default::default(),
     };
     assert_eq!(progress(&job), "Movendo 1 de 2 · 50% · Esc cancela");
 }

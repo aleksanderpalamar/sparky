@@ -15,7 +15,6 @@ use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
 use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
 use sparky_ui::style::{self, Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
-use sparky_ui::wheel;
 
 pub fn list(files: &Files) -> Element<'_, Message> {
     let row_height = metrics(files.zooms).row_height;
@@ -32,7 +31,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
         false => Column::with_children(rows).into(),
     };
     let area = mouse_area(container(body).width(Length::Fill).height(Length::Fill))
-        .on_scroll(move |delta| Message::Scrolled(wheel::rows(delta, row_height)))
+        .on_scroll(move |delta| crate::view::wheel::message(delta, row_height))
         .on_right_press(Message::ContextBackground);
     column![titles(files), area]
         .width(Length::Fill)

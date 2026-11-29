@@ -16,6 +16,17 @@ impl Listing {
         self.anchor = anchor;
     }
 
+    pub(super) fn restore(&mut self, selected: Option<String>) {
+        if let Some(index) =
+            selected.and_then(|name| self.visible().position(|entry| entry.name == name))
+        {
+            self.cursor = index;
+        }
+        if self.anchor_index().is_none() {
+            self.anchor = None;
+        }
+    }
+
     fn anchor_index(&self) -> Option<usize> {
         let name = self.anchor.as_ref()?;
         self.visible().position(|entry| &entry.name == name)
