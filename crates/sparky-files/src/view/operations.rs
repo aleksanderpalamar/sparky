@@ -1,5 +1,7 @@
 use iced::alignment::Vertical;
-use iced::widget::{Column, Space, button, column, container, mouse_area, row, stack, text};
+use iced::widget::{
+    Column, Space, button, column, container, mouse_area, row, scrollable, stack, text,
+};
 use iced::{Background, Border, Element, Length};
 use sparky_theme::Skin;
 
@@ -28,12 +30,20 @@ pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Me
 
 fn pane(files: &Files) -> Element<'static, Message> {
     let skin = files.skin;
-    let heading = row![
+    let mut heading = row![
         text(i18n::text("menu-operations"))
             .size(16)
-            .width(Length::Fill),
-        button("×").on_press(Message::Operations(OperationsEvent::Close)),
-    ];
+            .width(Length::Fill)
+    ]
+    .spacing(8)
+    .align_y(Vertical::Center);
+    if !files.finished.is_empty() {
+        heading = heading.push(
+            button(text(i18n::text("jobs-clear")).size(12))
+                .on_press(Message::Operations(OperationsEvent::ClearHistory)),
+        );
+    }
+    let heading = heading.push(button("×").on_press(Message::Operations(OperationsEvent::Close)));
     let running: Vec<Element<'static, Message>> = match files.jobs.is_empty() {
         true => vec![quiet(skin, i18n::text("jobs-none"))],
         false => files
@@ -42,20 +52,19 @@ fn pane(files: &Files) -> Element<'static, Message> {
             .map(|job| running_row(skin, job))
             .collect(),
     };
-    let mut content = column![heading, Column::with_children(running).spacing(6)].spacing(12);
+    let mut body = column![Column::with_children(running).spacing(6)].spacing(12);
     if !files.finished.is_empty() {
         let past = files
             .finished
             .iter()
             .rev()
             .map(|done| quiet(skin, describe(done)));
-        content = content.push(Column::with_children(past).spacing(4)).push(
-            button(text(i18n::text("jobs-clear")).size(12))
-                .on_press(Message::Operations(OperationsEvent::ClearHistory)),
-        );
+        body = body.push(Column::with_children(past).spacing(4));
     }
+    let content = column![heading, scrollable(body)].spacing(12);
     container(content)
         .width(480)
+        .max_height(limit(files.size.height))
         .padding(16)
         .style(move |_| container::Style {
             background: Some(Background::Color(skin.raised)),
@@ -68,6 +77,13 @@ fn pane(files: &Files) -> Element<'static, Message> {
             ..container::Style::default()
         })
         .into()
+}
+
+const MARGIN: f32 = 48.0;
+const SMALLEST: f32 = 160.0;
+
+fn limit(height: f32) -> f32 {
+    (height - MARGIN).max(SMALLEST)
 }
 
 fn running_row(skin: Skin, job: &Job) -> Element<'static, Message> {
@@ -107,4 +123,15 @@ pub fn describe(done: &Finished) -> String {
         }
     };
     i18n::message(key, Some(&args))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::limit;
+
+    #[test]
+    fn painel_cabe_na_janela_e_nunca_some() {
+        assert_eq!(limit(360.0), 312.0);
+        assert_eq!(limit(100.0), 160.0);
+    }
 }
