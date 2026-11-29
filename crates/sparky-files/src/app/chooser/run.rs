@@ -6,6 +6,7 @@ use iced::widget::operation;
 use super::{APPLICATION_ID, Chooser, NAME_INPUT, update};
 use crate::adapters::portal::answer::{StdoutAnswer, mime_of};
 use crate::adapters::preference_file::{PreferenceFile, Section};
+use crate::adapters::sort_file::SortFile;
 use crate::app::boot;
 use crate::app::message::Message;
 use crate::app::state::Files;
@@ -27,6 +28,7 @@ pub fn run(request: Request) -> Result<(), iced_layershell::Error> {
 fn start(request: Request) -> (Files, Task<Message>) {
     let mut files = boot::assemble(request.folder.clone());
     files.adopt_store(Box::new(PreferenceFile::from_env(Section::Chooser)));
+    files.adopt_sorts(Box::new(SortFile::from_env(Section::Chooser)));
     let chooser = Chooser::new(request, Rc::new(StdoutAnswer), mime_of);
     let naming = chooser.naming();
     let length = stem_length(&chooser.name);

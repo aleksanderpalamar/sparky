@@ -17,6 +17,7 @@ use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::preference_file::{PreferenceFile, Section};
 use crate::adapters::sidebar_source::DesktopSidebar;
+use crate::adapters::sort_file::SortFile;
 use crate::adapters::thumbnail::FileThumbnail;
 use crate::adapters::transfer::LocalTransfer;
 use crate::app::message::Message;
@@ -136,6 +137,7 @@ fn servicos(dir: &Path, abertos: &Abertos, area: &AreaFalsa, arrastos: &ArrastoF
             dir.join("config/sparky/files.toml"),
             Section::Manager,
         )),
+        sorts: Box::new(SortFile::new(dir.join("state/sparky/files-sort"))),
     }
 }
 

@@ -15,6 +15,7 @@ mod disk_trash_tests;
 pub mod extract;
 #[cfg(test)]
 mod extract_tests;
+pub mod file_lock;
 pub mod file_manager1;
 #[cfg(test)]
 mod file_manager1_tests;
@@ -36,6 +37,9 @@ mod sidebar_recent;
 pub mod sidebar_source;
 #[cfg(test)]
 mod sidebar_source_tests;
+pub mod sort_file;
+#[cfg(test)]
+mod sort_file_tests;
 pub mod staged;
 #[cfg(test)]
 mod staged_tests;

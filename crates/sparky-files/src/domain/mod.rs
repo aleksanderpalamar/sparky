@@ -40,6 +40,9 @@ mod relocation_tests;
 pub mod search;
 pub mod sidebar_location;
 pub mod size;
+pub mod sort_memory;
+#[cfg(test)]
+mod sort_memory_tests;
 pub mod tabs;
 #[cfg(test)]
 mod tabs_tests;

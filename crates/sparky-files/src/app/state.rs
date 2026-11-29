@@ -32,6 +32,7 @@ use crate::domain::places::Place;
 use crate::domain::preferences::Click;
 use crate::domain::properties::Properties;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
+use crate::domain::sort_memory::SortMemory;
 use crate::domain::tabs::Tabs;
 use crate::domain::toast::Toast;
 use crate::domain::undo::Journal;
@@ -78,6 +79,7 @@ pub struct Files {
     pub zooms: Zooms,
     pub folders: Folders,
     pub click: Click,
+    pub sorts: SortMemory,
     pub journal: Journal,
     pub other_trashes: Vec<Arc<dyn TrashStore>>,
     pub previews: Previews,
@@ -136,6 +138,7 @@ impl Files {
             zooms: Zooms::default(),
             folders: Folders::First,
             click: Click::Double,
+            sorts: SortMemory::default(),
             journal: Journal::default(),
             other_trashes: Vec::new(),
             previews: Previews::default(),
@@ -147,6 +150,7 @@ impl Files {
             services,
         };
         files.apply_preferences();
+        files.load_sorts();
         files.go(setup.start);
         files.reload_bookmarks();
         files

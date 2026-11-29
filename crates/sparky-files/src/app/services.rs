@@ -7,7 +7,7 @@ use sparky_theme::Skin;
 use crate::domain::places::Place;
 use crate::ports::{
     Archiver, BookmarkStore, Disk, Dragger, FileClipboard, Finder, IconSource, Opener,
-    PreferenceStore, SidebarSource, ThumbnailSource, Transfer, TrashDisks, TrashStore,
+    PreferenceStore, SidebarSource, SortStore, ThumbnailSource, Transfer, TrashDisks, TrashStore,
 };
 
 pub struct Services {
@@ -26,6 +26,7 @@ pub struct Services {
     pub dragger: Arc<dyn Dragger>,
     pub bookmarks: Arc<dyn BookmarkStore>,
     pub preferences: Box<dyn PreferenceStore>,
+    pub sorts: Box<dyn SortStore>,
 }
 
 pub struct Setup {
