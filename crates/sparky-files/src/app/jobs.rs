@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -47,7 +47,7 @@ pub enum Origin {
 pub struct Pending {
     pub clip: Clip,
     pub into: PathBuf,
-    pub names: Vec<String>,
+    pub sources: Vec<PathBuf>,
     pub decided: Vec<Conflict>,
     pub origin: Origin,
 }
@@ -74,12 +74,12 @@ impl Files {
     }
 
     pub fn transfer_from(&mut self, clip: Clip, into: PathBuf, origin: Origin) -> Task<Message> {
-        let names = operations::conflicts(&clip, &into, self.services.disk.as_ref());
-        if !names.is_empty() {
+        let sources = operations::conflicts(&clip, &into, self.services.disk.as_ref());
+        if !sources.is_empty() {
             self.mode = Mode::Conflict(Pending {
                 clip,
                 into,
-                names,
+                sources,
                 decided: Vec::new(),
                 origin,
             });
@@ -92,18 +92,18 @@ impl Files {
         let Mode::Conflict(mut pending) = std::mem::replace(&mut self.mode, Mode::Browse) else {
             return Task::none();
         };
-        let left = pending.names.len().saturating_sub(pending.decided.len());
+        let left = pending.sources.len().saturating_sub(pending.decided.len());
         let count = if decision.rest { left } else { 1 };
         pending
             .decided
             .extend(std::iter::repeat_n(decision.choice, count));
-        if pending.decided.len() < pending.names.len() {
+        if pending.decided.len() < pending.sources.len() {
             self.mode = Mode::Conflict(pending);
             return Task::none();
         }
-        let choices: HashMap<String, Conflict> =
-            pending.names.into_iter().zip(pending.decided).collect();
-        let choose = |name: &str| choices.get(name).copied().unwrap_or(Conflict::KeepBoth);
+        let choices: HashMap<PathBuf, Conflict> =
+            pending.sources.into_iter().zip(pending.decided).collect();
+        let choose = |source: &Path| choices.get(source).copied().unwrap_or(Conflict::KeepBoth);
         self.start_transfer(pending.clip, pending.into, &choose, pending.origin)
     }
 
@@ -147,7 +147,7 @@ impl Files {
         &mut self,
         clip: Clip,
         into: PathBuf,
-        choose: &dyn Fn(&str) -> Conflict,
+        choose: &dyn Fn(&Path) -> Conflict,
         origin: Origin,
     ) -> Task<Message> {
         let planned = match operations::plan_by(&clip, &into, self.services.disk.as_ref(), choose) {

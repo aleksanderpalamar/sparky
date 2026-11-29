@@ -62,7 +62,8 @@ fn esc_pede_o_cancelamento_da_operacao() {
 #[test]
 fn nome_existente_pergunta_antes_de_copiar() {
     let (cena, fotos) = com_conflito();
-    assert!(matches!(&cena.files.mode, Mode::Conflict(pending) if pending.names == ["a.txt"]));
+    let origem = cena.work().join("a.txt");
+    assert!(matches!(&cena.files.mode, Mode::Conflict(pending) if pending.sources == [origem]));
     assert_eq!(fs::read_to_string(fotos.join("a.txt")).unwrap(), "antiga");
 }
 
