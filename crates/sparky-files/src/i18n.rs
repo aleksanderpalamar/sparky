@@ -57,4 +57,28 @@ mod tests {
             Some("Restore all")
         );
     }
+
+    #[test]
+    fn data_e_hora_seguem_o_idioma_e_sempre_24h() {
+        let mut args = fluent_bundle::FluentArgs::new();
+        for (key, value) in [
+            ("day", "28"),
+            ("month", "11"),
+            ("year", "2026"),
+            ("hour", "14"),
+            ("minute", "05"),
+        ] {
+            args.set(key, value);
+        }
+        let english = Catalog::new(&Locale::parse("en-US"), PORTUGUESE, ENGLISH).unwrap();
+        let portugues = Catalog::new(&Locale::parse("pt-BR"), PORTUGUESE, ENGLISH).unwrap();
+        assert_eq!(
+            english.message("date-time", Some(&args)).as_deref(),
+            Some("11/28/2026 14:05")
+        );
+        assert_eq!(
+            portugues.message("date-time", Some(&args)).as_deref(),
+            Some("28/11/2026 14:05")
+        );
+    }
 }

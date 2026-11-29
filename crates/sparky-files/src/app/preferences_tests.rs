@@ -135,3 +135,14 @@ fn no_filtro_o_clique_nao_comeca_arraste() {
         super::drop::Gesture::Dragging { .. }
     ));
 }
+
+#[test]
+fn zoom_em_outra_janela_nao_desfaz_o_clique_simples() {
+    let mut cena = Cena::nova();
+    let mut outra = cena.reaberta();
+    alternar(&mut cena, Preference::SingleClick);
+    outra.zoom(crate::domain::zoom::ZoomStep::In);
+    assert_eq!(outra.click, Click::Single);
+    let terceira = cena.reaberta();
+    assert_eq!((terceira.click, terceira.zooms.grid), (Click::Single, 125));
+}

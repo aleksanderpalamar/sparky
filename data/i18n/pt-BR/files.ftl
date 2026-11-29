@@ -29,6 +29,7 @@ menu-folders-first = Pastas primeiro
 menu-single-click = Abrir com um clique
 trash = Lixeira
 window-title = { $location } — Arquivos
+date-time = { $day }/{ $month }/{ $year } { $hour }:{ $minute }
 window-title-trash = Lixeira — Arquivos
 copy-suffix = cópia
 copy-number = cópia { $number }

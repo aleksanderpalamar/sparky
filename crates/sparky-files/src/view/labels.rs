@@ -1,8 +1,12 @@
-use chrono::{DateTime, Local};
+use std::time::SystemTime;
+
+use chrono::{DateTime, Datelike, Local, Timelike};
+use fluent_bundle::FluentArgs;
 
 use crate::domain::entry::{Entry, Kind};
 use crate::domain::listing::Listing;
 use crate::domain::size::human;
+use crate::i18n;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tone {
@@ -41,14 +45,18 @@ pub fn size(entry: &Entry) -> String {
 }
 
 pub fn date(entry: &Entry) -> String {
-    entry
-        .modified()
-        .map(|moment| {
-            DateTime::<Local>::from(moment)
-                .format("%d/%m/%Y %H:%M")
-                .to_string()
-        })
-        .unwrap_or_default()
+    entry.modified().map(moment).unwrap_or_default()
+}
+
+pub fn moment(time: SystemTime) -> String {
+    let local = DateTime::<Local>::from(time);
+    let mut args = FluentArgs::new();
+    args.set("day", format!("{:02}", local.day()));
+    args.set("month", format!("{:02}", local.month()));
+    args.set("year", local.year().to_string());
+    args.set("hour", format!("{:02}", local.hour()));
+    args.set("minute", format!("{:02}", local.minute()));
+    i18n::message("date-time", Some(&args))
 }
 
 #[cfg(test)]

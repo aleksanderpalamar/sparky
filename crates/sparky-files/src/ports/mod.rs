@@ -15,7 +15,7 @@ use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
 use crate::domain::order::{SortDirection, SortKey};
-use crate::domain::preferences::Preferences;
+use crate::domain::preferences::{Change, Preferences};
 use crate::domain::properties::Properties;
 use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
@@ -48,7 +48,7 @@ pub trait BookmarkStore: Send + Sync {
 
 pub trait PreferenceStore {
     fn load(&self) -> Result<Preferences, String>;
-    fn save(&self, preferences: &Preferences) -> Result<(), String>;
+    fn change(&self, change: Change) -> Result<Preferences, String>;
 }
 
 pub trait SortStore {

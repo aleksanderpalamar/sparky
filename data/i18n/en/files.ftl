@@ -29,6 +29,7 @@ menu-folders-first = Folders first
 menu-single-click = Open with a single click
 trash = Trash
 window-title = { $location } — Files
+date-time = { $month }/{ $day }/{ $year } { $hour }:{ $minute }
 window-title-trash = Trash — Files
 copy-suffix = copy
 copy-number = copy { $number }
