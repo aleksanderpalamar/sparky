@@ -1,6 +1,7 @@
 use std::{mem, path::PathBuf};
 
 use iced::Task;
+use sparky_ui::prompt;
 
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
@@ -31,9 +32,10 @@ impl Files {
         Some(stem)
     }
 
-    pub fn begin_create(&mut self) {
+    pub fn begin_create(&mut self) -> Task<Message> {
         self.input.clear();
         self.mode = Mode::Create;
+        prompt::focus()
     }
 
     pub fn begin_new(&mut self, kind: Kind) -> usize {
@@ -45,9 +47,10 @@ impl Files {
         self.input.chars().count()
     }
 
-    pub fn begin_filter(&mut self) {
+    pub fn begin_filter(&mut self) -> Task<Message> {
         self.input = self.listing.filter().to_owned();
         self.mode = Mode::Filter;
+        prompt::focus()
     }
 
     pub fn type_text(&mut self, text: String) {

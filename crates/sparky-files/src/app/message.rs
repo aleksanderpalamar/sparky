@@ -8,6 +8,7 @@ use crate::domain::properties::Contents;
 use crate::domain::search::SearchEvent;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::thumbnail::Thumbnail;
+use crate::domain::zoom::Toward;
 use crate::ports::EmptyReport;
 use iced::keyboard::{Key, Modifiers};
 use iced::{Point, Size, window};
@@ -31,6 +32,7 @@ pub enum Message {
     Clicked(usize),
     Activated(usize),
     Scrolled(isize),
+    Wheel(isize, Toward),
     Pointer(Point),
     Released,
     BookmarkPressed(usize),

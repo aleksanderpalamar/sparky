@@ -3,7 +3,8 @@ use iced::Size;
 use super::keys::Reach;
 use super::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
-use crate::domain::zoom::ZoomStep;
+use crate::domain::preferences::Change;
+use crate::domain::zoom::{Toward, ZoomStep};
 use crate::view::style::{layout_for, metrics};
 
 impl Files {
@@ -20,17 +21,20 @@ impl Files {
     pub fn zoom(&mut self, step: ZoomStep) {
         self.zooms.apply(self.view_mode, step);
         self.resize(self.size);
-        self.save_preferences();
+        self.store_change(Change::Zoom(self.view_mode, self.zooms.of(self.view_mode)));
     }
 
     pub fn scrolled(&mut self, lines: isize) {
-        match (self.keys.control(), lines.signum()) {
-            (true, -1) => self.zoom(ZoomStep::In),
-            (true, 1) => self.zoom(ZoomStep::Out),
-            (true, _) => {}
-            (false, _) => self
-                .viewport
-                .scroll(lines, self.layout.row_count(self.listing.len())),
+        self.viewport
+            .scroll(lines, self.layout.row_count(self.listing.len()));
+    }
+
+    pub fn wheel(&mut self, lines: isize, toward: Toward) {
+        match (self.keys.control(), toward) {
+            (true, Toward::Up) => self.zoom(ZoomStep::In),
+            (true, Toward::Down) => self.zoom(ZoomStep::Out),
+            (true, Toward::Still) => {}
+            (false, _) => self.scrolled(lines),
         }
     }
 

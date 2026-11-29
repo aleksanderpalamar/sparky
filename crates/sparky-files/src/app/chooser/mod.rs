@@ -10,6 +10,10 @@ mod chooser_tests;
 mod navigation_tests;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod typing_tests;
+#[cfg(test)]
+mod zoom_tests;
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
