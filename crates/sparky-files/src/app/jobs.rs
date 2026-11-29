@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
 use iced::Task;
 use iced::futures::Stream;
@@ -9,21 +9,23 @@ use crate::app::background::background;
 use crate::app::extraction::ExtractReport;
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
+use crate::domain::claim::Claim;
 use crate::domain::clip::Clip;
 use crate::domain::transfer::{Action, Conflict, Outcome, Progress};
 use crate::domain::undo::TrashEntry;
 use crate::i18n;
 use crate::operations::{self, Planned};
 use crate::ports::Transfer;
-use crate::transfer_job::execute;
+use crate::transfer_job::{Control, execute};
 
 #[derive(Debug, Clone)]
 pub struct Job {
     pub id: u64,
-    pub cancel: Arc<AtomicBool>,
+    pub control: Control,
     pub progress: Progress,
     pub work: Work,
     pub origin: Origin,
+    pub claim: Claim,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,7 +96,7 @@ impl Files {
         let Some(job) = self.jobs.last() else {
             return false;
         };
-        job.cancel.store(true, Ordering::SeqCst);
+        job.control.cancel.store(true, Ordering::SeqCst);
         self.inform(i18n::text("job-cancelling"));
         true
     }
@@ -153,9 +155,12 @@ impl Files {
         action: Action,
         origin: Origin,
     ) -> Task<Message> {
-        let (id, cancel) = self.begin_job(Work::Transfer(action), origin);
+        let claim = Claim::of(&planned.steps);
+        let Some((id, control)) = self.begin_job(Work::Transfer(action), origin, claim) else {
+            return Task::none();
+        };
         let transfer = self.services.transfer.clone();
-        Task::run(run(planned, transfer, cancel), move |event| {
+        Task::run(run(planned, transfer, control), move |event| {
             Message::Job(id, event)
         })
     }
@@ -164,14 +169,14 @@ impl Files {
 fn run(
     planned: Planned,
     transfer: Arc<dyn Transfer>,
-    cancel: Arc<AtomicBool>,
+    control: Control,
 ) -> impl Stream<Item = JobEvent> {
     background(move |send| {
         let outcome = execute(
             planned.steps,
             planned.skipped,
             transfer.as_ref(),
-            &cancel,
+            &control,
             &mut |step| send(JobEvent::Progress(step)),
         );
         send(JobEvent::Done(outcome));

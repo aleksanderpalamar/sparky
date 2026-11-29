@@ -7,6 +7,9 @@ pub mod bookmarks;
 #[cfg(test)]
 mod bookmarks_tests;
 pub mod choice;
+pub mod claim;
+#[cfg(test)]
+mod claim_tests;
 pub mod clip;
 pub mod clip_payload;
 #[cfg(test)]

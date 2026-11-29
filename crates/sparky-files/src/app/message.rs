@@ -93,6 +93,8 @@ pub enum OperationsEvent {
     Open,
     Close,
     Cancel(u64),
+    Pause(u64),
+    Resume(u64),
     ClearHistory,
 }
 

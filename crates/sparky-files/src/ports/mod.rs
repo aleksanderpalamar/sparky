@@ -21,7 +21,7 @@ use crate::domain::search::{Finish, Query};
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
 use crate::domain::thumbnail::Thumbnail;
-use crate::domain::transfer::{Progress, Step};
+use crate::domain::transfer::{Pace, Progress, Step};
 use crate::domain::undo::TrashEntry;
 
 pub trait IconSource {
@@ -118,7 +118,7 @@ pub trait Archiver: Send + Sync {
         &self,
         archive: &Path,
         into: &Path,
-        advance: &mut dyn FnMut(Progress) -> bool,
+        advance: &mut dyn FnMut(Progress) -> Pace,
     ) -> io::Result<Extraction>;
 }
 

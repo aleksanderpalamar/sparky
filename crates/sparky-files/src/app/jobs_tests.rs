@@ -25,12 +25,15 @@ fn com_conflito() -> (Cena, PathBuf) {
 }
 
 #[test]
-fn colar_comeca_em_segundo_plano_e_aceita_outra_operacao_ao_mesmo_tempo() {
+fn colar_comeca_em_segundo_plano_e_aceita_outra_operacao_independente() {
     let mut cena = Cena::nova();
     cena.tecla("G");
     cena.tecla("y");
     cena.tecla("p");
-    cena.tecla("p");
+    let fotos = cena.work().join("Fotos");
+    let _ = cena
+        .files
+        .transfer(Clip::Copy(vec![cena.work().join("a.txt")]), fotos);
     assert_eq!(cena.files.jobs.len(), 2);
     let ids: Vec<u64> = cena.files.jobs.iter().map(|job| job.id).collect();
     assert_ne!(ids[0], ids[1]);
@@ -42,10 +45,14 @@ fn esc_pede_o_cancelamento_da_operacao() {
     let cancel = Arc::new(AtomicBool::new(false));
     cena.files.jobs.push(Job {
         id: 1,
-        cancel: cancel.clone(),
+        control: crate::transfer_job::Control {
+            cancel: cancel.clone(),
+            ..Default::default()
+        },
         progress: Progress::default(),
         work: Work::Transfer(Action::Copy),
         origin: Origin::User,
+        claim: Default::default(),
     });
     cena.nomeada(Named::Escape);
     cena.mandar(Message::Escape);
@@ -96,7 +103,7 @@ fn substituir_troca_o_item_e_guarda_o_antigo_na_lixeira() {
 fn barra_de_status_mostra_o_andamento() {
     let job = Job {
         id: 1,
-        cancel: Arc::new(AtomicBool::new(false)),
+        control: crate::transfer_job::Control::default(),
         progress: Progress {
             items_done: 1,
             items_total: 2,
@@ -105,6 +112,7 @@ fn barra_de_status_mostra_o_andamento() {
         },
         work: Work::Transfer(Action::Move),
         origin: Origin::User,
+        claim: Default::default(),
     };
     assert_eq!(progress(&job), "Movendo 1 de 2 · 50% · Esc cancela");
 }

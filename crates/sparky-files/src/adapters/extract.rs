@@ -7,12 +7,13 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
+use rustix::process::{Pid, Signal, kill_process};
 use tempfile::TempDir;
 
 use crate::adapters::staged::rename_noreplace;
 use crate::domain::archive::{Extraction, Placement, extractable, placement};
 use crate::domain::naming::free_name;
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 use crate::i18n;
 
 const TOOL: &str = "bsdtar";
@@ -23,16 +24,22 @@ enum Followed {
     Cancelled,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Run {
+    Running,
+    Stopped,
+}
+
 pub fn extract(
     archive: &Path,
     into: &Path,
-    advance: &mut dyn FnMut(Progress) -> bool,
+    advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Extraction> {
     let mut progress = Progress {
         items_total: count(archive)?,
         ..Progress::default()
     };
-    if !advance(progress) {
+    if !settle(advance, progress) {
         return Ok(Extraction::Cancelled);
     }
     let staging = tempfile::Builder::new()
@@ -57,7 +64,7 @@ pub fn extract(
             complaint.unwrap_or_else(|| i18n::text("extract-failed")),
         ));
     }
-    if !advance(progress) {
+    if !settle(advance, progress) {
         return Ok(Extraction::Cancelled);
     }
     place(staging, into, &stem(archive)).map(Extraction::Done)
@@ -83,13 +90,14 @@ fn count(archive: &Path) -> io::Result<usize> {
 fn follow(
     child: &mut Child,
     progress: &mut Progress,
-    advance: &mut dyn FnMut(Progress) -> bool,
+    advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Followed> {
     let Some(stderr) = child.stderr.take() else {
         return Ok(Followed::Finished(None));
     };
     let lines = read_lines(stderr);
     let mut complaint = None;
+    let mut run = Run::Running;
     loop {
         match lines.recv_timeout(POLL) {
             Ok(line) => {
@@ -103,8 +111,32 @@ fn follow(
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return Ok(Followed::Finished(complaint)),
         }
-        if !advance(*progress) {
+        let pace = advance(*progress);
+        if pace == Pace::Stop {
             return Ok(Followed::Cancelled);
+        }
+        let (next, signal) = steer(run, pace);
+        if let Some(signal) = signal {
+            let _ = kill_process(Pid::from_child(child), signal);
+        }
+        run = next;
+    }
+}
+
+pub(super) fn steer(run: Run, pace: Pace) -> (Run, Option<Signal>) {
+    match (run, pace) {
+        (Run::Running, Pace::Hold) => (Run::Stopped, Some(Signal::STOP)),
+        (Run::Stopped, Pace::Go) => (Run::Running, Some(Signal::CONT)),
+        (run, _) => (run, None),
+    }
+}
+
+fn settle(advance: &mut dyn FnMut(Progress) -> Pace, progress: Progress) -> bool {
+    loop {
+        match advance(progress) {
+            Pace::Go => return true,
+            Pace::Stop => return false,
+            Pace::Hold => thread::sleep(POLL),
         }
     }
 }
