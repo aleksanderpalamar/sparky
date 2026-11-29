@@ -2,7 +2,7 @@ use iced::keyboard::key::Named;
 use iced::keyboard::{Key, Modifiers};
 
 use crate::app::keys::Command;
-use crate::domain::transfer::Conflict;
+use crate::domain::transfer::{Conflict, Decision};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Answer {
@@ -36,11 +36,16 @@ pub fn confirm(key: &Key) -> Option<Answer> {
     }
 }
 
-pub fn conflict(key: &Key) -> Option<Conflict> {
-    match key.as_ref() {
-        Key::Named(Named::Enter) | Key::Character("m" | "M") => Some(Conflict::KeepBoth),
-        Key::Character("s" | "S") => Some(Conflict::Replace),
-        Key::Character("p" | "P") => Some(Conflict::Skip),
-        _ => None,
-    }
+pub fn conflict(key: &Key, modifiers: Modifiers) -> Option<Decision> {
+    let (choice, rest) = match key.as_ref() {
+        Key::Named(Named::Enter) => (Conflict::KeepBoth, modifiers.shift()),
+        Key::Character("m") => (Conflict::KeepBoth, false),
+        Key::Character("M") => (Conflict::KeepBoth, true),
+        Key::Character("s") => (Conflict::Replace, false),
+        Key::Character("S") => (Conflict::Replace, true),
+        Key::Character("p") => (Conflict::Skip, false),
+        Key::Character("P") => (Conflict::Skip, true),
+        _ => return None,
+    };
+    Some(Decision { choice, rest })
 }

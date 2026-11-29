@@ -72,6 +72,8 @@ mod clipboard_files_tests;
 #[cfg(test)]
 mod clipboard_tests;
 #[cfg(test)]
+mod conflict_tests;
+#[cfg(test)]
 mod context_tests;
 #[cfg(test)]
 mod details_tests;
