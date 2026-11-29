@@ -128,9 +128,10 @@ impl Disk for LocalDisk {
 
     fn properties(&self, path: &Path) -> io::Result<Properties> {
         let metadata = fs::metadata(path)?;
-        let (kind, contents, checksum) = match metadata.is_dir() {
-            true => (Kind::Directory, Contents::Counting, Checksum::None),
-            false => (Kind::File, Contents::None, Checksum::Available),
+        let (kind, contents, checksum) = match metadata.file_type() {
+            kind if kind.is_dir() => (Kind::Directory, Contents::Counting, Checksum::None),
+            kind if kind.is_file() => (Kind::File, Contents::None, Checksum::Available),
+            _ => (Kind::File, Contents::None, Checksum::None),
         };
         Ok(Properties {
             path: path.to_path_buf(),

@@ -1,7 +1,9 @@
 use std::fs;
 use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 
+use crate::adapters::file_lock::exclusive;
 use crate::adapters::preference_file::Section;
 use crate::domain::order::{SortDirection, SortKey};
 use crate::domain::sort_memory::{Remembered, SortMemory};
@@ -43,13 +45,27 @@ impl SortStore for SortFile {
         }
     }
 
-    fn save(&self, memory: &SortMemory) -> Result<(), String> {
+    fn remember(
+        &self,
+        folder: &Path,
+        key: SortKey,
+        direction: SortDirection,
+    ) -> Result<SortMemory, String> {
         let parent = self.file.parent().ok_or("invalid state directory")?;
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        let _lock = exclusive(&self.file.with_extension("lock"))?;
+        let mut memory = self.load()?;
+        memory.remember(folder.to_path_buf(), key, direction);
         let text: String = memory.entries().iter().filter_map(line).collect();
-        let temporary = self.file.with_extension("new");
-        fs::write(&temporary, text).map_err(|error| error.to_string())?;
-        fs::rename(&temporary, &self.file).map_err(|error| error.to_string())
+        let mut staged =
+            tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_string())?;
+        staged
+            .write_all(text.as_bytes())
+            .map_err(|error| error.to_string())?;
+        staged
+            .persist(&self.file)
+            .map_err(|error| error.to_string())?;
+        Ok(memory)
     }
 }
 

@@ -11,13 +11,13 @@ use crate::domain::entry::{Kind, entry};
 use crate::domain::search::SearchEvent;
 use crate::domain::sidebar_location::{SidebarLocation, SidebarTarget};
 
-fn buscar(cena: &mut Cena, texto: &str) {
+pub(super) fn buscar(cena: &mut Cena, texto: &str) {
     cena.mandar(Message::Key(Key::Character("f".into()), Modifiers::CTRL));
     cena.mandar(Message::Typed(texto.to_owned()));
     cena.mandar(Message::Submit);
 }
 
-fn recentes(cena: &Cena, arquivos: &[&str]) -> Vec<PathBuf> {
+pub(super) fn recentes(cena: &Cena, arquivos: &[&str]) -> Vec<PathBuf> {
     let data = cena.dir.path().join("data");
     assert!(fs::create_dir_all(&data).is_ok());
     let caminhos: Vec<PathBuf> = arquivos.iter().map(|nome| cena.work().join(nome)).collect();

@@ -69,3 +69,44 @@ fn estender_fora_da_lista_nao_muda_nada() {
     assert!(listing.chosen() == ["b"]);
     assert_eq!(listing.marked_count(), 0);
 }
+
+#[test]
+fn lote_novo_da_busca_nao_solta_a_ancora() {
+    let mut listing = cinco();
+    listing.select(0);
+    listing.extend_to(1);
+    listing.extend(vec![entry("f", Kind::File)]);
+    listing.extend_to(2);
+    assert_eq!(marcados(&listing), ["a", "b", "c"]);
+}
+
+#[test]
+fn podar_resultados_nao_solta_a_ancora() {
+    let mut listing = cinco();
+    listing.select(0);
+    listing.extend_to(1);
+    listing.retain(|item| item.name != "e");
+    listing.extend_to(2);
+    assert_eq!(marcados(&listing), ["a", "b", "c"]);
+}
+
+#[test]
+fn reordenar_ou_mostrar_ocultos_nao_solta_a_ancora() {
+    let mut listing = cinco();
+    listing.select(0);
+    listing.extend_to(1);
+    listing.toggle_hidden();
+    listing.set_order(listing.order());
+    listing.extend_to(2);
+    assert_eq!(marcados(&listing), ["a", "b", "c"]);
+}
+
+#[test]
+fn podar_o_item_ancora_solta_a_ancora() {
+    let mut listing = cinco();
+    listing.select(1);
+    listing.extend_to(2);
+    listing.retain(|item| item.name != "b");
+    listing.extend_to(2);
+    assert_eq!(marcados(&listing), ["c", "d"]);
+}

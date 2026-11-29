@@ -7,13 +7,16 @@ use crate::i18n;
 pub fn conflict(pending: &Pending) -> String {
     let mut args = FluentArgs::new();
     let index = pending.decided.len();
-    args.set("count", pending.names.len());
+    args.set("count", pending.sources.len());
     args.set("index", index + 1);
-    args.set(
-        "name",
-        pending.names.get(index).cloned().unwrap_or_default(),
-    );
-    let key = match pending.names.len() {
+    let name = pending
+        .sources
+        .get(index)
+        .and_then(|source| source.file_name())
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    args.set("name", name);
+    let key = match pending.sources.len() {
         1 => "conflict-question",
         _ => "conflict-item",
     };
