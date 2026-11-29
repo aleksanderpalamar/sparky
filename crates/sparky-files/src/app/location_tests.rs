@@ -142,3 +142,33 @@ fn uri_de_rede_carrega_a_pagina_de_rede() {
         Some("smb://nas/fotos")
     );
 }
+
+#[test]
+fn pasta_de_rede_aberta_entra_no_historico_e_voltar_retorna_a_pasta_anterior() {
+    let mut cena = Cena::nova();
+    let destino = cena.work().join("Meus Projetos");
+    assert!(fs::create_dir(&destino).is_ok());
+    cena.files.go(cena.work().join("Fotos"));
+    let uri = gio::prelude::FileExt::uri(&gio::File::for_path(&destino)).to_string();
+    let tarefa = cena.files.load_network(uri.clone());
+    super::test_tasks::concluir(&mut cena.files, tarefa, 10);
+    assert_eq!(cena.files.network_uri.as_deref(), Some(uri.as_str()));
+    cena.concluir(Message::Key(Key::Named(Named::ArrowLeft), Modifiers::ALT));
+    assert_eq!(cena.files.network_uri, None);
+    assert_eq!(cena.files.location, cena.work().join("Fotos"));
+    cena.concluir(Message::Key(Key::Named(Named::ArrowRight), Modifiers::ALT));
+    assert_eq!(cena.files.network_uri.as_deref(), Some(uri.as_str()));
+}
+
+#[test]
+fn file_uri_com_espaco_digitada_abre_a_pasta() {
+    let mut cena = Cena::nova();
+    let destino = cena.work().join("Meus Projetos");
+    assert!(fs::create_dir(&destino).is_ok());
+    let uri = gio::prelude::FileExt::uri(&gio::File::for_path(&destino)).to_string();
+    assert!(uri.contains("%20"));
+    ctrl_l(&mut cena);
+    digitar(&mut cena, uri);
+    cena.mandar(Message::Submit);
+    assert_eq!(cena.files.location, destino);
+}

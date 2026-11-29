@@ -28,6 +28,7 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
     match message {
         Message::Palette(palette) => files.skin = sparky_theme::Skin::new(palette),
         Message::Scrolled(lines) => files.scrolled(lines),
+        Message::Wheel(lines, toward) => files.wheel(lines, toward),
         Message::Pointer(point) => return files.pointer_at(point),
         Message::Released => return files.release_all(),
         Message::Hover(target) => files.hovered(target),
@@ -163,15 +164,11 @@ fn run(files: &mut Files, command: Command) -> Task<Message> {
     files.notice = None;
     match command {
         Command::Search => files.begin_search(),
-        Command::Filter => {
-            files.begin_filter();
-            prompt::focus()
-        }
-        Command::Create => {
-            files.begin_create();
-            prompt::focus()
-        }
+        Command::Filter => files.begin_filter(),
+        Command::Create => files.begin_create(),
         Command::Rename => files.start_rename(),
+        Command::Back => files.back(),
+        Command::Forward => files.forward(),
         Command::EditLocation => files.begin_location(),
         Command::NewFolder => prompt::select(files.begin_new(Kind::Directory)),
         Command::Quit => iced::exit(),

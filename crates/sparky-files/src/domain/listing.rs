@@ -58,16 +58,12 @@ impl Listing {
 
     pub fn replace(&mut self, mut entries: Vec<Entry>) {
         let selected = self.selected_name();
-        let anchor = self.anchor.take();
         sort(&mut entries, self.order);
         self.marked
             .retain(|name| entries.iter().any(|entry| &entry.name == name));
         self.entries = entries;
         self.refresh();
-        if let Some(name) = selected {
-            self.select_name(&name);
-        }
-        self.anchor = anchor.filter(|name| self.find(name).is_some());
+        self.restore(selected);
     }
 
     pub fn visible(&self) -> impl Iterator<Item = &Entry> {

@@ -130,6 +130,7 @@ fn pressed(files: &mut Files, key: Key, modifiers: Modifiers) -> Task<Message> {
             }
             Some(Command::Quit) => return iced::exit(),
             Some(command) if !allowed(command) => return Task::none(),
+            Some(Command::Zoom(_)) => {}
             Some(_) => touch(files),
             None => {}
         }
