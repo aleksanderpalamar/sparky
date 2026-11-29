@@ -12,6 +12,7 @@ use crate::i18n;
 pub struct BookmarkBar {
     pub items: Bookmarks,
     pub hovered: Option<usize>,
+    pub missing: Vec<usize>,
     pub(super) reorder: Reorder,
 }
 
@@ -23,6 +24,14 @@ impl Files {
         if let Ok(items) = self.services.bookmarks.load() {
             self.bookmarks.items = Bookmarks::new(items);
         }
+        let disk = self.services.disk.as_ref();
+        self.bookmarks.missing = self
+            .bookmarks
+            .items
+            .local()
+            .filter(|(_, bookmark)| bookmark.path().is_some_and(|path| !disk.exists(path)))
+            .map(|(index, _)| index)
+            .collect();
     }
 
     pub fn bookmark_selection(&mut self) {

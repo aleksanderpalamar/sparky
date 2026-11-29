@@ -66,7 +66,16 @@ fn bookmark_row<'a>(
     let hovered = files.bookmarks.hovered == Some(index);
     let label = row![
         tinted_sidebar_icon(files, IconKind::Folder, 20.0, bookmark.color.map(tint)),
-        text(bookmark.name()).size(13.0).width(Length::Fill)
+        text(bookmark.name())
+            .size(13.0)
+            .width(Length::Fill)
+            .color_maybe(
+                files
+                    .bookmarks
+                    .missing
+                    .contains(&index)
+                    .then_some(skin.dark_foreground)
+            )
     ]
     .spacing(6)
     .align_y(Vertical::Center);

@@ -148,7 +148,8 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
         | Mode::Destination(_)
         | Mode::Compress(_)
         | Mode::ExtractTo(_)
-        | Mode::Passphrase(_) => None,
+        | Mode::Passphrase(_)
+        | Mode::BookmarkLabel(_) => None,
     };
     command.map_or_else(Task::none, |command| run(files, command))
 }

@@ -53,6 +53,7 @@ pub enum Action {
     Operations,
     ExtractTo,
     CopyPath,
+    RenameBookmark,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -75,6 +76,7 @@ pub fn entries(target: Target, offer: Offer) -> Vec<Row> {
             Row::Palette,
             item(Action::Tag(None), true),
             Row::Separator,
+            item(Action::RenameBookmark, true),
             item(Action::RemoveBookmark, true),
         ];
     }

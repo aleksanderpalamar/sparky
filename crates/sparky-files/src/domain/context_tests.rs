@@ -101,7 +101,14 @@ fn o_marcador_oferece_a_paleta_sem_cor_e_remover() {
     let rows = entries(Target::Bookmark(0), offer(false, true));
     assert_eq!(rows[0], super::context::Row::Palette);
     let actions: Vec<_> = rows.iter().filter_map(|row| row.action()).collect();
-    assert_eq!(actions, [Action::Tag(None), Action::RemoveBookmark]);
+    assert_eq!(
+        actions,
+        [
+            Action::Tag(None),
+            Action::RenameBookmark,
+            Action::RemoveBookmark
+        ]
+    );
     let vermelho = Action::Tag(Some(super::tag_color::TagColor::Red));
     assert!(rows.iter().any(|row| row.offers(vermelho)));
     assert!(!rows.iter().any(|row| row.offers(Action::Trash)));
