@@ -92,8 +92,6 @@ mod empty_trash_tests;
 #[cfg(test)]
 mod extract_tests;
 #[cfg(test)]
-mod open_archive_tests;
-#[cfg(test)]
 mod files_tests;
 #[cfg(test)]
 mod folder_change_tests;
@@ -115,6 +113,8 @@ mod menu_actions_tests;
 mod mtp_tests;
 #[cfg(test)]
 mod navigation_keys_tests;
+#[cfg(test)]
+mod open_archive_tests;
 #[cfg(test)]
 mod open_new_tests;
 #[cfg(test)]

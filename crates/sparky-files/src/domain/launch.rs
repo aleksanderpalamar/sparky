@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use crate::domain::archive::extractable;
 use crate::domain::clip_payload::path_of;
 
 pub const SELECT: &str = "--select";
@@ -11,6 +12,7 @@ pub enum Start {
     Folder(Option<PathBuf>),
     Select(Vec<PathBuf>),
     Properties(PathBuf),
+    Extract(PathBuf),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,6 +31,20 @@ pub fn parse(args: &[String]) -> Start {
         [folder, ..] if !folder.starts_with("--") => Start::Folder(Some(PathBuf::from(folder))),
         _ => Start::Folder(None),
     }
+}
+
+pub fn opened(start: Start, is_file: impl Fn(&Path) -> bool) -> Start {
+    match start {
+        Start::Folder(Some(path)) if is_file(&path) && archive_name(&path) => Start::Extract(path),
+        other => other,
+    }
+}
+
+fn archive_name(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .and_then(extractable)
+        .is_some()
 }
 
 pub fn windows(request: Request, uris: &[String]) -> Vec<Vec<String>> {
@@ -59,7 +75,7 @@ fn by_parent(paths: &[PathBuf]) -> BTreeMap<PathBuf, Vec<&PathBuf>> {
     groups
 }
 
-fn shown(path: &std::path::Path) -> String {
+fn shown(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
@@ -67,7 +83,7 @@ fn shown(path: &std::path::Path) -> String {
 mod tests {
     use std::path::PathBuf;
 
-    use super::{Request, Start, parse, windows};
+    use super::{Request, Start, opened, parse, windows};
 
     fn textos(lista: &[&str]) -> Vec<String> {
         lista.iter().map(|texto| (*texto).to_owned()).collect()
@@ -90,6 +106,21 @@ mod tests {
         );
         assert_eq!(parse(&textos(&["--select"])), Start::Folder(None));
         assert_eq!(parse(&textos(&["--outro"])), Start::Folder(None));
+    }
+
+    #[test]
+    fn compactado_na_linha_de_comando_vira_extracao() {
+        let arquivo = |_: &std::path::Path| true;
+        let pasta = |_: &std::path::Path| false;
+        let zip = Start::Folder(Some(PathBuf::from("/tmp/fotos.zip")));
+        assert_eq!(
+            opened(zip.clone(), arquivo),
+            Start::Extract(PathBuf::from("/tmp/fotos.zip"))
+        );
+        assert_eq!(opened(zip.clone(), pasta), zip);
+        let texto = Start::Folder(Some(PathBuf::from("/tmp/nota.txt")));
+        assert_eq!(opened(texto.clone(), arquivo), texto);
+        assert_eq!(opened(Start::Folder(None), arquivo), Start::Folder(None));
     }
 
     #[test]
