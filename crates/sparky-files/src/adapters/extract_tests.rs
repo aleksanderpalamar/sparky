@@ -6,7 +6,7 @@ use tempfile::TempDir;
 
 use crate::adapters::extract::extract;
 use crate::domain::archive::Extraction;
-use crate::domain::transfer::Progress;
+use crate::domain::transfer::{Pace, Progress};
 
 pub(super) fn pasta() -> TempDir {
     let Ok(dir) = tempfile::tempdir() else {
@@ -27,6 +27,13 @@ fn compactar(destino: &Path, raiz: &Path, nomes: &[&str]) {
     assert!(feito.is_ok_and(|status| status.success()));
 }
 
+fn ritmo(continuar: bool) -> Pace {
+    match continuar {
+        true => Pace::Go,
+        false => Pace::Stop,
+    }
+}
+
 pub(super) fn nomes(dir: &Path) -> Vec<String> {
     let mut nomes: Vec<String> = fs::read_dir(dir)
         .map(|items| {
@@ -44,7 +51,7 @@ fn extrair(arquivo: &Path, destino: &Path) -> (std::io::Result<Extraction>, Vec<
     let mut vistos = Vec::new();
     let resultado = extract(arquivo, destino, None, &mut |progress| {
         vistos.push(progress);
-        true
+        Pace::Go
     });
     (resultado, vistos)
 }
@@ -97,7 +104,7 @@ fn cancelar_nao_deixa_nada_para_tras() {
     let mut chamadas = 0;
     let resultado = extract(&arquivo, dir.path(), None, &mut |_| {
         chamadas += 1;
-        chamadas < 2
+        ritmo(chamadas < 2)
     });
     assert_eq!(chamadas, 2);
     assert_eq!(resultado.ok(), Some(Extraction::Cancelled));
@@ -152,7 +159,7 @@ fn cancelar_depois_do_ultimo_progresso_nao_publica_os_arquivos() {
     let resultado = extract(&arquivo, &destino, None, &mut |progress| {
         let continuar = !concluidos;
         concluidos = progress.items_done == progress.items_total;
-        continuar
+        ritmo(continuar)
     });
     assert_eq!(resultado.ok(), Some(Extraction::Cancelled));
     assert!(nomes(&destino).is_empty());

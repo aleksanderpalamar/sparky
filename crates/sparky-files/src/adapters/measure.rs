@@ -20,7 +20,7 @@ impl Measurer for DiskMeasure {
         let mut tally = Tally::default();
         let mut pending: Vec<PathBuf> = Vec::new();
         for root in roots {
-            match fs::symlink_metadata(root) {
+            match root_metadata(root) {
                 Ok(meta) if meta.is_dir() => pending.push(root.clone()),
                 Ok(meta) => tally.bytes += meta.len(),
                 Err(_) => tally.partial = true,
@@ -49,8 +49,12 @@ impl Measurer for DiskMeasure {
 }
 
 fn denied(path: &Path) -> bool {
-    fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir())
+    root_metadata(path).is_ok_and(|meta| meta.is_dir())
         && fs::read_dir(path).is_err_and(|error| error.kind() == ErrorKind::PermissionDenied)
+}
+
+fn root_metadata(path: &Path) -> std::io::Result<fs::Metadata> {
+    fs::metadata(path).or_else(|_| fs::symlink_metadata(path))
 }
 
 fn visit(folder: &Path, tally: &mut Tally, pending: &mut Vec<PathBuf>) {

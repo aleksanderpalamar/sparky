@@ -61,7 +61,10 @@ pub fn dismiss(files: &mut Files) {
 }
 
 pub fn is_open(files: &Files) -> bool {
-    files.context.is_some() || files.details.is_some() || files.open_with.is_some()
+    files.context.is_some()
+        || files.details.is_some()
+        || files.open_with.is_some()
+        || files.operations
 }
 
 pub fn choose(files: &mut Files, action: Action) -> Task<Message> {
@@ -148,8 +151,8 @@ fn run(files: &mut Files, action: Action, path: PathBuf) -> Task<Message> {
         Action::SelectAll => files.listing.select_all(),
         Action::Restore => files.restore_selected(),
         Action::RestoreAll => files.restore_all(),
-        Action::Back => files.back(),
-        Action::Forward => files.forward(),
+        Action::Back => return files.back(),
+        Action::Forward => return files.forward(),
         Action::Tag(_) | Action::RemoveBookmark => {}
     }
     Task::none()

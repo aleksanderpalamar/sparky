@@ -8,6 +8,7 @@ use crate::app::jobs::{JobEvent, Origin, Work};
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::archive::{Extraction, Unpack, extractable};
+use crate::domain::claim::Claim;
 use crate::domain::transfer::Ending;
 use crate::domain::undo::Record;
 use crate::i18n;
@@ -47,7 +48,14 @@ impl Files {
         if unpacks.is_empty() {
             return Task::none();
         }
-        let (id, control) = self.begin_job(Work::Extract, Origin::User);
+        let archives: Vec<PathBuf> = unpacks
+            .iter()
+            .map(|unpack| unpack.archive.clone())
+            .collect();
+        let claim = Claim::reading(&archives);
+        let Some((id, control)) = self.begin_job(Work::Extract, Origin::User, claim) else {
+            return Task::none();
+        };
         self.listing.clear_marks();
         let archiver = self.services.archiver.clone();
         let stream = background(move |send| {
@@ -122,7 +130,7 @@ fn extract_all(
                 send(JobEvent::Progress(progress));
                 last = Instant::now();
             }
-            control.proceed()
+            control.pace()
         });
         let ending = match result {
             Ok(Extraction::Done(path)) => {

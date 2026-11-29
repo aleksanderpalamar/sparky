@@ -13,6 +13,23 @@ pub enum ZoomStep {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Toward {
+    Up,
+    Down,
+    Still,
+}
+
+impl Toward {
+    pub fn of(y: f32) -> Self {
+        match y {
+            y if y > 0.0 => Toward::Up,
+            y if y < 0.0 => Toward::Down,
+            _ => Toward::Still,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Zooms {
     pub grid: u16,
     pub list: u16,

@@ -120,7 +120,8 @@ fn activate(files: &mut Files, index: usize) -> Task<Message> {
 fn pressed(files: &mut Files, key: Key, modifiers: Modifiers) -> Task<Message> {
     if let Some(task) = files.typed_key(&key, modifiers) {
         touch(files);
-        return task;
+        files.follow();
+        return files.present(task);
     }
     if files.mode == Mode::Browse && files.context.is_none() {
         match keys::browse(&key, modifiers) {
@@ -130,6 +131,7 @@ fn pressed(files: &mut Files, key: Key, modifiers: Modifiers) -> Task<Message> {
             }
             Some(Command::Quit) => return iced::exit(),
             Some(command) if !allowed(command) => return Task::none(),
+            Some(Command::Zoom(_)) => {}
             Some(_) => touch(files),
             None => {}
         }
