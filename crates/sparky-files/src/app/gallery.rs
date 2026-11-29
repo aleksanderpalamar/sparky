@@ -63,12 +63,12 @@ impl Files {
         if self.gallery.is_none() {
             return Task::none();
         }
-        let names: Vec<&str> = self
+        let items: Vec<(&str, Kind)> = self
             .listing
             .visible()
-            .map(|entry| entry.name.as_str())
+            .map(|entry| (entry.name.as_str(), entry.kind))
             .collect();
-        match neighbor(&names, self.listing.cursor(), forward) {
+        match neighbor(&items, self.listing.cursor(), forward) {
             Some(index) => self.show_picture(index),
             None => Task::none(),
         }
