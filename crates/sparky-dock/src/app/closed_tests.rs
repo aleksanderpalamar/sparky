@@ -73,3 +73,28 @@ fn janela_desconhecida_fechada_nao_mexe_na_dock() {
     let _ = update(&mut dock, Message::Closed(iced::window::Id::unique()));
     assert_eq!((dock.window, dock.surface), (window, geometry));
 }
+
+#[test]
+fn depois_de_esperar_sem_monitor_a_dock_volta_com_superficie_nova() {
+    let mut dock = shown();
+    let (first, geometry) = (dock.window, dock.surface);
+    let _ = update(&mut dock, Message::Closed(first));
+    let _ = update(&mut dock, Message::Output(None));
+    let _ = update(&mut dock, Message::Output(None));
+    assert_eq!(dock.surface, None);
+    let _ = update(&mut dock, Message::Output(Some(1920)));
+    assert_eq!(dock.surface, geometry);
+    assert_ne!(dock.window, first);
+}
+
+#[test]
+fn fechamento_atrasado_da_superficie_antiga_nao_derruba_a_nova() {
+    let mut dock = shown();
+    let first = dock.window;
+    let _ = update(&mut dock, Message::Closed(first));
+    let _ = update(&mut dock, Message::Output(Some(1920)));
+    let (second, geometry) = (dock.window, dock.surface);
+    let _ = update(&mut dock, Message::Closed(first));
+    assert_eq!((dock.window, dock.surface), (second, geometry));
+    assert!(dock.surface.is_some());
+}

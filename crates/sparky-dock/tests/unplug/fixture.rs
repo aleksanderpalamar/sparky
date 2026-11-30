@@ -11,6 +11,8 @@ pub use super::server::Error;
 pub const NAME: &str = "fixture::unplug_server";
 pub const COMMAND: &str = "command";
 
+type Monitor = Option<(Output, GlobalId)>;
+
 #[test]
 fn unplug_server() -> Result<(), Error> {
     let Some(directory) = env::var_os(server::DIRECTORY) else {
@@ -18,6 +20,8 @@ fn unplug_server() -> Result<(), Error> {
     };
     let (mut event_loop, mut state) = compositor::start()?;
     let mut monitor = Some(compositor::attach_monitor(&mut state, "A", 0));
+    let _other = (env::var(server::SCENARIO).as_deref() == Ok("two"))
+        .then(|| compositor::attach_monitor(&mut state, "B", 800));
     let directory = PathBuf::from(directory);
     ready::publish(&directory, &state.socket_name)?;
     loop {
@@ -30,8 +34,13 @@ fn unplug_server() -> Result<(), Error> {
     }
 }
 
-fn run(state: &mut Sparky, monitor: &mut Option<(Output, GlobalId)>, command: &str) {
+fn run(state: &mut Sparky, monitor: &mut Monitor, command: &str) {
     match command {
+        "close" => {
+            if let Some((output, _)) = monitor.as_ref() {
+                state.retire_output(output);
+            }
+        }
         "unplug" => {
             if let Some((output, global)) = monitor.take() {
                 state.retire_output(&output);
