@@ -14,6 +14,8 @@ mod fixture;
 mod info;
 #[path = "support/ready.rs"]
 mod ready;
+#[path = "support/roundtrip.rs"]
+mod roundtrip;
 #[path = "support/server.rs"]
 mod server;
 #[path = "color_management/surfaces.rs"]

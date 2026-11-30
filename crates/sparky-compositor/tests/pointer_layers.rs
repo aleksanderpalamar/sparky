@@ -18,6 +18,8 @@ mod layers;
 mod outputs;
 #[path = "support/ready.rs"]
 mod ready;
+#[path = "support/roundtrip.rs"]
+mod roundtrip;
 #[path = "support/server.rs"]
 mod server;
 #[path = "pointer_layers/surfaces.rs"]

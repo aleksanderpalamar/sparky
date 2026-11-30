@@ -6,7 +6,7 @@ use wayland_client::protocol::{wl_buffer, wl_output, wl_shm, wl_surface};
 use super::client::Client;
 use super::events::{Events, constraints, layer_shell, layer_surface};
 use super::fixture::Error;
-use super::server::wait;
+use super::roundtrip::wait;
 
 pub struct Bar {
     pub layer: layer_shell::Layer,

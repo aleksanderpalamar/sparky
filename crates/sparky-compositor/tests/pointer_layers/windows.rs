@@ -4,7 +4,7 @@ use wayland_client::protocol::{wl_compositor, wl_shm, wl_surface};
 use super::client::Client;
 use super::events::{Events, xdg_positioner, xdg_surface, xdg_toplevel, xdg_wm_base};
 use super::fixture::Error;
-use super::server::wait;
+use super::roundtrip::wait;
 use super::surfaces::buffer;
 
 pub struct Toplevel {

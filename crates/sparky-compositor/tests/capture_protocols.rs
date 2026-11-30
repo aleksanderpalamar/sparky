@@ -16,6 +16,8 @@ mod info_ipc;
 mod legacy;
 #[path = "capture_protocols/lifecycle.rs"]
 mod lifecycle;
+#[path = "capture_protocols/lifetimes.rs"]
+mod lifetimes;
 #[path = "capture_protocols/lock_frames.rs"]
 mod lock_frames;
 #[path = "capture_protocols/lock_ipc.rs"]
@@ -24,6 +26,8 @@ mod lock_ipc;
 mod options;
 #[path = "support/ready.rs"]
 mod ready;
+#[path = "support/roundtrip.rs"]
+mod roundtrip;
 #[path = "support/server.rs"]
 mod server;
 #[path = "capture_protocols/submission.rs"]
@@ -34,7 +38,7 @@ mod transition;
 mod window_events;
 
 use client::Client;
-use events::{frame, manager};
+use events::frame;
 use fixture::Error;
 use wayland_client::WEnum;
 
@@ -148,52 +152,5 @@ fn dano_fora_da_fonte_e_permitido_e_shm_e_recusado_sem_readback() -> Result<(), 
         [WEnum::Value(frame::FailureReason::BufferConstraints)]
     );
     assert_eq!(client.events.ready, 0);
-    Ok(())
-}
-
-#[test]
-fn destruir_sessao_preserva_o_quadro_criado() -> Result<(), Error> {
-    let mut client = Client::connect("")?;
-    let frame = client.frame();
-    client.session.destroy();
-    frame.attach_buffer(&client.shm_buffer()?);
-    frame.capture();
-    client.roundtrip()?;
-    assert_eq!(
-        client.events.failures,
-        [WEnum::Value(frame::FailureReason::BufferConstraints)]
-    );
-    Ok(())
-}
-
-#[test]
-fn destruir_fonte_nao_invalida_a_sessao() -> Result<(), Error> {
-    let mut client = Client::connect("")?;
-    client.source.destroy();
-    let _frame = client.frame();
-    client.roundtrip()?;
-    Ok(())
-}
-
-#[test]
-fn limita_sessoes_ativas_e_recupera_apos_destruicao() -> Result<(), Error> {
-    let mut client = Client::connect("")?;
-    let qh = client.queue.handle();
-    let sessions: Vec<_> = (0..16)
-        .map(|_| {
-            client
-                .manager
-                .create_session(&client.source, manager::Options::empty(), &qh, ())
-        })
-        .collect();
-    client.roundtrip()?;
-    assert_eq!(client.events.done, 16);
-    assert_eq!(client.events.stopped, 1);
-    sessions[0].destroy();
-    let _next = client
-        .manager
-        .create_session(&client.source, manager::Options::empty(), &qh, ());
-    client.roundtrip()?;
-    assert_eq!(client.events.done, 17);
     Ok(())
 }

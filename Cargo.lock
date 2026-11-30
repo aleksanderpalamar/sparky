@@ -5095,15 +5095,19 @@ dependencies = [
  "fluent-bundle",
  "iced",
  "iced_layershell",
+ "smithay",
+ "sparky-compositor",
  "sparky-config",
  "sparky-i18n",
  "sparky-ipc",
  "sparky-launcher",
  "sparky-theme",
+ "sparky-tiling",
  "sparky-ui",
  "sparky-xdg",
  "tempfile",
  "tokio",
+ "wayland-client",
 ]
 
 [[package]]

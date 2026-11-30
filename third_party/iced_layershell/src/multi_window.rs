@@ -605,10 +605,15 @@ where
         ev: &mut WindowState<IcedId>,
         layer_shell_id: Option<LayerShellId>,
     ) {
-        let Some(iced_id) = layer_shell_id
-            .and_then(|lid| ev.get_unit_with_id(lid))
-            .and_then(|layer_shell_window| layer_shell_window.get_binding().copied())
-        else {
+        let Some(iced_id) = layer_shell_id.and_then(|lid| {
+            ev.get_unit_with_id(lid)
+                .and_then(|layer_shell_window| layer_shell_window.get_binding().copied())
+                .or_else(|| {
+                    self.window_manager
+                        .get_alias(lid)
+                        .map(|(iced_id, _)| iced_id)
+                })
+        }) else {
             return;
         };
         self.cached_layer_dimensions.remove(&iced_id);

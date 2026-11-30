@@ -27,4 +27,13 @@ sparky-xdg.workspace = true
 tokio = { version = "1", features = ["rt"] }
 
 [dev-dependencies]
+sparky-compositor = { path = "../sparky-compositor" }
+sparky-tiling.workspace = true
 tempfile = "3"
+wayland-client = "0.31"
+
+[dev-dependencies.smithay]
+git = "https://github.com/smithay/smithay.git"
+rev = "8a27023"
+default-features = false
+features = ["wayland_frontend"]
