@@ -54,6 +54,18 @@ class ReleaseVersionTest(unittest.TestCase):
         git(root, "tag", "v0.22.0")
         self.assertEqual(validate(root, "v0.22.0"), ("0.22.0", "1"))
 
+    def test_ignores_crates_patched_from_local_paths(self):
+        root = repository(self)
+        with (root / "Cargo.toml").open("a") as manifest:
+            manifest.write('[patch.crates-io]\nvendored = { path = "third_party/vendored" }\n')
+        with (root / "Cargo.lock").open("a") as lock:
+            lock.write('[[package]]\nname = "vendored"\nversion = "0.19.1"\n')
+        git(root, "add", ".")
+        git(root, "commit", "-m", "vendored")
+        git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+        git(root, "tag", "v0.22.0")
+        self.assertEqual(validate(root, "v0.22.0"), ("0.22.0", "1"))
+
     def test_rejects_tag_outside_main(self):
         root = repository(self)
         (root / "feature").touch()
