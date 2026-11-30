@@ -9,7 +9,8 @@ Pré-releases, sufixos de build e tags sem `v` não são aceitos nesta entrega.
 
 1. Definir a versão conforme o impacto SemVer documentado no projeto.
 2. Manter a mesma versão em `Cargo.toml`, nos crates locais do `Cargo.lock` e no
-   `pkgver` de `packaging/arch/PKGBUILD`. O script propaga o `pkgrel` aos três
+   `pkgver` de `packaging/arch/PKGBUILD`. Os crates de `third_party` usados por
+   `[patch]` mantêm a versão própria e ficam fora dessa conferência. O script propaga o `pkgrel` aos três
    formatos, incluindo wallpapers, e recusa valores que não sejam inteiros
    positivos canônicos. O valor atual é `1`.
 3. Integrar as mudanças na `main` pelo PR e Quality Gate obrigatórios.

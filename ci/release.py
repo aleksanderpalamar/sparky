@@ -19,6 +19,11 @@ def arch_value(source, key, pattern):
     return values[0]
 
 
+def patched_crates(manifest):
+    tables = manifest.get("patch", {}).values()
+    return {name for table in tables for name, spec in table.items() if "path" in spec}
+
+
 def package_versions(root, version):
     manifest = tomllib.loads((root / "Cargo.toml").read_text())
     if manifest["workspace"]["package"]["version"] != version:
@@ -27,7 +32,9 @@ def package_versions(root, version):
     if arch_value(source, "pkgver", r"[0-9]+\.[0-9]+\.[0-9]+") != version:
         raise ValueError("A versão do PKGBUILD difere da tag.")
     lock = tomllib.loads((root / "Cargo.lock").read_text())
-    local = [package for package in lock["package"] if "source" not in package]
+    vendored = patched_crates(manifest)
+    local = [package for package in lock["package"]
+             if "source" not in package and package["name"] not in vendored]
     if not local or any(package["version"] != version for package in local):
         raise ValueError("As versões locais do Cargo.lock diferem da tag.")
     return arch_value(source, "pkgrel", r"[1-9][0-9]*")
