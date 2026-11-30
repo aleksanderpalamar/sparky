@@ -10,12 +10,12 @@ pub struct LayerSurface {
 
 pub fn layer_surfaces(log: &str) -> Vec<LayerSurface> {
     let mut surfaces: Vec<LayerSurface> = Vec::new();
-    for line in log.lines() {
-        if let Some(created) = created(line) {
+    for line in log.lines().map(|line| line.replace('@', "#")) {
+        if let Some(created) = created(&line) {
             surfaces.push(created);
             continue;
         }
-        apply(&mut surfaces, line);
+        apply(&mut surfaces, &line);
     }
     surfaces
 }
@@ -66,4 +66,28 @@ fn apply(surfaces: &mut [LayerSurface], line: &str) {
 fn object(text: &str) -> Option<String> {
     let name = text.trim_end_matches(')');
     name.contains('#').then(|| name.to_owned())
+}
+
+#[test]
+fn le_o_protocolo_nos_formatos_novo_e_antigo_da_libwayland() {
+    let novo = "\
+[1.0]  -> zwlr_layer_shell_v1#24.get_layer_surface(new id zwlr_layer_surface_v1#25, wl_surface#23, nil, 2, \"dock\")
+[1.1] zwlr_layer_surface_v1#25.configure(7, 200, 40)
+[1.2]  -> zwlr_layer_surface_v1#25.ack_configure(7)
+[1.3]  -> wl_surface#23.attach(wl_buffer#30, 0, 0)
+[1.4] zwlr_layer_surface_v1#25.closed()";
+    let antigo = novo.replace('#', "@");
+    for log in [novo.to_owned(), antigo] {
+        assert_eq!(
+            layer_surfaces(&log),
+            [LayerSurface {
+                layer: "zwlr_layer_surface_v1#25".to_owned(),
+                surface: "wl_surface#23".to_owned(),
+                configured: true,
+                acknowledged: true,
+                drawn: true,
+                closed: true,
+            }]
+        );
+    }
 }
