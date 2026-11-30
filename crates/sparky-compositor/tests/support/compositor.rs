@@ -1,5 +1,8 @@
 use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
-use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
+use smithay::reexports::{
+    calloop::EventLoop,
+    wayland_server::{Display, backend::GlobalId},
+};
 use smithay::utils::Transform;
 use sparky_compositor::state::Sparky;
 use std::{thread, time::Duration};
@@ -17,7 +20,7 @@ pub fn start() -> Result<(EventLoop<'static, Sparky>, Sparky), Error> {
     Ok((event_loop, state))
 }
 
-pub fn attach_monitor(state: &mut Sparky, name: &str, x: i32) -> Output {
+pub fn attach_monitor(state: &mut Sparky, name: &str, x: i32) -> (Output, GlobalId) {
     let output = Output::new(
         name.into(),
         PhysicalProperties {
@@ -28,7 +31,7 @@ pub fn attach_monitor(state: &mut Sparky, name: &str, x: i32) -> Output {
             serial_number: String::new(),
         },
     );
-    output.create_global::<Sparky>(&state.display_handle);
+    let global = output.create_global::<Sparky>(&state.display_handle);
     let mode = Mode {
         size: (800, 600).into(),
         refresh: 60_000,
@@ -43,5 +46,5 @@ pub fn attach_monitor(state: &mut Sparky, name: &str, x: i32) -> Output {
     state
         .desktop
         .add_monitor(name, sparky_tiling::Rect::new(x, 0, 800, 600));
-    output
+    (output, global)
 }

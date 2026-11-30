@@ -4,7 +4,7 @@ use wayland_client::{Connection, EventQueue};
 
 use super::events::{Events, Image, image, manager};
 use super::fixture::{Error, NAME, Server};
-use super::server::wait;
+use super::roundtrip::wait;
 
 pub struct Client {
     connection: Connection,

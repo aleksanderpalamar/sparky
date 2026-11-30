@@ -1,7 +1,7 @@
 use super::{
     events::*,
     fixture::{Error, NAME, Server},
-    server::wait,
+    roundtrip::wait,
 };
 use std::os::fd::AsFd;
 use wayland_client::globals::{GlobalList, registry_queue_init};
