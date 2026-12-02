@@ -1,4 +1,4 @@
-use super::reference::{Base, Misses, bases, continuous, misses};
+use super::reference::{Base, Misses, arrival, bases, continuous, misses};
 use crate::domain::activity::ACTIVITIES;
 use crate::domain::{Activities, Features, METRICS};
 
@@ -36,8 +36,12 @@ pub fn step_input(sample: &Sample, elapsed: f64) -> Vec<f32> {
         .map(|metric| flag(sample.features.get(*metric).is_some()));
     values
         .chain(masks)
-        .chain(std::iter::once((elapsed / TIME_SCALE).min(10.0) as f32))
+        .chain(std::iter::once(elapsed_input(elapsed)))
         .collect()
+}
+
+pub fn elapsed_input(elapsed: f64) -> f32 {
+    (elapsed / TIME_SCALE).min(10.0) as f32
 }
 
 pub fn context(
@@ -124,13 +128,6 @@ pub fn example_at(rows: &[Sample], bases: &[Base], end: usize) -> Option<Example
         context: context(now.activities, base, &now.features, &missed),
         targets,
     })
-}
-
-fn arrival(future: &[Sample], when: f64, tolerance: f64) -> Option<&Sample> {
-    future
-        .iter()
-        .find(|sample| sample.at >= when)
-        .filter(|sample| sample.at <= when + tolerance)
 }
 
 fn flag(on: bool) -> f32 {
