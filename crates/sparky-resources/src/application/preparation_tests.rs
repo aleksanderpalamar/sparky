@@ -1,10 +1,13 @@
-use super::encoding::Sample;
-use super::learning::{Learner, Verdict};
+use super::diagnosis::{Phase, Tally};
+use super::drill::{Division, divide, practise};
+use super::encoding::{Example, Sample, WINDOW, absolute, decode, example_at};
+use super::learning::{Learner, Verdict, lesson, shape};
 use super::learning_support::{finish, small};
+use super::reference::bases;
 use super::validation::{Errors, validate};
 use crate::domain::activity::Activity;
 use crate::domain::{Activities, Features, Metric};
-use crate::neural::Hybrid;
+use crate::neural::{Adam, Hybrid};
 
 fn row(index: usize) -> Sample {
     let gap = if index >= 230 { 900.0 } else { 0.0 };
@@ -31,18 +34,8 @@ fn rows() -> Vec<Sample> {
     (0..400).map(row).collect()
 }
 
-fn digest(values: &[f32]) -> u64 {
-    values.iter().fold(0xcbf2_9ce4_8422_2325, |hash, value| {
-        (hash ^ u64::from(value.to_bits())).wrapping_mul(0x0100_0000_01b3)
-    })
-}
-
-fn bits(errors: Errors) -> (u64, Option<u64>, usize) {
-    (
-        errors.statistical.to_bits(),
-        errors.neural.map(f64::to_bits),
-        errors.count,
-    )
+fn bits(values: &[f32]) -> Vec<u32> {
+    values.iter().map(|value| value.to_bits()).collect()
 }
 
 fn trained() -> (Hybrid, Errors) {
@@ -56,11 +49,67 @@ fn trained() -> (Hybrid, Errors) {
     }
 }
 
+fn reference_training(rows: &[Sample]) -> Hybrid {
+    let plan = small();
+    let mut model = Hybrid::still(shape(&plan), plan.seed);
+    let mut adam = Adam::new(plan.rate, model.params.len());
+    let bases = bases(rows);
+    let Division { split, last } = divide(rows.len());
+    for _ in 0..plan.epochs {
+        let mut cursor = WINDOW;
+        while cursor < last {
+            let lessons: Vec<Example> = (cursor..(cursor + plan.batch).min(last))
+                .filter_map(|end| lesson(rows, &bases, split, end))
+                .collect();
+            practise(&mut model, &mut adam, &lessons, &plan);
+            cursor += plan.batch;
+        }
+    }
+    model
+}
+
+fn reference_validation(rows: &[Sample], from: usize, model: &Hybrid) -> Errors {
+    let bases = bases(rows);
+    let mut phase = Phase::default();
+    let mut tally = Tally::default();
+    for end in 1..=rows.len() {
+        let segment = phase.segment(&rows[end - 1]);
+        let (Some(example), Some(base)) = (example_at(rows, &bases, end), bases.get(end - 1))
+        else {
+            continue;
+        };
+        if end < from.max(WINDOW) {
+            continue;
+        }
+        let predicted = decode(&model.predict(&example.window, &example.context), base);
+        for (output, target) in absolute(&example.targets, base).iter().enumerate() {
+            let (Some(target), Some(estimate)) = (*target, base[output]) else {
+                continue;
+            };
+            let neural = predicted[output].map_or(0.0, |value| f64::from((value - target).abs()));
+            tally.add(
+                segment,
+                output,
+                neural,
+                f64::from((estimate - target).abs()),
+            );
+        }
+    }
+    tally.errors(true)
+}
+
 #[test]
-fn o_treino_e_a_validacao_mantem_os_mesmos_bits() {
+fn o_treino_com_a_tabela_chega_aos_mesmos_bits_do_treino_exemplo_a_exemplo() {
+    let (model, _) = trained();
+    let reference = reference_training(&rows());
+    assert_eq!(bits(&model.params.values), bits(&reference.params.values));
+}
+
+#[test]
+fn a_validacao_preparada_uma_vez_da_os_mesmos_erros() {
     let (model, errors) = trained();
-    assert_eq!(digest(&model.params.values), 8734296092838874606);
-    let expected = (4626050987649874554, Some(4609627318293955558), 394);
-    assert_eq!(bits(errors), expected);
-    assert_eq!(bits(validate(&rows(), 280, Some(&model))), expected);
+    let rows = rows();
+    let expected = reference_validation(&rows, 280, &model);
+    assert_eq!(validate(&rows, 280, Some(&model)), expected);
+    assert_eq!(errors, expected);
 }
