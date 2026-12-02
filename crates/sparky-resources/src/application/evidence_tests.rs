@@ -4,6 +4,7 @@ use super::learning::{Learner, Verdict, shape};
 use super::learning_support::{fresh, small, wave};
 use super::progress::Outcome;
 use super::selection::best;
+use super::validation::Holdout;
 use crate::domain::{Activities, Features};
 use crate::neural::{Adam, Hybrid};
 
@@ -78,6 +79,10 @@ fn empate_sem_evidencia_mantem_o_anterior() {
     let plan = small();
     let previous = Hybrid::new(shape(&plan), 9);
     let rows = silent(200);
-    let (chosen, _) = best(Some(previous.clone()), fresh(plan), &rows, 140);
+    let (chosen, _) = best(
+        Some(previous.clone()),
+        fresh(plan),
+        &Holdout::new(&rows, 140),
+    );
     assert_eq!(chosen, previous);
 }

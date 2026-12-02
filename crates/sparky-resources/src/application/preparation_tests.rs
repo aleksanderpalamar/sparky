@@ -8,11 +8,11 @@ use crate::neural::Hybrid;
 
 fn row(index: usize) -> Sample {
     let gap = if index >= 230 { 900.0 } else { 0.0 };
-    let jitter = if index % 7 == 0 { 0.5 } else { 0.0 };
+    let jitter = if index.is_multiple_of(7) { 0.5 } else { 0.0 };
     let at = index as f64 * 2.0 + gap + jitter;
     let phase = (at / 40.0) * std::f64::consts::TAU;
     let busy = 50.0 + 30.0 * phase.sin() as f32;
-    let memory = (index % 11 != 0).then(|| 40.0 + 10.0 * phase.cos() as f32);
+    let memory = (!index.is_multiple_of(11)).then(|| 40.0 + 10.0 * phase.cos() as f32);
     let activities = if index % 50 < 20 {
         Activities::default().with(Activity::Gaming)
     } else {

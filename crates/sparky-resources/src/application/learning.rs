@@ -8,7 +8,8 @@ pub use super::plan::{Plan, shape};
 use super::progress::{Outcome, Progress};
 use super::reference::{Base, bases};
 use super::selection::{Judged, best, judge};
-use super::validation::Errors;
+use super::table::Table;
+use super::validation::{Errors, Holdout};
 use crate::neural::{Adam, Hybrid};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -23,7 +24,8 @@ struct Session {
     model: Hybrid,
     adam: Adam,
     rows: Vec<Sample>,
-    bases: Vec<Base>,
+    table: Table,
+    lessons: Vec<Example>,
     cursor: usize,
     epoch: usize,
     updates: usize,
@@ -104,10 +106,10 @@ impl Learner {
             .get_or_insert_with(|| start(plan, &self.history, self.incumbent.as_ref().or(active)));
         let Division { split, last } = divide(session.rows.len());
         while Instant::now() < deadline && session.epoch < plan.epochs {
-            let lessons: Vec<Example> = (session.cursor..(session.cursor + plan.batch).min(last))
-                .filter_map(|end| lesson(&session.rows, &session.bases, split, end))
-                .collect();
-            if practise(&mut session.model, &mut session.adam, &lessons, &plan) > 0 {
+            let ends = session.cursor..(session.cursor + plan.batch).min(last);
+            let count = session.table.batch(ends, &mut session.lessons);
+            let lessons = &session.lessons[..count];
+            if practise(&mut session.model, &mut session.adam, lessons, &plan) > 0 {
                 session.updates += 1;
             }
             session.cursor += plan.batch;
@@ -124,10 +126,11 @@ impl Learner {
         };
         self.updates = session.updates;
         let previous = self.incumbent.take();
-        let (model, diagnosis) = best(previous.clone(), session.model, &session.rows, split);
+        let holdout = Holdout::new(&session.rows, split);
+        let (model, diagnosis) = best(previous.clone(), session.model, &holdout);
         let errors = diagnosis.errors(true);
         self.diagnosis = Some(diagnosis);
-        match judge(&plan, model, &session.rows, split, active, errors) {
+        match judge(&plan, model, &holdout, active, errors) {
             Judged::Promoted(model, errors) => Verdict::Promoted(Box::new(model), errors),
             Judged::Rejected(errors, Outcome::NoData, _) => {
                 self.incumbent = previous;
@@ -167,10 +170,14 @@ fn start(plan: Plan, history: &VecDeque<Sample>, origin: Option<&Hybrid>) -> Ses
         .unwrap_or_else(|| Hybrid::still(shape(&plan), plan.seed));
     let adam = Adam::new(plan.rate, model.params.len());
     let rows: Vec<Sample> = history.iter().copied().collect();
+    let bases = bases(&rows);
+    let Division { split, last } = divide(rows.len());
+    let table = Table::build(&rows[..split], &bases[..split], WINDOW..last);
     Session {
         model,
         adam,
-        bases: bases(&rows),
+        table,
+        lessons: Vec::with_capacity(plan.batch),
         rows,
         cursor: WINDOW,
         epoch: 0,

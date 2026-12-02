@@ -36,8 +36,12 @@ pub fn step_input(sample: &Sample, elapsed: f64) -> Vec<f32> {
         .map(|metric| flag(sample.features.get(*metric).is_some()));
     values
         .chain(masks)
-        .chain(std::iter::once((elapsed / TIME_SCALE).min(10.0) as f32))
+        .chain(std::iter::once(elapsed_input(elapsed)))
         .collect()
+}
+
+pub fn elapsed_input(elapsed: f64) -> f32 {
+    (elapsed / TIME_SCALE).min(10.0) as f32
 }
 
 pub fn context(
