@@ -44,6 +44,8 @@ mod observer_tests;
 pub mod plan;
 pub mod progress;
 #[cfg(test)]
+mod preparation_tests;
+#[cfg(test)]
 mod progress_tests;
 pub mod recent;
 #[cfg(test)]
