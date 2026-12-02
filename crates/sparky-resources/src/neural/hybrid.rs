@@ -129,6 +129,11 @@ impl Hybrid {
         loss
     }
 
+    #[cfg(test)]
+    pub(super) fn traced(&self, sequence: &[Vec<f32>], context: &[f32]) -> Vec<f32> {
+        self.pass(sequence, context).output
+    }
+
     fn pass(&self, sequence: &[Vec<f32>], context: &[f32]) -> Pass {
         let mut scratch = self.gru.scratch();
         let mut state = vec![0.0; self.gru.hidden];
