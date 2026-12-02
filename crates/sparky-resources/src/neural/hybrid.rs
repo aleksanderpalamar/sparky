@@ -79,7 +79,15 @@ impl Hybrid {
     }
 
     pub fn predict(&self, sequence: &[Vec<f32>], context: &[f32]) -> Vec<f32> {
-        self.pass(sequence, context).output
+        let mut scratch = self.gru.scratch();
+        let mut joined = Vec::with_capacity(self.gru.hidden + context.len());
+        joined.resize(self.gru.hidden, 0.0);
+        for input in sequence {
+            self.gru
+                .advance(&self.params, input, &mut joined, &mut scratch);
+        }
+        joined.extend_from_slice(context);
+        self.readout(&joined).1
     }
 
     pub fn loss(&self, sequence: &[Vec<f32>], context: &[f32], target: &[Option<f32>]) -> f32 {
@@ -121,26 +129,39 @@ impl Hybrid {
         loss
     }
 
+    #[cfg(test)]
+    pub(super) fn traced(&self, sequence: &[Vec<f32>], context: &[f32]) -> Vec<f32> {
+        self.pass(sequence, context).output
+    }
+
     fn pass(&self, sequence: &[Vec<f32>], context: &[f32]) -> Pass {
+        let mut scratch = self.gru.scratch();
         let mut state = vec![0.0; self.gru.hidden];
         let mut steps = Vec::with_capacity(sequence.len());
         for input in sequence {
-            let step = self.gru.step(&self.params, input, &state);
+            let step = self.gru.step(&self.params, input, &state, &mut scratch);
             state.clone_from(&step.output);
             steps.push(step);
         }
         let joined: Vec<f32> = state.into_iter().chain(context.iter().copied()).collect();
-        let mut sums = vec![0.0; self.blend.outputs];
-        self.blend.forward(&self.params, &joined, &mut sums);
-        let active: Vec<f32> = sums.iter().map(|sum| activate(*sum)).collect();
-        let mut output = vec![0.0; self.head.outputs];
-        self.head.forward(&self.params, &active, &mut output);
+        let (active, output) = self.readout(&joined);
         Pass {
             steps,
             joined,
             active,
             output,
         }
+    }
+
+    fn readout(&self, joined: &[f32]) -> (Vec<f32>, Vec<f32>) {
+        let mut active = vec![0.0; self.blend.outputs];
+        self.blend.forward(&self.params, joined, &mut active);
+        for value in &mut active {
+            *value = activate(*value);
+        }
+        let mut output = vec![0.0; self.head.outputs];
+        self.head.forward(&self.params, &active, &mut output);
+        (active, output)
     }
 }
 

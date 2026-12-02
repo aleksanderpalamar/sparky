@@ -24,6 +24,16 @@ pub struct Step {
     pub output: Vec<f32>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct Scratch {
+    update: Vec<f32>,
+    update_recurrent: Vec<f32>,
+    reset: Vec<f32>,
+    reset_recurrent: Vec<f32>,
+    candidate: Vec<f32>,
+    recurrent: Vec<f32>,
+}
+
 impl Gru {
     pub fn new(params: &mut Parameters, inputs: usize, hidden: usize, rng: &mut Rng) -> Self {
         let mut layer = |size| Dense::new(params, size, hidden, rng);
@@ -56,40 +66,70 @@ impl Gru {
         }
     }
 
-    pub fn step(&self, params: &Parameters, input: &[f32], previous: &[f32]) -> Step {
-        let both = |from_input: &Dense, from_hidden: &Dense| {
-            let (mut sum, mut recurrent) = (vec![0.0; self.hidden], vec![0.0; self.hidden]);
-            from_input.forward(params, input, &mut sum);
-            from_hidden.forward(params, previous, &mut recurrent);
-            (sum, recurrent)
-        };
-        let (update_in, update_rec) = both(&self.update_input, &self.update_hidden);
-        let (reset_in, reset_rec) = both(&self.reset_input, &self.reset_hidden);
-        let (candidate_in, recurrent) = both(&self.candidate_input, &self.candidate_hidden);
-        let update: Vec<f32> = update_in
-            .iter()
-            .zip(&update_rec)
-            .map(|(a, b)| sigmoid(a + b))
-            .collect();
-        let reset: Vec<f32> = reset_in
-            .iter()
-            .zip(&reset_rec)
-            .map(|(a, b)| sigmoid(a + b))
-            .collect();
-        let candidate: Vec<f32> = (0..self.hidden)
-            .map(|i| (candidate_in[i] + reset[i] * recurrent[i]).tanh())
-            .collect();
+    pub fn scratch(&self) -> Scratch {
+        let zeros = || vec![0.0; self.hidden];
+        Scratch {
+            update: zeros(),
+            update_recurrent: zeros(),
+            reset: zeros(),
+            reset_recurrent: zeros(),
+            candidate: zeros(),
+            recurrent: zeros(),
+        }
+    }
+
+    pub fn step(
+        &self,
+        params: &Parameters,
+        input: &[f32],
+        previous: &[f32],
+        scratch: &mut Scratch,
+    ) -> Step {
+        self.gates(params, input, previous, scratch);
         let output = (0..self.hidden)
-            .map(|i| (1.0 - update[i]) * candidate[i] + update[i] * previous[i])
+            .map(|i| blend(scratch, i, previous[i]))
             .collect();
         Step {
             input: input.to_vec(),
             previous: previous.to_vec(),
-            update,
-            reset,
-            candidate,
-            recurrent,
+            update: scratch.update.clone(),
+            reset: scratch.reset.clone(),
+            candidate: scratch.candidate.clone(),
+            recurrent: scratch.recurrent.clone(),
             output,
+        }
+    }
+
+    pub fn advance(
+        &self,
+        params: &Parameters,
+        input: &[f32],
+        state: &mut [f32],
+        scratch: &mut Scratch,
+    ) {
+        self.gates(params, input, state, scratch);
+        for (i, value) in state.iter_mut().enumerate().take(self.hidden) {
+            *value = blend(scratch, i, *value);
+        }
+    }
+
+    fn gates(&self, params: &Parameters, input: &[f32], previous: &[f32], scratch: &mut Scratch) {
+        self.update_input
+            .forward(params, input, &mut scratch.update);
+        self.update_hidden
+            .forward(params, previous, &mut scratch.update_recurrent);
+        self.reset_input.forward(params, input, &mut scratch.reset);
+        self.reset_hidden
+            .forward(params, previous, &mut scratch.reset_recurrent);
+        self.candidate_input
+            .forward(params, input, &mut scratch.candidate);
+        self.candidate_hidden
+            .forward(params, previous, &mut scratch.recurrent);
+        for i in 0..self.hidden {
+            scratch.update[i] = sigmoid(scratch.update[i] + scratch.update_recurrent[i]);
+            scratch.reset[i] = sigmoid(scratch.reset[i] + scratch.reset_recurrent[i]);
+            scratch.candidate[i] =
+                (scratch.candidate[i] + scratch.reset[i] * scratch.recurrent[i]).tanh();
         }
     }
 
@@ -129,4 +169,8 @@ impl Gru {
             .backward(params, &step.previous, &recurrent, Some(&mut previous));
         previous
     }
+}
+
+fn blend(scratch: &Scratch, i: usize, previous: f32) -> f32 {
+    (1.0 - scratch.update[i]) * scratch.candidate[i] + scratch.update[i] * previous
 }
