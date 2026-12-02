@@ -1,4 +1,4 @@
-use super::reference::{Base, Misses, bases, continuous, misses};
+use super::reference::{Base, Misses, arrival, bases, continuous, misses};
 use crate::domain::activity::ACTIVITIES;
 use crate::domain::{Activities, Features, METRICS};
 
@@ -124,13 +124,6 @@ pub fn example_at(rows: &[Sample], bases: &[Base], end: usize) -> Option<Example
         context: context(now.activities, base, &now.features, &missed),
         targets,
     })
-}
-
-fn arrival(future: &[Sample], when: f64, tolerance: f64) -> Option<&Sample> {
-    future
-        .iter()
-        .find(|sample| sample.at >= when)
-        .filter(|sample| sample.at <= when + tolerance)
 }
 
 fn flag(on: bool) -> f32 {

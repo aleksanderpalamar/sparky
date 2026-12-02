@@ -64,3 +64,9 @@ pub fn misses(samples: &[Sample], bases: &[Base]) -> Misses {
         Some((actual - expected) / SCALE)
     })
 }
+
+pub fn arrival(future: &[Sample], when: f64, tolerance: f64) -> Option<&Sample> {
+    future
+        .get(future.partition_point(|sample| sample.at < when))
+        .filter(|sample| sample.at <= when + tolerance)
+}
