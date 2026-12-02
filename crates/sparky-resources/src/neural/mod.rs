@@ -4,6 +4,8 @@ pub mod dense;
 mod gradient_tests;
 pub mod gru;
 pub mod hybrid;
+#[cfg(test)]
+mod inference_tests;
 pub mod objective;
 #[cfg(test)]
 mod objective_tests;
