@@ -1,4 +1,6 @@
+use smithay::backend::renderer::utils::with_renderer_surface_state;
 use smithay::desktop::layer_map_for_output;
+use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::SERIAL_COUNTER;
 use smithay::wayland::shell::wlr_layer::{KeyboardInteractivity, Layer};
 
@@ -60,6 +62,7 @@ impl Sparky {
                     (
                         state.layer,
                         state.keyboard_interactivity,
+                        content(layer.wl_surface()),
                         layer.wl_surface().clone(),
                     )
                 })
@@ -69,12 +72,28 @@ impl Sparky {
     }
 }
 
-fn newest_exclusive<T>(layers: Vec<(Layer, KeyboardInteractivity, T)>) -> Option<T> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Content {
+    Drawn,
+    Blank,
+}
+
+fn content(surface: &WlSurface) -> Content {
+    let drawn = with_renderer_surface_state(surface, |state| state.buffer().is_some());
+    match drawn {
+        Some(true) => Content::Drawn,
+        Some(false) | None => Content::Blank,
+    }
+}
+
+fn newest_exclusive<T>(layers: Vec<(Layer, KeyboardInteractivity, Content, T)>) -> Option<T> {
     layers
         .into_iter()
         .enumerate()
-        .filter(|(_, (_, interactivity, _))| *interactivity == KeyboardInteractivity::Exclusive)
-        .filter_map(|(order, (layer, _, item))| Some(((rank(layer)?, order), item)))
+        .filter(|(_, (_, interactivity, content, _))| {
+            *interactivity == KeyboardInteractivity::Exclusive && *content == Content::Drawn
+        })
+        .filter_map(|(order, (layer, _, _, item))| Some(((rank(layer)?, order), item)))
         .max_by_key(|(key, _)| *key)
         .map(|(_, item)| item)
 }
@@ -91,15 +110,16 @@ fn rank(layer: Layer) -> Option<u8> {
 mod tests {
     use smithay::wayland::shell::wlr_layer::{KeyboardInteractivity, Layer};
 
-    use super::newest_exclusive;
+    use super::{Content, newest_exclusive};
 
     const EXCLUSIVE: KeyboardInteractivity = KeyboardInteractivity::Exclusive;
+    const DRAWN: Content = Content::Drawn;
 
     #[test]
     fn a_camada_exclusiva_mais_nova_recebe_o_teclado() {
         let layers = vec![
-            (Layer::Overlay, EXCLUSIVE, "painel"),
-            (Layer::Overlay, EXCLUSIVE, "captura"),
+            (Layer::Overlay, EXCLUSIVE, DRAWN, "painel"),
+            (Layer::Overlay, EXCLUSIVE, DRAWN, "captura"),
         ];
         assert_eq!(newest_exclusive(layers), Some("captura"));
     }
@@ -107,19 +127,37 @@ mod tests {
     #[test]
     fn overlay_vence_top_e_camadas_sem_exclusividade_sao_ignoradas() {
         let layers = vec![
-            (Layer::Overlay, EXCLUSIVE, "painel"),
-            (Layer::Top, EXCLUSIVE, "barra"),
-            (Layer::Overlay, KeyboardInteractivity::OnDemand, "aviso"),
-            (Layer::Background, EXCLUSIVE, "fundo"),
+            (Layer::Overlay, EXCLUSIVE, DRAWN, "painel"),
+            (Layer::Top, EXCLUSIVE, DRAWN, "barra"),
+            (
+                Layer::Overlay,
+                KeyboardInteractivity::OnDemand,
+                DRAWN,
+                "aviso",
+            ),
+            (Layer::Background, EXCLUSIVE, DRAWN, "fundo"),
         ];
         assert_eq!(newest_exclusive(layers), Some("painel"));
         let layers = vec![
-            (Layer::Top, EXCLUSIVE, "barra"),
-            (Layer::Bottom, EXCLUSIVE, "dock"),
+            (Layer::Top, EXCLUSIVE, DRAWN, "barra"),
+            (Layer::Bottom, EXCLUSIVE, DRAWN, "dock"),
         ];
         assert_eq!(newest_exclusive(layers), Some("barra"));
         assert_eq!(
-            newest_exclusive(vec![(Layer::Top, KeyboardInteractivity::None, "x")]),
+            newest_exclusive(vec![(Layer::Top, KeyboardInteractivity::None, DRAWN, "x")]),
+            None
+        );
+    }
+
+    #[test]
+    fn camada_exclusiva_que_nunca_desenhou_nao_prende_o_teclado() {
+        let layers = vec![
+            (Layer::Top, EXCLUSIVE, DRAWN, "painel"),
+            (Layer::Overlay, EXCLUSIVE, Content::Blank, "aviso travado"),
+        ];
+        assert_eq!(newest_exclusive(layers), Some("painel"));
+        assert_eq!(
+            newest_exclusive(vec![(Layer::Overlay, EXCLUSIVE, Content::Blank, "x")]),
             None
         );
     }

@@ -12,6 +12,8 @@ mod fixture;
 mod fullscreen;
 #[path = "pointer_layers/grabs.rs"]
 mod grabs;
+#[path = "pointer_layers/keyboard.rs"]
+mod keyboard;
 #[path = "pointer_layers/layers.rs"]
 mod layers;
 #[path = "pointer_layers/outputs.rs"]
