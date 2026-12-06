@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use super::obs_guide::{Guide, Launch, spawn};
+use super::obs_guide::{Guide, Launch, command, spawn};
 use crate::context::{Sensed, Unavailable};
 
 #[derive(Default)]
@@ -105,5 +105,24 @@ fn o_aviso_nasce_sem_os_sinais_bloqueados_do_daemon() {
         text.as_deref()
             .is_ok_and(|text| text.contains("0000000000000000")),
         "{text:?}"
+    );
+}
+
+#[test]
+fn o_aviso_abre_num_escopo_proprio_fora_dos_limites_do_servico() {
+    let command = command();
+    let args: Vec<_> = command.get_args().collect();
+    assert_eq!(command.get_program(), "systemd-run");
+    assert_eq!(
+        args,
+        [
+            "--user",
+            "--scope",
+            "--quiet",
+            "--collect",
+            "--slice=app.slice",
+            "--",
+            "sparky-obs-guide"
+        ]
     );
 }
