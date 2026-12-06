@@ -10,6 +10,14 @@ use crate::context::{Sensed, Unavailable};
 
 const GRACE: Duration = Duration::from_secs(30);
 const PROGRAM: &str = "sparky-obs-guide";
+const SCOPE: [&str; 6] = [
+    "--user",
+    "--scope",
+    "--quiet",
+    "--collect",
+    "--slice=app.slice",
+    "--",
+];
 
 pub trait Launch {
     fn launch(&mut self);
@@ -72,13 +80,19 @@ pub struct Spawn;
 
 impl Launch for Spawn {
     fn launch(&mut self) {
-        match spawn(&mut Command::new(PROGRAM)) {
+        match spawn(&mut command()) {
             Ok(mut child) => {
                 thread::spawn(move || child.wait());
             }
             Err(error) => eprintln!("sparky-resources: aviso do OBS não abriu: {error}"),
         }
     }
+}
+
+pub fn command() -> Command {
+    let mut command = Command::new("systemd-run");
+    command.args(SCOPE).arg(PROGRAM);
+    command
 }
 
 pub fn spawn(command: &mut Command) -> io::Result<Child> {
