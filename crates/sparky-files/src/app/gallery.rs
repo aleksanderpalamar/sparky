@@ -30,9 +30,9 @@ impl Files {
     }
 
     pub fn open_gallery(&mut self) -> Task<Message> {
-        match self.picture_selected() {
-            true => self.show_picture(self.listing.cursor()),
-            false => Task::none(),
+        match (self.picture_selected(), self.listing.cursor()) {
+            (true, Some(index)) => self.show_picture(index),
+            _ => Task::none(),
         }
     }
 
@@ -68,7 +68,10 @@ impl Files {
             .visible()
             .map(|entry| (entry.name.as_str(), entry.kind))
             .collect();
-        match neighbor(&items, self.listing.cursor(), forward) {
+        let Some(current) = self.listing.cursor() else {
+            return Task::none();
+        };
+        match neighbor(&items, current, forward) {
             Some(index) => self.show_picture(index),
             None => Task::none(),
         }

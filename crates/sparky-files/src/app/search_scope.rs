@@ -67,6 +67,7 @@ impl Files {
                     .filter(|entry| query.matches(&entry.name))
                     .collect();
                 self.listing.replace(found);
+                self.listing.ensure_selection();
                 self.fill_visible();
                 true
             }

@@ -119,7 +119,7 @@ impl Files {
         if let Gesture::Pressed { index, from, .. } = &gesture
             && *from == self.location
         {
-            return self.single_click(*index);
+            return self.settled(*index);
         }
         let Gesture::Dragging {
             names,

@@ -7,7 +7,7 @@ use crate::domain::context::Action;
 
 fn abrir_janela(cena: &mut Cena) {
     cena.files.listing.select_name("a.txt");
-    let indice = cena.files.listing.cursor();
+    let indice = cena.files.listing.cursor().expect("item selecionado");
     cena.mandar(Message::ContextEntry(indice));
     cena.mandar(Message::ContextAction(Action::OpenWith));
 }

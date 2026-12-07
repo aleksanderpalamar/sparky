@@ -1,5 +1,6 @@
 pub mod application;
 pub mod archive;
+pub mod band;
 pub mod batch_name;
 #[cfg(test)]
 mod batch_name_tests;
@@ -73,9 +74,13 @@ mod zoom_tests;
 mod context_tests;
 
 #[cfg(test)]
+mod band_tests;
+#[cfg(test)]
 mod grid_tests;
 #[cfg(test)]
 mod icons_tests;
+#[cfg(test)]
+mod listing_marks_tests;
 #[cfg(test)]
 mod listing_range_tests;
 #[cfg(test)]

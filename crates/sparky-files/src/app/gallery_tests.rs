@@ -27,7 +27,9 @@ fn cena() -> Cena {
 
 fn abrir(cena: &mut Cena, nome: &str) {
     cena.files.listing.select_name(nome);
-    cena.mandar(Message::ContextEntry(cena.files.listing.cursor()));
+    cena.mandar(Message::ContextEntry(
+        cena.files.listing.cursor().expect("item selecionado"),
+    ));
     cena.mandar(Message::ContextAction(Action::Gallery));
 }
 

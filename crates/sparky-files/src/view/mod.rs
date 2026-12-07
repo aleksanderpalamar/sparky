@@ -1,3 +1,4 @@
+pub mod band;
 pub mod batch_preview;
 pub mod chooser_bar;
 pub mod confirm_dialog;
@@ -14,6 +15,7 @@ mod open_with_list;
 pub mod operations;
 pub mod properties;
 pub mod search_status;
+pub mod selection_style;
 pub mod sidebar;
 mod sidebar_bookmarks;
 mod sidebar_device;

@@ -57,7 +57,7 @@ fn autenticar_nao_bloqueia_navegacao_e_cancelar_libera_nova_tentativa() {
         let interacting = async {
             started.await.unwrap();
             let _ = update::update(&mut scene.files, Message::Clicked(1));
-            assert_eq!(scene.files.listing.cursor(), 1);
+            assert_eq!(scene.files.listing.cursor(), Some(1));
             assert_eq!(
                 scene.files.volume_work,
                 Some(Operation::Mount("/dev/fixture".to_owned()))

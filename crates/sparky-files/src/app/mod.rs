@@ -1,5 +1,6 @@
 pub mod archive;
 mod background;
+pub mod band;
 pub mod batch;
 #[cfg(test)]
 mod bookmark_keys_tests;
@@ -102,6 +103,8 @@ mod handoff_tests;
 #[cfg(test)]
 mod history_tests;
 #[cfg(test)]
+mod initial_selection_tests;
+#[cfg(test)]
 mod jobs_tests;
 #[cfg(test)]
 mod keys_tests;
@@ -111,6 +114,8 @@ mod location_tests;
 mod menu_actions_tests;
 #[cfg(test)]
 mod mtp_tests;
+#[cfg(test)]
+mod multiple_selection_tests;
 #[cfg(test)]
 mod navigation_keys_tests;
 #[cfg(test)]

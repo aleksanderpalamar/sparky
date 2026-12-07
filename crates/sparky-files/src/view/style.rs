@@ -1,3 +1,4 @@
+use crate::domain::band::Cells;
 use crate::domain::grid::{Layout, ViewMode};
 use crate::domain::zoom::Zooms;
 use iced::widget::{button, container};
@@ -53,6 +54,39 @@ pub fn layout_for(mode: ViewMode, size: Size, metrics: Metrics) -> Layout {
         ((width + SPACING) / (metrics.tile_width + SPACING)).floor() as usize,
         ((height + SPACING) / (metrics.tile_height + SPACING)).floor() as usize,
     )
+}
+
+pub fn cells_for(
+    mode: ViewMode,
+    size: Size,
+    metrics: Metrics,
+    layout: Layout,
+    top: usize,
+) -> (Cells, f32) {
+    match mode {
+        ViewMode::List => (
+            Cells {
+                columns: 1,
+                width: f32::MAX / 4.0,
+                height: metrics.row_height,
+                gap: 0.0,
+                top,
+            },
+            0.0,
+        ),
+        ViewMode::Grid => {
+            let width = (size.width - SIDEBAR_WIDTH - PADDING * 2.0).max(1.0);
+            let gaps = SPACING * layout.columns.saturating_sub(1) as f32;
+            let cells = Cells {
+                columns: layout.columns,
+                width: ((width - gaps) / layout.columns as f32).max(1.0),
+                height: metrics.tile_height,
+                gap: SPACING,
+                top,
+            };
+            (cells, PADDING)
+        }
+    }
 }
 
 pub fn dialog(skin: Skin, fill: Color) -> container::Style {

@@ -11,7 +11,11 @@ use crate::app::volumes;
 pub fn update(files: &mut Files, message: Message) -> Task<Message> {
     let pointer = matches!(
         message,
-        Message::Pointer(_) | Message::Hover(_) | Message::Unhover(_) | Message::Modifiers(_)
+        Message::Pointer(_)
+            | Message::AreaMoved(_)
+            | Message::Hover(_)
+            | Message::Unhover(_)
+            | Message::Modifiers(_)
     );
     let task = dispatch(files, message);
     if pointer {
@@ -27,6 +31,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::Wheel(lines, toward) => files.wheel(lines, toward),
         Message::Pointer(point) => return files.pointer_at(point),
         Message::Released => return files.release_all(),
+        Message::AreaMoved(point) => files.area_moved(point),
+        Message::BandPress => files.band_press(),
         Message::Hover(target) => files.hovered(target),
         Message::Unhover(target) => files.unhovered(target),
         Message::Modifiers(modifiers) => files.hold_keys(modifiers),

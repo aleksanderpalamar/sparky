@@ -51,7 +51,7 @@ fn por_padrao_as_letras_continuam_sendo_atalhos() {
     assert!(marcado);
     cena.files.listing.first();
     letra(&mut cena, "j");
-    assert_eq!(cena.files.listing.cursor(), 1);
+    assert_eq!(cena.files.listing.cursor(), Some(1));
     assert_eq!(cena.files.mode, Mode::Browse);
 }
 

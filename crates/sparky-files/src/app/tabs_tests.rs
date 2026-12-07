@@ -93,6 +93,7 @@ fn a_busca_de_uma_aba_guardada_continua_chegando_nela() {
     cena.mandar(Message::Tab(0));
     assert!(nomes(&cena).contains(&"Fotos/abc.txt".to_owned()));
     assert_eq!(titles(&cena.files), ["Busca: a", "work"]);
+    assert_eq!(cena.selecionado().as_deref(), Some("Fotos/abc.txt"));
 }
 
 #[test]
