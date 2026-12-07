@@ -11,14 +11,15 @@ pub enum Typing {
     Prefix,
 }
 
-pub fn prefix_match(names: &[&str], cursor: usize, prefix: &str) -> Option<usize> {
+pub fn prefix_match(names: &[&str], cursor: Option<usize>, prefix: &str) -> Option<usize> {
     let wanted = prefix.to_lowercase();
     if names.is_empty() || wanted.is_empty() {
         return None;
     }
-    let start = match wanted.chars().count() {
-        1 => cursor + 1,
-        _ => cursor,
+    let start = match (cursor, wanted.chars().count()) {
+        (None, _) => 0,
+        (Some(cursor), 1) => cursor + 1,
+        (Some(cursor), _) => cursor,
     };
     (0..names.len())
         .map(|offset| (start + offset) % names.len())
@@ -37,20 +38,26 @@ mod tests {
 
     #[test]
     fn uma_letra_vai_para_o_proximo_item_com_ela_e_da_a_volta() {
-        assert_eq!(prefix_match(&NOMES, 0, "a"), Some(1));
-        assert_eq!(prefix_match(&NOMES, 1, "a"), Some(2));
-        assert_eq!(prefix_match(&NOMES, 3, "A"), Some(1));
+        assert_eq!(prefix_match(&NOMES, Some(0), "a"), Some(1));
+        assert_eq!(prefix_match(&NOMES, Some(1), "a"), Some(2));
+        assert_eq!(prefix_match(&NOMES, Some(3), "A"), Some(1));
     }
 
     #[test]
     fn mais_letras_ficam_no_item_atual_enquanto_ele_combina() {
-        assert_eq!(prefix_match(&NOMES, 2, "ab"), Some(2));
-        assert_eq!(prefix_match(&NOMES, 1, "ap"), Some(3));
+        assert_eq!(prefix_match(&NOMES, Some(2), "ab"), Some(2));
+        assert_eq!(prefix_match(&NOMES, Some(1), "ap"), Some(3));
     }
 
     #[test]
     fn sem_combinacao_nao_seleciona() {
-        assert_eq!(prefix_match(&NOMES, 0, "z"), None);
-        assert_eq!(prefix_match(&[], 0, "a"), None);
+        assert_eq!(prefix_match(&NOMES, Some(0), "z"), None);
+        assert_eq!(prefix_match(&[], Some(0), "a"), None);
+    }
+
+    #[test]
+    fn sem_selecao_a_busca_comeca_do_primeiro_item() {
+        assert_eq!(prefix_match(&NOMES, None, "f"), Some(0));
+        assert_eq!(prefix_match(&NOMES, None, "a"), Some(1));
     }
 }

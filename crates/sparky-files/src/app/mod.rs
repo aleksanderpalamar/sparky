@@ -102,6 +102,8 @@ mod handoff_tests;
 #[cfg(test)]
 mod history_tests;
 #[cfg(test)]
+mod initial_selection_tests;
+#[cfg(test)]
 mod jobs_tests;
 #[cfg(test)]
 mod keys_tests;

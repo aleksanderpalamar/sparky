@@ -36,17 +36,22 @@ fn alternar_grade_e_lista_preserva_filtro_selecao_e_marcacoes() {
 #[test]
 fn setas_movem_por_celulas_e_h_l_continuam_entrando_e_voltando() {
     let mut scene = many();
+    scene.mandar(Message::Key(
+        Key::Named(Named::ArrowDown),
+        Modifiers::empty(),
+    ));
+    assert_eq!(scene.files.listing.cursor(), Some(0));
     let columns = scene.files.layout.columns;
     scene.mandar(Message::Key(
         Key::Named(Named::ArrowDown),
         Modifiers::empty(),
     ));
-    assert_eq!(scene.files.listing.cursor(), columns);
+    assert_eq!(scene.files.listing.cursor(), Some(columns));
     scene.mandar(Message::Key(
         Key::Named(Named::ArrowRight),
         Modifiers::empty(),
     ));
-    assert_eq!(scene.files.listing.cursor(), columns + 1);
+    assert_eq!(scene.files.listing.cursor(), Some(columns + 1));
     scene.files.listing.first();
     scene.mandar(Message::Key(Key::Character("l".into()), Modifiers::empty()));
     assert_eq!(scene.files.location, scene.work().join("Fotos"));
@@ -91,7 +96,7 @@ fn clique_usa_indice_absoluto_depois_da_rolagem() {
         .range(scene.files.viewport.top(), scene.files.listing.len())
         .start;
     scene.mandar(Message::Clicked(index));
-    assert_eq!(scene.files.listing.cursor(), index);
+    assert_eq!(scene.files.listing.cursor(), Some(index));
 }
 
 #[test]
@@ -148,7 +153,7 @@ fn renomear_para_fora_da_pagina_mantem_item_visivel() {
             .files
             .layout
             .range(scene.files.viewport.top(), scene.files.listing.len())
-            .contains(&scene.files.listing.cursor())
+            .contains(&scene.files.listing.cursor().unwrap_or(usize::MAX))
     );
 }
 
@@ -165,6 +170,6 @@ fn criar_fora_da_pagina_mantem_item_visivel() {
             .files
             .layout
             .range(scene.files.viewport.top(), scene.files.listing.len())
-            .contains(&scene.files.listing.cursor())
+            .contains(&scene.files.listing.cursor().unwrap_or(usize::MAX))
     );
 }

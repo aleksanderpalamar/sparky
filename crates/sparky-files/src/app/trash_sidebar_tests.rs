@@ -29,6 +29,7 @@ fn paginas_virtuais_nao_executam_acoes_da_lixeira_anterior() {
         assert!(matches!(scene.files.mode, Mode::Browse));
         scene.mandar(Message::Trash(TrashEvent::Open));
         assert!(scene.files.in_trash());
+        scene.files.listing.first();
         scene.mandar(Message::Trash(TrashEvent::RestoreSelected));
         assert!(file.exists());
     }

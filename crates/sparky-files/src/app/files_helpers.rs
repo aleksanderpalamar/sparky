@@ -19,10 +19,14 @@ impl Files {
     }
 
     pub fn follow(&mut self) {
-        self.viewport.follow(
-            self.listing.cursor() / self.layout.columns,
-            self.layout.row_count(self.listing.len()),
-        );
+        self.viewport
+            .follow(self.cursor_row(), self.layout.row_count(self.listing.len()));
+    }
+
+    pub fn cursor_row(&self) -> usize {
+        self.listing
+            .cursor()
+            .map_or(self.viewport.top(), |cursor| cursor / self.layout.columns)
     }
 
     pub fn inform(&mut self, text: String) {

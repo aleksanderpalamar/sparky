@@ -5,14 +5,14 @@ impl Listing {
         if index >= self.len() {
             return;
         }
-        let start = self.anchor_index().unwrap_or(self.cursor);
+        let start = self.anchor_index().or(self.cursor).unwrap_or(index);
         let anchor = self.anchor.take().or_else(|| self.selected_name());
         let (low, high) = (start.min(index), start.max(index));
         self.marked = (low..=high)
             .filter_map(|position| self.get(position))
             .map(|entry| entry.name.clone())
             .collect();
-        self.cursor = index;
+        self.cursor = Some(index);
         self.anchor = anchor;
     }
 
@@ -20,7 +20,7 @@ impl Listing {
         if let Some(index) =
             selected.and_then(|name| self.visible().position(|entry| entry.name == name))
         {
-            self.cursor = index;
+            self.cursor = Some(index);
         }
         if self.anchor_index().is_none() {
             self.anchor = None;

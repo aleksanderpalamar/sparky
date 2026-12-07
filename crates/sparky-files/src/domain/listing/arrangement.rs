@@ -32,8 +32,11 @@ impl Listing {
 
     pub fn set_filter(&mut self, filter: &str) {
         self.filter = filter.to_owned();
-        self.cursor = 0;
+        self.cursor = None;
         self.refresh();
+        if !self.filter.is_empty() {
+            self.first();
+        }
     }
 }
 

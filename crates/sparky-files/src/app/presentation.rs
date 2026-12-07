@@ -13,7 +13,7 @@ impl Files {
         self.layout = layout_for(self.view_mode, size, metrics(self.zooms));
         self.viewport.resize(
             self.layout.rows,
-            self.listing.cursor() / self.layout.columns,
+            self.cursor_row(),
             self.layout.row_count(self.listing.len()),
         );
     }
@@ -44,14 +44,19 @@ impl Files {
     }
 
     pub fn move_cursor(&mut self, direction: Direction) {
-        let index = self
-            .layout
-            .neighbor(self.listing.cursor(), self.listing.len(), direction);
+        let Some(cursor) = self.listing.cursor() else {
+            self.listing.first();
+            return;
+        };
+        let index = self.layout.neighbor(cursor, self.listing.len(), direction);
         self.listing.select(index);
     }
 
     pub fn extend_selection(&mut self, reach: Reach) {
-        let cursor = self.listing.cursor();
+        let Some(cursor) = self.listing.cursor() else {
+            self.listing.first();
+            return;
+        };
         let last = self.listing.len().saturating_sub(1);
         let page = self.layout.capacity();
         let target = match reach {

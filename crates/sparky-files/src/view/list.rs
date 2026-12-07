@@ -22,7 +22,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
     let rows = range.filter_map(|index| {
         let entry = files.listing.get(index)?;
         let highlight = Highlight::when(
-            index == files.listing.cursor() || files.is_drop_target(DropTarget::Entry(index)),
+            files.listing.cursor() == Some(index) || files.is_drop_target(DropTarget::Entry(index)),
         );
         Some(entry_row(files, entry, index, highlight))
     });

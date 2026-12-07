@@ -22,7 +22,7 @@ fn prefixo_no_seletor_rola_ate_o_item_escolhido() {
         Message::Key(Key::Character("z".into()), Modifiers::empty()),
     );
     let alvo = indice(&cena, "zeta.txt");
-    assert_eq!(cena.files.listing.cursor(), alvo);
+    assert_eq!(cena.files.listing.cursor(), Some(alvo));
     assert_eq!(cena.files.viewport.top(), alvo / cena.files.layout.columns);
 }
 
