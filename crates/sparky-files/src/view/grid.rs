@@ -10,8 +10,9 @@ use crate::domain::preferences::Click;
 use crate::i18n;
 use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
+use crate::view::selection_style;
 use crate::view::style::metrics;
-use sparky_ui::style::{self, Highlight, PADDING, SPACING, TEXT_SIZE};
+use sparky_ui::style::{Highlight, PADDING, SPACING, TEXT_SIZE};
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
     let tile_height = metrics(files.zooms).tile_height;
@@ -88,7 +89,7 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
         .height(size.tile_height)
         .align_y(Vertical::Center)
         .clip(true)
-        .style(move |_| style::row(skin, highlight));
+        .style(move |_| selection_style::item(skin, highlight));
     let area = mouse_area(cell)
         .on_enter(Message::Hover(DropTarget::Entry(index)))
         .on_exit(Message::Unhover(DropTarget::Entry(index)))

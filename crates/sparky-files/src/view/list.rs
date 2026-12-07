@@ -14,8 +14,9 @@ use crate::i18n;
 use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
+use crate::view::selection_style;
 use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
-use sparky_ui::style::{self, Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
+use sparky_ui::style::{Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
 
 pub fn list(files: &Files) -> Element<'_, Message> {
     let row_height = metrics(files.zooms).row_height;
@@ -80,7 +81,7 @@ fn entry_row<'a>(
         .width(Length::Fill)
         .padding([0.0, PADDING])
         .align_y(Vertical::Center)
-        .style(move |_| style::row(skin, highlight));
+        .style(move |_| selection_style::item(skin, highlight));
     let area = mouse_area(cell)
         .on_enter(Message::Hover(DropTarget::Entry(row_index)))
         .on_exit(Message::Unhover(DropTarget::Entry(row_index)))
