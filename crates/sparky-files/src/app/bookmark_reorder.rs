@@ -62,6 +62,7 @@ impl Files {
     }
 
     pub fn release_all(&mut self) -> Task<Message> {
+        self.band_release();
         match std::mem::take(&mut self.bookmarks.reorder) {
             Reorder::Idle => return self.released(),
             Reorder::Pressed { index, .. } => self.open_bookmark(index),

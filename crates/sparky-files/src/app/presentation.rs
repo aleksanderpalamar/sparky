@@ -1,6 +1,8 @@
-use iced::Size;
+use iced::{Size, Task};
 
+use super::drop::Gesture;
 use super::keys::Reach;
+use super::message::Message;
 use super::state::Files;
 use crate::domain::grid::{Direction, ViewMode};
 use crate::domain::preferences::Change;
@@ -74,7 +76,27 @@ impl Files {
             self.listing.extend_to(index);
             return;
         }
-        self.listing.select(index);
+        if !self.keys.control() {
+            self.listing.pick(index);
+        }
         self.pressed(index);
+        if matches!(self.gesture, Gesture::Idle) {
+            self.settle(index);
+        }
+    }
+
+    pub fn settled(&mut self, index: usize) -> Task<Message> {
+        self.settle(index);
+        match self.keys.control() {
+            true => Task::none(),
+            false => self.single_click(index),
+        }
+    }
+
+    fn settle(&mut self, index: usize) {
+        match self.keys.control() {
+            true => self.listing.toggle_at(index),
+            false => self.listing.collapse(index),
+        }
     }
 }

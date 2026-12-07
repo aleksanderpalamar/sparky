@@ -32,6 +32,8 @@ pub fn list(files: &Files) -> Element<'_, Message> {
     };
     let area = mouse_area(container(body).width(Length::Fill).height(Length::Fill))
         .on_scroll(move |delta| crate::view::wheel::message(delta, row_height))
+        .on_move(Message::AreaMoved)
+        .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);
     column![titles(files), area]
         .width(Length::Fill)

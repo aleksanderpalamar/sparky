@@ -49,6 +49,8 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
             .padding(PADDING),
     )
     .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
+    .on_move(Message::AreaMoved)
+    .on_press(Message::BandPress)
     .on_right_press(Message::ContextBackground)
     .into()
 }

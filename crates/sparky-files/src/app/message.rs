@@ -34,6 +34,8 @@ pub enum Message {
     Scrolled(isize),
     Wheel(isize, Toward),
     Pointer(Point),
+    AreaMoved(Point),
+    BandPress,
     Released,
     BookmarkPressed(usize),
     Hover(DropTarget),
