@@ -57,7 +57,7 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
     let skin = files.skin;
     let size = metrics(files.zooms);
     let highlight = Highlight::when(
-        index == files.listing.cursor() || files.is_drop_target(DropTarget::Entry(index)),
+        files.listing.cursor() == Some(index) || files.is_drop_target(DropTarget::Entry(index)),
     );
     let path = files.location.join(&entry.name);
     let place = files

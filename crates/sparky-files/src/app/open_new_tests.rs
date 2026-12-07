@@ -24,7 +24,8 @@ fn ctrl_enter_abre_a_pasta_em_nova_aba_sem_sair_da_atual() {
     assert!(fs::write(cena.work().join("Fotos/nova.txt"), "x").is_ok());
     cena.mandar(Message::Tab(1));
     assert_eq!(cena.files.location, cena.work().join("Fotos"));
-    assert_eq!(cena.selecionado().as_deref(), Some("nova.txt"));
+    assert!(cena.files.listing.find("nova.txt").is_some());
+    assert_eq!(cena.selecionado(), None);
     assert_eq!(cena.files.history.previous(), None);
 }
 

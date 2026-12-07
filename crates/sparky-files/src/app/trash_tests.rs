@@ -59,7 +59,9 @@ fn restaura_somente_o_item_escolhido_pelo_menu() {
     trash.put(&second).unwrap();
     scene.mandar(Message::Trash(TrashEvent::Open));
     scene.files.listing.select_name("a.txt");
-    scene.mandar(Message::ContextEntry(scene.files.listing.cursor()));
+    scene.mandar(Message::ContextEntry(
+        scene.files.listing.cursor().expect("item selecionado"),
+    ));
     assert_eq!(
         scene.files.context.as_ref().map(|menu| menu.target),
         Some(Target::Trashed)
@@ -160,6 +162,7 @@ fn restaurar_selecionado_preserva_nome_nao_utf8_de_item_externo() {
     let mut scene = Cena::nova();
     let original = external_item(&scene);
     scene.mandar(Message::Trash(TrashEvent::Open));
+    scene.files.listing.first();
     scene.mandar(Message::Trash(TrashEvent::RestoreSelected));
     assert_eq!(fs::read_to_string(original).unwrap(), "conteúdo");
 }

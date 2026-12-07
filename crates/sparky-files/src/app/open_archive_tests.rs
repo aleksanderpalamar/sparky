@@ -15,7 +15,7 @@ fn com_zip() -> Cena {
 }
 
 fn abrir_selecionado(cena: &mut Cena) {
-    let indice = cena.files.listing.cursor();
+    let indice = cena.files.listing.cursor().expect("item selecionado");
     cena.concluir(Message::Activated(indice));
 }
 

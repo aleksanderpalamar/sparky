@@ -87,6 +87,7 @@ impl Files {
                 let disk = self.services.disk.as_ref();
                 let batch = detailed(disk, &self.location, self.listing.order(), batch);
                 self.listing.extend(batch);
+                self.listing.ensure_selection();
             }
             SearchEvent::Finished(finish) => search.finish = Some(finish),
         }

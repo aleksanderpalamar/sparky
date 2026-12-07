@@ -127,7 +127,10 @@ fn pressed(files: &mut Files, key: Key, modifiers: Modifiers) -> Task<Message> {
         match keys::browse(&key, modifiers) {
             Some(Command::Open) => return accept(files),
             Some(Command::Right) if files.view_mode == ViewMode::List => {
-                return activate(files, files.listing.cursor());
+                let Some(index) = files.listing.cursor() else {
+                    return Task::none();
+                };
+                return activate(files, index);
             }
             Some(Command::Quit) => return iced::exit(),
             Some(command) if !allowed(command) => return Task::none(),

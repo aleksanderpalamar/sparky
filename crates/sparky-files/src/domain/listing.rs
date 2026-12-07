@@ -34,7 +34,7 @@ pub struct Listing {
     hidden: Hidden,
     filter: String,
     marked: BTreeSet<String>,
-    cursor: usize,
+    cursor: Option<usize>,
     order: Order,
     anchor: Option<String>,
 }
@@ -92,44 +92,48 @@ impl Listing {
         self.entries.iter().find(|entry| entry.name == name)
     }
 
-    pub fn cursor(&self) -> usize {
+    pub fn cursor(&self) -> Option<usize> {
         self.cursor
     }
 
     pub fn selected(&self) -> Option<&Entry> {
-        self.get(self.cursor)
+        self.get(self.cursor?)
     }
 
     pub fn move_by(&mut self, delta: isize) {
-        self.anchor = None;
-        self.cursor = self
-            .cursor
-            .saturating_add_signed(delta)
-            .min(self.len().saturating_sub(1));
+        let target = match self.cursor {
+            Some(cursor) => cursor.saturating_add_signed(delta),
+            None => 0,
+        };
+        self.select(target.min(self.len().saturating_sub(1)));
     }
 
     pub fn first(&mut self) {
-        self.anchor = None;
-        self.cursor = 0;
+        self.select(0);
     }
 
     pub fn last(&mut self) {
-        self.anchor = None;
-        self.cursor = self.len().saturating_sub(1);
+        self.select(self.len().saturating_sub(1));
+    }
+
+    pub fn ensure_selection(&mut self) {
+        if self.cursor.is_none() {
+            self.first();
+        }
     }
 
     pub fn select(&mut self, index: usize) {
         self.anchor = None;
         if index < self.len() {
-            self.cursor = index;
+            self.cursor = Some(index);
         }
     }
 
     pub fn select_name(&mut self, name: &str) {
-        self.anchor = None;
         let found = self.visible().position(|entry| entry.name == name);
-        if let Some(index) = found {
-            self.cursor = index;
+        match found {
+            Some(index) => self.select(index),
+            None => self.anchor = None,
         }
     }
 
@@ -180,6 +184,8 @@ impl Listing {
             .filter(|(_, entry)| entry.name.to_lowercase().contains(&needle))
             .map(|(index, _)| index)
             .collect();
-        self.cursor = self.cursor.min(self.len().saturating_sub(1));
+        self.cursor = self
+            .cursor
+            .and_then(|cursor| self.len().checked_sub(1).map(|last| cursor.min(last)));
     }
 }

@@ -26,6 +26,7 @@ fn evento_de_paleta_preserva_uma_renomeacao_em_andamento() {
 #[test]
 fn entrar_e_voltar_deixa_a_pasta_de_onde_veio_selecionada() {
     let mut cena = Cena::nova();
+    cena.files.listing.select_name("Fotos");
     cena.tecla("l");
     assert_eq!(cena.files.location, cena.work().join("Fotos"));
     cena.tecla("h");
@@ -102,6 +103,7 @@ fn abrir_um_arquivo_chama_o_aplicativo_padrao() {
 #[test]
 fn marcar_com_espaco_e_copiar_leva_todos_os_marcados() {
     let mut cena = Cena::nova();
+    cena.files.listing.first();
     cena.nomeada(Named::Space);
     cena.nomeada(Named::Space);
     cena.tecla("y");

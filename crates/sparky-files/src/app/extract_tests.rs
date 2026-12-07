@@ -56,7 +56,7 @@ fn e_sobre_arquivo_que_nao_e_compactado_nao_faz_nada() {
 #[test]
 fn menu_de_um_compactado_oferece_extrair_aqui() {
     let mut cena = com_zip();
-    let indice = cena.files.listing.cursor();
+    let indice = cena.files.listing.cursor().expect("item selecionado");
     cena.mandar(Message::ContextEntry(indice));
     assert_eq!(
         cena.files.context.as_ref().map(|menu| menu.target),
@@ -80,7 +80,9 @@ fn extrair_em_leva_o_conteudo_para_a_pasta_escolhida() {
     let mut cena = com_zip();
     let rows = cena.files.menu_rows(Target::Archive);
     assert!(rows.iter().any(|row| row.offers(Action::ExtractTo)));
-    cena.mandar(Message::ContextEntry(cena.files.listing.cursor()));
+    cena.mandar(Message::ContextEntry(
+        cena.files.listing.cursor().expect("item selecionado"),
+    ));
     cena.mandar(Message::ContextAction(Action::ExtractTo));
     cena.mandar(Message::Typed("Fotos".to_owned()));
     cena.concluir(Message::Submit);
@@ -91,7 +93,9 @@ fn extrair_em_leva_o_conteudo_para_a_pasta_escolhida() {
 #[test]
 fn extrair_em_um_arquivo_avisa_e_nao_extrai() {
     let mut cena = com_zip();
-    cena.mandar(Message::ContextEntry(cena.files.listing.cursor()));
+    cena.mandar(Message::ContextEntry(
+        cena.files.listing.cursor().expect("item selecionado"),
+    ));
     cena.mandar(Message::ContextAction(Action::ExtractTo));
     cena.mandar(Message::Typed("a.txt".to_owned()));
     cena.concluir(Message::Submit);

@@ -18,7 +18,7 @@ fn estender_marca_do_cursor_ate_o_destino() {
     listing.select(1);
     listing.extend_to(3);
     assert_eq!(marcados(&listing), ["b", "c", "d"]);
-    assert_eq!(listing.cursor(), 3);
+    assert_eq!(listing.cursor(), Some(3));
 }
 
 #[test]
@@ -109,4 +109,12 @@ fn podar_o_item_ancora_solta_a_ancora() {
     listing.retain(|item| item.name != "b");
     listing.extend_to(2);
     assert_eq!(marcados(&listing), ["c", "d"]);
+}
+
+#[test]
+fn estender_sem_selecao_comeca_no_proprio_destino() {
+    let mut listing = cinco();
+    listing.extend_to(2);
+    assert_eq!(marcados(&listing), ["c"]);
+    assert_eq!(listing.cursor(), Some(2));
 }

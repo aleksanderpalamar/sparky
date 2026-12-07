@@ -18,7 +18,8 @@ fn lixeira_de_outro_disco_abre_e_restaura_no_lugar_original() {
     cena.files.other_trashes = vec![Arc::new(lixeira)];
     cena.mandar(Message::Trash(TrashEvent::OpenOther(0)));
     assert!(cena.files.in_trash());
-    assert_eq!(cena.selecionado().as_deref(), Some("praia.png"));
+    assert_eq!(cena.selecionado(), None);
+    cena.files.listing.select_name("praia.png");
     cena.mandar(Message::Trash(TrashEvent::RestoreSelected));
     assert!(disco.join("Fotos/praia.png").exists());
     assert!(cena.files.listing.is_empty());
