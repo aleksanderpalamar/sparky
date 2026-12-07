@@ -40,7 +40,7 @@ pub fn blocked(message: &Message) -> bool {
             | Message::ContextBackground
             | Message::ContextBookmark(_)
             | Message::ContextAction(_)
-            | Message::DeleteConfirm
+            | Message::DialogConfirm
             | Message::Trash(_)
             | Message::Hover(_)
             | Message::OpenWithChoice(_)

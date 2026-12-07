@@ -104,7 +104,7 @@ fn shift_delete_abre_a_confirmacao_e_cancelar_mantem_o_item() {
     cena.tecla("G");
     shift_delete(&mut cena);
     assert_eq!(cena.files.mode, excluir_de_vez(&["a.txt"]));
-    cena.mandar(Message::DeleteCancel);
+    cena.mandar(Message::DialogCancel);
     assert_eq!(cena.files.mode, Mode::Browse);
     assert!(cena.work().join("a.txt").exists());
     shift_delete(&mut cena);
@@ -117,7 +117,7 @@ fn confirmar_exclui_de_vez_sem_passar_pela_lixeira() {
     let mut cena = Cena::nova();
     cena.tecla("G");
     shift_delete(&mut cena);
-    cena.mandar(Message::DeleteConfirm);
+    cena.mandar(Message::DialogConfirm);
     assert!(!cena.work().join("a.txt").exists());
     assert!(!cena.dir.path().join("Trash/files/a.txt").exists());
     assert_eq!(aviso(&cena), "1 item excluído");
@@ -142,7 +142,7 @@ fn local_sem_lixeira_pede_exclusao_permanente_no_delete() {
     cena.tecla("G");
     delete(&mut cena);
     assert_eq!(cena.files.mode, excluir_de_vez(&["a.txt"]));
-    cena.mandar(Message::DeleteConfirm);
+    cena.mandar(Message::DialogConfirm);
     assert!(!cena.work().join("a.txt").exists());
     assert!(!cena.dir.path().join("Trash").exists());
 }

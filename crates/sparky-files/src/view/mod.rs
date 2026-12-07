@@ -1,8 +1,8 @@
 pub mod band;
 pub mod batch_preview;
 pub mod chooser_bar;
+pub mod confirm_dialog;
 pub mod context;
-pub mod delete_dialog;
 pub mod gallery;
 pub mod grid;
 pub mod header;
@@ -61,7 +61,7 @@ pub fn view(files: &Files) -> Element<'_, Message> {
         .height(Length::Fill)
         .style(move |_| sparky_ui::style::window(skin));
     let base = toast::layer(files, base.into());
-    let base = delete_dialog::layer(files, base);
+    let base = confirm_dialog::layer(files, base);
     context::layer(files, base)
 }
 

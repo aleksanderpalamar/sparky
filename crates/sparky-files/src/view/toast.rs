@@ -10,7 +10,7 @@ use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::toast::{Toast, ToastKind};
 use crate::i18n;
-use crate::view::delete_dialog::shown;
+use crate::view::confirm_dialog::shown;
 use crate::view::style::dialog;
 
 const GAP: f32 = 16.0;

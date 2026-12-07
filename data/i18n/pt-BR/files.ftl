@@ -105,7 +105,6 @@ location-keys = Tab completa · Enter abre · Esc cancela
 location-not-folder = O local não é uma pasta
 location-remote-chooser = O seletor não abre locais de rede
 compress = Comprimir (.tar.gz)
-confirm-empty-trash = Excluir permanentemente { $count } itens da lixeira? Enter confirma · Esc cancela
 move-to = Mover para
 copy-to = Copiar para
 short-hints = Ctrl+1 grade · Ctrl+2 lista
@@ -256,6 +255,12 @@ delete-question-one = Excluir permanentemente “{ $name }”?
 delete-question-many = Excluir permanentemente { $count } itens selecionados?
 delete-warning = Itens excluídos permanentemente não podem ser restaurados
 delete = Excluir
+empty-trash-question = Esvaziar a lixeira?
+empty-trash-warning = { $count ->
+    [one] 1 item será apagado permanentemente
+   *[other] { $count } itens serão apagados permanentemente
+  }
+empty = Esvaziar
 trashed-one = “{ $name }” foi para a lixeira
 trashed-many = { $count } itens foram para a lixeira
 undo = Desfazer

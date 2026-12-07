@@ -53,19 +53,11 @@ pub fn status(files: &Files) -> Element<'_, Message> {
             i18n::text("passphrase"),
             i18n::text("passphrase-keys"),
         ),
-        Mode::ConfirmDelete(_) => browsing(files),
+        Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) => browsing(files),
         Mode::Conflict(pending) => text(conflict(pending))
             .size(TEXT_SIZE)
             .color(skin.urgent)
             .into(),
-        Mode::ConfirmEmptyTrash(count) => text(i18n::with(
-            "confirm-empty-trash",
-            "count",
-            count.to_string(),
-        ))
-        .size(TEXT_SIZE)
-        .color(skin.urgent)
-        .into(),
     };
     container(content)
         .height(STATUS_HEIGHT)
