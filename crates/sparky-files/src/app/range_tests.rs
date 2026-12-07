@@ -108,3 +108,33 @@ fn lote_da_busca_no_meio_do_intervalo_mantem_o_comeco() {
     shift(&mut cena, Named::ArrowDown);
     assert_eq!(escolhidos(&cena), ["a.txt", "b.txt", "c.txt"]);
 }
+
+#[test]
+fn sem_selecao_shift_end_marca_do_primeiro_ao_ultimo() {
+    let mut cena = cena();
+    shift(&mut cena, Named::End);
+    assert_eq!(
+        escolhidos(&cena),
+        ["Fotos", "a.txt", "b.txt", "c.txt", "d.txt"]
+    );
+    assert_eq!(cena.files.listing.cursor(), Some(4));
+}
+
+#[test]
+fn sem_selecao_shift_page_down_marca_do_primeiro_ate_o_destino() {
+    let mut cena = cena();
+    shift(&mut cena, Named::PageDown);
+    let Some(destino) = cena.files.listing.cursor() else {
+        panic!("Shift+PageDown deveria chegar a um destino");
+    };
+    assert!(destino > 0);
+    assert_eq!(escolhidos(&cena).len(), destino + 1);
+}
+
+#[test]
+fn sem_selecao_shift_seta_so_seleciona_o_primeiro() {
+    let mut cena = cena();
+    shift(&mut cena, Named::ArrowDown);
+    assert_eq!(cena.files.listing.cursor(), Some(0));
+    assert_eq!(escolhidos(&cena), ["Fotos"]);
+}

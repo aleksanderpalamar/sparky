@@ -53,9 +53,16 @@ impl Files {
     }
 
     pub fn extend_selection(&mut self, reach: Reach) {
-        let Some(cursor) = self.listing.cursor() else {
-            self.listing.first();
-            return;
+        let cursor = match (self.listing.cursor(), reach) {
+            (Some(cursor), _) => cursor,
+            (None, Reach::Toward(_)) => {
+                self.listing.first();
+                return;
+            }
+            (None, _) => {
+                self.listing.first();
+                0
+            }
         };
         let last = self.listing.len().saturating_sub(1);
         let page = self.layout.capacity();
