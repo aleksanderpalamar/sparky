@@ -79,6 +79,7 @@ impl Files {
             SearchEvent::Found(batch) => {
                 let batch = detailed(disk, &tab.location, tab.listing.order(), batch);
                 tab.listing.extend(batch);
+                tab.listing.ensure_selection();
             }
             SearchEvent::Finished(finish) => {
                 if let Some(search) = tab.search.as_mut() {
