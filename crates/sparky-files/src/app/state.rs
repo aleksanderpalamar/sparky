@@ -10,6 +10,7 @@ use sparky_theme::Skin;
 use sparky_ui::notice::Notice;
 use sparky_ui::viewport::Viewport;
 
+use crate::app::band::Banding;
 use crate::app::bookmarks::BookmarkBar;
 use crate::app::chooser::Chooser;
 use crate::app::drop::Gesture;
@@ -79,6 +80,7 @@ pub struct Files {
     pub history: History<Visit>,
     pub traveling: Option<(Travel, Visit)>,
     pub gesture: Gesture,
+    pub banding: Banding,
     pub held: Override,
     pub keys: Modifiers,
     pub zooms: Zooms,
@@ -147,6 +149,7 @@ impl Files {
             history: History::default(),
             traveling: None,
             gesture: Gesture::Idle,
+            banding: Banding::default(),
             held: Override::None,
             keys: Modifiers::empty(),
             zooms: Zooms::default(),

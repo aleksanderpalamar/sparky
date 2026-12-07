@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 mod arrangement;
 mod detail;
+mod marks;
 mod range;
 
 use crate::domain::entry::Entry;

@@ -8,9 +8,11 @@ use crate::domain::drop::DropTarget;
 use crate::domain::entry::Entry;
 use crate::domain::preferences::Click;
 use crate::i18n;
+use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
+use crate::view::selection_style;
 use crate::view::style::metrics;
-use sparky_ui::style::{self, Highlight, PADDING, SPACING, TEXT_SIZE};
+use sparky_ui::style::{Highlight, PADDING, SPACING, TEXT_SIZE};
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
     let tile_height = metrics(files.zooms).tile_height;
@@ -42,22 +44,23 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
             .width(Length::Fill)
             .into(),
     };
-    mouse_area(
-        container(body)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .padding(PADDING),
-    )
-    .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
-    .on_right_press(Message::ContextBackground)
-    .into()
+    let content = container(body)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .padding(PADDING);
+    mouse_area(with_band(files, content.into()))
+        .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
+        .on_move(Message::AreaMoved)
+        .on_press(Message::BandPress)
+        .on_right_press(Message::ContextBackground)
+        .into()
 }
 
 fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Message> {
     let skin = files.skin;
     let size = metrics(files.zooms);
     let highlight = Highlight::when(
-        files.listing.cursor() == Some(index) || files.is_drop_target(DropTarget::Entry(index)),
+        files.listing.is_chosen(index) || files.is_drop_target(DropTarget::Entry(index)),
     );
     let path = files.location.join(&entry.name);
     let place = files
@@ -65,17 +68,11 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
         .iter()
         .find(|place| place.path == path)
         .map(|place| place.icon);
-    let marked = files.listing.is_marked(entry);
-    let name = match marked {
-        true => format!("✓ {}", entry.name),
-        false => entry.name.clone(),
+    let color = match entry.hidden() {
+        true => skin.dark_foreground,
+        false => skin.foreground,
     };
-    let color = match (marked, entry.hidden()) {
-        (true, _) => skin.cyan,
-        (false, true) => skin.dark_foreground,
-        _ => skin.foreground,
-    };
-    let label = text(name)
+    let label = text(entry.name.as_str())
         .size(13.0)
         .color(color)
         .width(Length::Fill)
@@ -92,7 +89,7 @@ fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Mes
         .height(size.tile_height)
         .align_y(Vertical::Center)
         .clip(true)
-        .style(move |_| style::row(skin, highlight));
+        .style(move |_| selection_style::item(skin, highlight));
     let area = mouse_area(cell)
         .on_enter(Message::Hover(DropTarget::Entry(index)))
         .on_exit(Message::Unhover(DropTarget::Entry(index)))
