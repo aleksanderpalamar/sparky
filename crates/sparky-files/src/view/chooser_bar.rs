@@ -7,7 +7,7 @@ use sparky_ui::style::{self, Highlight, PADDING, SPACING, TEXT_SIZE};
 use crate::app::chooser::{Chooser, ChooserEvent, NAME_INPUT};
 use crate::app::message::Message;
 use crate::i18n;
-use crate::view::delete_dialog::shown;
+use crate::view::confirm_dialog::shown;
 use crate::view::style::danger;
 
 const NAME_WIDTH: f32 = 320.0;

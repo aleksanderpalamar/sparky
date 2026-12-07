@@ -57,3 +57,22 @@ fn falha_ao_esvaziar_libera_o_botao_e_exibe_o_erro() {
     assert_eq!(scene.files.listing.total_len(), 1);
     assert!(matches!(scene.files.notice, Some(Notice::Error(_))));
 }
+
+#[test]
+fn os_botoes_do_dialogo_cancelam_ou_esvaziam_a_lixeira() {
+    let mut scene = Cena::nova();
+    let trash = HomeTrash::new(scene.dir.path().join("Trash"));
+    trash.put(&scene.work().join("a.txt")).unwrap();
+    scene.mandar(Message::Trash(TrashEvent::Open));
+
+    scene.mandar(Message::Trash(TrashEvent::Empty));
+    scene.mandar(Message::DialogCancel);
+    assert_eq!(scene.files.mode, Mode::Browse);
+    assert!(!scene.files.emptying);
+    assert!(trash.directory().join("a.txt").exists());
+
+    scene.mandar(Message::Trash(TrashEvent::Empty));
+    scene.mandar(Message::DialogConfirm);
+    assert_eq!(scene.files.mode, Mode::Browse);
+    assert!(scene.files.emptying);
+}

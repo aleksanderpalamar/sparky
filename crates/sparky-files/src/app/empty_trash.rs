@@ -26,6 +26,10 @@ impl Files {
         let Some(answer) = keys::confirm(key) else {
             return Task::none();
         };
+        self.answer(answer)
+    }
+
+    pub fn answer(&mut self, answer: Answer) -> Task<Message> {
         match self.mode {
             Mode::ConfirmDelete(_) => self.answer_delete(answer),
             Mode::ConfirmEmptyTrash(_) => return self.answer_empty_trash(answer),

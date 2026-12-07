@@ -105,7 +105,6 @@ location-keys = Tab completes · Enter opens · Esc cancels
 location-not-folder = The location is not a folder
 location-remote-chooser = The chooser cannot open network locations
 compress = Compress (.tar.gz)
-confirm-empty-trash = Permanently delete { $count } items from Trash? Enter confirms · Esc cancels
 move-to = Move to
 copy-to = Copy to
 short-hints = Ctrl+1 grid · Ctrl+2 list
@@ -256,6 +255,12 @@ delete-question-one = Permanently delete “{ $name }”?
 delete-question-many = Permanently delete { $count } selected items?
 delete-warning = Permanently deleted items can not be restored
 delete = Delete
+empty-trash-question = Empty the Trash?
+empty-trash-warning = { $count ->
+    [one] 1 item will be permanently deleted
+   *[other] { $count } items will be permanently deleted
+  }
+empty = Empty
 trashed-one = “{ $name }” moved to trash
 trashed-many = { $count } items moved to trash
 undo = Undo

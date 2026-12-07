@@ -10,12 +10,12 @@ use crate::i18n;
 use crate::view::style::{danger, dialog};
 
 pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Message> {
-    let Mode::ConfirmDelete(names) = &files.mode else {
+    let Some(prompt) = prompt(&files.mode) else {
         return base;
     };
     let backdrop = mouse_area(Space::new().width(Length::Fill).height(Length::Fill))
-        .on_press(Message::DeleteCancel);
-    let centered = container(pane(files.skin, names))
+        .on_press(Message::DialogCancel);
+    let centered = container(pane(files.skin, prompt))
         .width(Length::Fill)
         .height(Length::Fill)
         .center_x(Length::Fill)
@@ -24,6 +24,28 @@ pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Me
         .width(Length::Fill)
         .height(Length::Fill)
         .into()
+}
+
+struct Prompt {
+    title: String,
+    warning: String,
+    action: String,
+}
+
+fn prompt(mode: &Mode) -> Option<Prompt> {
+    match mode {
+        Mode::ConfirmDelete(names) => Some(Prompt {
+            title: question(names),
+            warning: i18n::text("delete-warning"),
+            action: i18n::text("delete"),
+        }),
+        Mode::ConfirmEmptyTrash(count) => Some(Prompt {
+            title: i18n::text("empty-trash-question"),
+            warning: i18n::counted("empty-trash-warning", *count),
+            action: i18n::text("empty"),
+        }),
+        _ => None,
+    }
 }
 
 pub fn question(names: &[String]) -> String {
@@ -37,20 +59,20 @@ pub fn shown(name: &str) -> String {
     name.rsplit('/').next().unwrap_or(name).to_owned()
 }
 
-fn pane(skin: Skin, names: &[String]) -> Element<'static, Message> {
-    let title = text(question(names))
+fn pane(skin: Skin, prompt: Prompt) -> Element<'static, Message> {
+    let title = text(prompt.title)
         .size(15)
         .width(Length::Fill)
         .align_x(Horizontal::Center);
-    let warning = text(i18n::text("delete-warning"))
+    let warning = text(prompt.warning)
         .size(13)
         .color(skin.dark_foreground)
         .width(Length::Fill)
         .align_x(Horizontal::Center);
-    let cancel = choice(i18n::text("cancel"), Message::DeleteCancel)
+    let cancel = choice(i18n::text("cancel"), Message::DialogCancel)
         .style(move |_, status| style::entry(skin, style::Highlight::Selected, status));
-    let delete = choice(i18n::text("delete"), Message::DeleteConfirm)
-        .style(move |_, status| danger(skin, status));
+    let delete =
+        choice(prompt.action, Message::DialogConfirm).style(move |_, status| danger(skin, status));
     let content = column![title, warning, row![cancel, delete].spacing(12)].spacing(16);
     container(content)
         .width(400)
@@ -73,7 +95,24 @@ fn choice(label: String, message: Message) -> button::Button<'static, Message> {
 
 #[cfg(test)]
 mod tests {
-    use super::question;
+    use super::{prompt, question};
+    use crate::app::state::Mode;
+
+    #[test]
+    fn esvaziar_a_lixeira_pergunta_e_avisa_quantos_itens_serao_apagados() {
+        let Some(um) = prompt(&Mode::ConfirmEmptyTrash(1)) else {
+            panic!("sem diálogo para esvaziar a lixeira");
+        };
+        assert_eq!(um.title, "Esvaziar a lixeira?");
+        assert_eq!(um.warning, "1 item será apagado permanentemente");
+        assert_eq!(um.action, "Esvaziar");
+        let varios = prompt(&Mode::ConfirmEmptyTrash(3)).map(|prompt| prompt.warning);
+        assert_eq!(
+            varios.as_deref(),
+            Some("3 itens serão apagados permanentemente")
+        );
+        assert!(prompt(&Mode::Browse).is_none());
+    }
 
     #[test]
     fn a_pergunta_cita_o_nome_de_um_item_ou_a_contagem() {
