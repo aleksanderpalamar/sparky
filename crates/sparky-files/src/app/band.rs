@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use iced::Point;
+use iced::{Point, Rectangle, Size};
 
 use crate::app::state::{Files, Mode};
 use crate::domain::band::{Area, covered};
@@ -17,6 +17,18 @@ struct Band {
     start: Point,
     end: Point,
     base: BTreeSet<String>,
+}
+
+impl Banding {
+    pub fn rectangle(&self) -> Option<Rectangle> {
+        let band = self.band.as_ref()?;
+        let corner = Point::new(band.start.x.min(band.end.x), band.start.y.min(band.end.y));
+        let size = Size::new(
+            (band.start.x - band.end.x).abs(),
+            (band.start.y - band.end.y).abs(),
+        );
+        Some(Rectangle::new(corner, size))
+    }
 }
 
 impl Files {

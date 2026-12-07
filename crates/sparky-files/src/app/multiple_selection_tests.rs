@@ -1,5 +1,5 @@
 use iced::keyboard::Modifiers;
-use iced::{Point, Size};
+use iced::{Point, Rectangle, Size};
 
 use super::message::Message;
 use super::test_scene::Cena;
@@ -96,4 +96,20 @@ fn clicar_no_espaco_vazio_limpa_a_selecao() {
     arrastar_no_vazio(&mut cena, Point::new(2.0, 2.0), Point::new(2.0, 2.0));
     cena.mandar(Message::Released);
     assert!(escolha(&cena).is_empty());
+}
+
+#[test]
+fn o_retangulo_aparece_do_ponto_inicial_ao_ponteiro_e_some_ao_soltar() {
+    let mut cena = Cena::nova();
+    assert_eq!(cena.files.banding.rectangle(), None);
+    arrastar_no_vazio(&mut cena, Point::new(300.0, 200.0), Point::new(100.0, 50.0));
+    assert_eq!(
+        cena.files.banding.rectangle(),
+        Some(Rectangle::new(
+            Point::new(100.0, 50.0),
+            Size::new(200.0, 150.0)
+        ))
+    );
+    cena.mandar(Message::Released);
+    assert_eq!(cena.files.banding.rectangle(), None);
 }

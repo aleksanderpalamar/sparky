@@ -83,3 +83,16 @@ fn o_retangulo_soma_a_base_e_refaz_a_cada_movimento() {
     listing.band(&Default::default(), &[]);
     assert!(listing.chosen().is_empty());
 }
+
+#[test]
+fn o_destaque_vale_para_o_cursor_e_para_os_marcados() {
+    let mut listing = cinco();
+    assert!(!listing.is_chosen(0));
+    listing.toggle_at(1);
+    listing.toggle_at(3);
+    assert!(listing.is_chosen(1));
+    assert!(listing.is_chosen(3));
+    assert!(!listing.is_chosen(2));
+    listing.select(4);
+    assert!(listing.is_chosen(4));
+}

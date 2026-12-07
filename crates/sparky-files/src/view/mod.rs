@@ -1,3 +1,4 @@
+pub mod band;
 pub mod batch_preview;
 pub mod chooser_bar;
 pub mod context;

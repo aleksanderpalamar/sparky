@@ -11,6 +11,7 @@ use crate::domain::entry::Entry;
 use crate::domain::order::SortKey;
 use crate::domain::preferences::Click;
 use crate::i18n;
+use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
 use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
@@ -22,7 +23,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
     let rows = range.filter_map(|index| {
         let entry = files.listing.get(index)?;
         let highlight = Highlight::when(
-            files.listing.cursor() == Some(index) || files.is_drop_target(DropTarget::Entry(index)),
+            files.listing.is_chosen(index) || files.is_drop_target(DropTarget::Entry(index)),
         );
         Some(entry_row(files, entry, index, highlight))
     });
@@ -30,7 +31,8 @@ pub fn list(files: &Files) -> Element<'_, Message> {
         true => empty(files.skin, files.in_trash(), files.listing.total_len()),
         false => Column::with_children(rows).into(),
     };
-    let area = mouse_area(container(body).width(Length::Fill).height(Length::Fill))
+    let content = container(body).width(Length::Fill).height(Length::Fill);
+    let area = mouse_area(with_band(files, content.into()))
         .on_scroll(move |delta| crate::view::wheel::message(delta, row_height))
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
@@ -49,7 +51,7 @@ fn entry_row<'a>(
 ) -> Element<'a, Message> {
     let skin = files.skin;
     let size = metrics(files.zooms);
-    let tone = labels::tone(&files.listing, entry);
+    let tone = labels::tone(entry);
     let path = files.location.join(&entry.name);
     let place = files
         .places
@@ -58,7 +60,7 @@ fn entry_row<'a>(
         .map(|place| place.icon);
     let line = row![
         entry_icon(files, entry, place, size.list_icon),
-        text(labels::name(entry, tone))
+        text(labels::name(entry))
             .size(TEXT_SIZE)
             .color(tone_color(skin, tone))
             .width(Length::Fill),
@@ -149,6 +151,5 @@ fn tone_color(skin: Skin, tone: Tone) -> Color {
         Tone::Directory => skin.accent,
         Tone::File => skin.foreground,
         Tone::Hidden => skin.dark_foreground,
-        Tone::Marked => skin.cyan,
     }
 }

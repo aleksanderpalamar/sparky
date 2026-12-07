@@ -44,6 +44,10 @@ impl Listing {
         self.cursor = None;
     }
 
+    pub fn is_chosen(&self, index: usize) -> bool {
+        self.cursor == Some(index) || self.get(index).is_some_and(|entry| self.is_marked(entry))
+    }
+
     pub fn marked(&self) -> BTreeSet<String> {
         self.marked.clone()
     }
