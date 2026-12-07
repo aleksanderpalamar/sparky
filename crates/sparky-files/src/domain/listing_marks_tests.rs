@@ -96,3 +96,12 @@ fn o_destaque_vale_para_o_cursor_e_para_os_marcados() {
     listing.select(4);
     assert!(listing.is_chosen(4));
 }
+
+#[test]
+fn ctrl_clique_no_item_do_clique_simples_tira_ele_da_selecao() {
+    let mut listing = cinco();
+    listing.select(2);
+    listing.toggle_at(2);
+    assert!(listing.chosen().is_empty());
+    assert_eq!(listing.cursor(), None);
+}

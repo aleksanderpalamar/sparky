@@ -9,7 +9,6 @@ impl Listing {
         };
         if self.marked.is_empty()
             && let Some(current) = self.selected_name()
-            && current != name
         {
             self.marked.insert(current);
         }

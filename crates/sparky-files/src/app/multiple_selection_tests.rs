@@ -113,3 +113,12 @@ fn o_retangulo_aparece_do_ponto_inicial_ao_ponteiro_e_some_ao_soltar() {
     cena.mandar(Message::Released);
     assert_eq!(cena.files.banding.rectangle(), None);
 }
+
+#[test]
+fn ctrl_clique_no_item_do_clique_simples_tira_ele_de_uma_vez() {
+    let mut cena = Cena::nova();
+    clicar(&mut cena, "a.txt");
+    cena.mandar(Message::Modifiers(Modifiers::CTRL));
+    clicar(&mut cena, "a.txt");
+    assert!(escolha(&cena).is_empty());
+}
