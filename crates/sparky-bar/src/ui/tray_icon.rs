@@ -13,13 +13,16 @@ pub fn icon<'a>(skin: &Skin, item: &'a TrayItem) -> Element<'a, Message> {
         _ => skin.foreground,
     };
     let body: Element<'a, Message> = match &item.icon {
-        TrayIcon::Symbolic(path) => svg(path.clone())
+        TrayIcon::Symbolic(path) => svg(sparky_ui::vector::handle(path))
             .width(ICON_SIZE)
             .height(ICON_SIZE)
             .style(move |_, _| svg::Style { color: Some(color) })
             .into(),
         TrayIcon::File(path) if path.extension().is_some_and(|extension| extension == "svg") => {
-            svg(path.clone()).width(ICON_SIZE).height(ICON_SIZE).into()
+            svg(sparky_ui::vector::handle(path))
+                .width(ICON_SIZE)
+                .height(ICON_SIZE)
+                .into()
         }
         TrayIcon::File(path) => image(path.clone())
             .width(ICON_SIZE)

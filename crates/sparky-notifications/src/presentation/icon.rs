@@ -51,7 +51,7 @@ fn fallback<'a, M: 'a>(skin: &Skin, path: &str) -> Element<'a, M> {
             .file_stem()
             .is_some_and(|name| name.to_string_lossy().ends_with("-symbolic"));
         let color = skin.foreground;
-        return svg(path.to_owned())
+        return svg(sparky_ui::vector::handle(path))
             .width(36)
             .height(36)
             .style(move |_, _| svg::Style {

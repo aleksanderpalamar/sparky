@@ -18,13 +18,16 @@ pub fn icon<'a>(skin: &Skin, name: &str, size: f32) -> Element<'a, Message> {
     let icons = ICONS.get_or_init(Icons::current);
     let color = skin.foreground;
     match icons.resolve(name, None) {
-        Some(TrayIcon::Symbolic(path)) => svg(path)
+        Some(TrayIcon::Symbolic(path)) => svg(sparky_ui::vector::handle(path))
             .width(size)
             .height(size)
             .style(move |_, _| svg::Style { color: Some(color) })
             .into(),
         Some(TrayIcon::File(path)) if path.extension().is_some_and(|ext| ext == "svg") => {
-            svg(path).width(size).height(size).into()
+            svg(sparky_ui::vector::handle(path))
+                .width(size)
+                .height(size)
+                .into()
         }
         Some(TrayIcon::File(path)) => image(path).width(size).height(size).into(),
         _ => text("◇").size(size).color(color).into(),

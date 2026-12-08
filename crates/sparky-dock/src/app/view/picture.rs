@@ -12,7 +12,7 @@ pub fn picture(
 ) -> Element<'static, Message> {
     let shown: Element<'static, Message> = match icon {
         None => Space::new().width(size).height(size).into(),
-        Some(Shown::Vector(path)) => svg(path.clone())
+        Some(Shown::Vector(path)) => svg(sparky_ui::vector::handle(path))
             .width(size)
             .height(size)
             .opacity(opacity)

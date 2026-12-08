@@ -17,7 +17,7 @@ fn os_temas_sparky_trazem_icones_e_papeis_de_parede() -> std::io::Result<()> {
     )
     .with_wallpapers(vec![dados.join("wallpapers")]);
     let catalog = store.load()?;
-    for (nome, icones) in [("sparky", "Yaru"), ("sparky-98", "Yaru-yellow")] {
+    for (nome, icones) in [("sparky", "Sparky"), ("sparky-98", "Sparky")] {
         let Some(tema) = catalog.themes.iter().find(|tema| tema.name == nome) else {
             panic!("{nome} ausente");
         };
