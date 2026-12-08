@@ -94,6 +94,10 @@ impl Paint {
         }
     }
 
+    pub fn mode(&self) -> Mode {
+        self.palette.mode
+    }
+
     pub fn color(&self, role: Role) -> Rgb {
         let palette = &self.palette;
         match role {

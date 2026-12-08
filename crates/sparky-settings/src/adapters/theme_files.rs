@@ -5,6 +5,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use sparky_icons::location::Targets;
+use sparky_icons::originals::system_originals;
 use sparky_icons::paint::Paint;
 use sparky_theme::{Palette, locations, wallpapers};
 
@@ -152,7 +153,11 @@ impl ThemeFiles {
         let Some(targets) = &self.icons else {
             return Ok(());
         };
-        sparky_icons::refresh(targets, &Paint::from_colors(theme.contents()))
+        sparky_icons::refresh(
+            targets,
+            &Paint::from_colors(theme.contents()),
+            &system_originals(),
+        )
     }
 }
 

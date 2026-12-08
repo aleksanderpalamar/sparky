@@ -84,3 +84,18 @@ fn so_os_icones_de_app_vao_para_o_hicolor_e_sem_indice() {
     );
     assert_eq!(gravados[0].1, r##"<svg fill="#e95420"/>"##);
 }
+
+#[test]
+fn os_originais_recoloridos_vao_para_a_pasta_de_apps_do_tema() {
+    let prateleira = Prateleira::default();
+    let original = super::third_party::Original {
+        name: "firefox".to_owned(),
+        format: super::third_party::Format::Png,
+        bytes: vec![1, 2, 3],
+    };
+    assert!(super::install::install_artwork(&prateleira, &paint(), &[original]).is_ok());
+    let gravados = prateleira.gravados.borrow();
+    assert_eq!(gravados.len(), 1);
+    assert_eq!(gravados[0].0, Path::new("scalable/apps/firefox.svg"));
+    assert!(gravados[0].1.contains("base64,AQID"));
+}
