@@ -150,4 +150,9 @@ pub const ICONS: &[Icon] = &[
         context: Context::Devices,
         template: include_str!("../../templates/devices/input-keyboard-symbolic.svg"),
     },
+    Icon {
+        name: "sparky-agents-symbolic",
+        context: Context::Status,
+        template: include_str!("../../templates/status/sparky-agents-symbolic.svg"),
+    },
 ];

@@ -8,7 +8,7 @@ use crate::domain::reveal::Expansion;
 use crate::domain::tray::TrayItem;
 use crate::domain::tray_layout::groups;
 use crate::ui::drawer::drawer;
-use crate::ui::style::{FONT, HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
+use crate::ui::style::{HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
 use crate::ui::tray_icon::icon;
 
 pub fn tray<'a>(
@@ -56,15 +56,10 @@ pub fn tray<'a>(
 
 fn agents_button<'a>(skin: &Skin) -> Element<'a, Message> {
     let skin = *skin;
-    let icon = container(
-        text(crate::ui::agents_icon::GLYPH)
-            .font(FONT)
-            .size(18)
-            .color(skin.foreground),
-    )
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .center(Length::Fill);
+    let icon = container(crate::ui::agents_icon::view(skin.foreground, 18.0))
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .center(Length::Fill);
     button(icon)
         .width(SLOT_WIDTH)
         .height(Length::Fill)

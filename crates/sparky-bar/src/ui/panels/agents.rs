@@ -14,10 +14,7 @@ pub fn view<'a>(skin: &Skin, panels: &'a Panels) -> Element<'a, Message> {
         &format_tokens(panels.agents.tokens_today()),
     );
     let heading = row![
-        text(ui::agents_icon::GLYPH)
-            .font(ui::style::FONT)
-            .size(24)
-            .color(skin.foreground),
+        ui::agents_icon::view(skin.foreground, 24.0),
         column![
             text(i18n::text("agents-title"))
                 .size(18)
