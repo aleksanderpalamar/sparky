@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use iced::window;
 
-use crate::domain::tray::{Tray, TrayChange};
+use crate::domain::tray::{Tray, TrayChange, TrayIcon};
 use crate::ports::tray::TrayCommands;
 
 #[derive(Debug, Clone)]
@@ -20,6 +20,7 @@ pub struct TrayState {
     tray: Tray,
     client: Option<TrayClient>,
     menu: Option<OpenMenu>,
+    icon_theme: Option<String>,
 }
 
 impl TrayState {
@@ -43,6 +44,15 @@ impl TrayState {
         match invalid {
             true => self.close_menu(),
             false => None,
+        }
+    }
+
+    pub fn follow_icon_theme(&mut self, name: &str, paint: impl Fn(&TrayIcon) -> TrayIcon) {
+        let Some(previous) = self.icon_theme.replace(name.to_owned()) else {
+            return;
+        };
+        if previous != name {
+            self.tray.repaint(paint);
         }
     }
 
@@ -113,5 +123,18 @@ mod tests {
         state.apply(TrayChange::Removed(":1.1".to_owned()));
         assert_eq!(state.menu(), None);
         assert!(state.tray().items().is_empty());
+    }
+
+    #[test]
+    fn so_repinta_quando_o_tema_de_icones_muda() {
+        let mut state = TrayState::default();
+        state.apply(TrayChange::Added(item(":1.1")));
+        let novo = TrayIcon::File("/Sparky/novo.svg".into());
+        state.follow_icon_theme("Yaru", |_| novo.clone());
+        assert_eq!(state.tray().items()[0].icon, TrayIcon::Missing);
+        state.follow_icon_theme("Yaru", |_| novo.clone());
+        assert_eq!(state.tray().items()[0].icon, TrayIcon::Missing);
+        state.follow_icon_theme("Sparky", |_| novo.clone());
+        assert_eq!(state.tray().items()[0].icon, novo);
     }
 }
