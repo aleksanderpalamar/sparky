@@ -17,6 +17,8 @@ mod install_tests;
 mod location_tests;
 #[cfg(test)]
 mod paint_tests;
+#[cfg(test)]
+mod shipped_tests;
 
 use std::io;
 

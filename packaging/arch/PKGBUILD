@@ -108,6 +108,7 @@ package_sparky() {
   install -Dm644 data/portals/sparky.portal -t "$pkgdir/usr/share/xdg-desktop-portal/portals"
   install -Dm644 data/dbus/org.freedesktop.impl.portal.desktop.sparky.service -t "$pkgdir/usr/share/dbus-1/services"
   install -Dm644 data/applications/* -t "$pkgdir/usr/share/applications"
+  install -Dm644 data/icons/hicolor/scalable/apps/*.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
   local file
   for file in data/themes/*/*; do
     install -Dm644 "$file" "$pkgdir/usr/share/sparky/${file#data/}"

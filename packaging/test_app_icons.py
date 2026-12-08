@@ -17,5 +17,25 @@ class NativeAppIcons(unittest.TestCase):
             self.assertTrue((TEMPLATES / f"{desktop.stem}.svg").is_file(), desktop.name)
 
 
+class SystemAppIcons(unittest.TestCase):
+    def test_o_pkgbuild_instala_os_icones_de_app_no_hicolor_do_sistema(self):
+        pkgbuild = (ROOT / "packaging/arch/PKGBUILD").read_text()
+        self.assertIn(
+            "install -Dm644 data/icons/hicolor/scalable/apps/*.svg -t \"$pkgdir/usr/share/icons/hicolor/scalable/apps\"",
+            pkgbuild,
+        )
+
+    def test_deb_e_rpm_levam_os_icones_de_app_para_o_hicolor_do_sistema(self):
+        manifest = (ROOT / "crates/sparky-compositor/Cargo.toml").read_text()
+        self.assertIn(
+            '["../../data/icons/hicolor/scalable/apps/*", "usr/share/icons/hicolor/scalable/apps/", "644"]',
+            manifest,
+        )
+        self.assertIn(
+            '{ source = "../../data/icons/hicolor/scalable/apps/*", dest = "/usr/share/icons/hicolor/scalable/apps/", mode = "644" }',
+            manifest,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
