@@ -4,7 +4,7 @@ use std::path::Path;
 use sparky_xdg::desktop_entry::DesktopEntry;
 use sparky_xdg::icons::IconTheme;
 
-use super::originals::originals_from;
+use super::originals::{originals_from, originals_from_roots};
 use super::third_party::Format;
 
 fn entry(icon: &str) -> DesktopEntry {
@@ -81,4 +81,33 @@ fn app_sem_icone_encontrado_fica_de_fora_e_nomes_repetidos_contam_uma_vez() {
         .map(|original| original.name)
         .collect();
     assert_eq!(nomes, vec!["firefox".to_owned()]);
+}
+
+#[test]
+fn prefere_o_vetor_quando_o_app_traz_svg_e_png() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("pasta temporaria");
+    };
+    let raiz = dir.path();
+    for pasta in ["scalable/apps", "256x256/apps"] {
+        fs::create_dir_all(raiz.join("hicolor").join(pasta)).unwrap_or_default();
+    }
+    fs::write(
+        raiz.join("hicolor/index.theme"),
+        "[Icon Theme]\nDirectories=256x256/apps,scalable/apps\n\n[256x256/apps]\nSize=256\n\n[scalable/apps]\nSize=64\nType=Scalable\n",
+    )
+    .unwrap_or_default();
+    fs::write(raiz.join("hicolor/256x256/apps/firefox.png"), [1u8]).unwrap_or_default();
+    fs::write(raiz.join("hicolor/scalable/apps/firefox.svg"), "<svg/>").unwrap_or_default();
+    let theme = IconTheme::with_size(vec![raiz.to_path_buf()], "hicolor", 256);
+    let achados = originals_from_roots(
+        vec![("firefox".to_owned(), entry("firefox"))],
+        &theme,
+        &[raiz.to_path_buf()],
+        &[],
+    );
+    assert_eq!(
+        achados.first().map(|original| original.format),
+        Some(Format::Svg)
+    );
 }

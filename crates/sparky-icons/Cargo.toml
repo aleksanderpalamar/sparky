@@ -17,6 +17,7 @@ path = "src/lib.rs"
 sparky-theme.workspace = true
 sparky-xdg.workspace = true
 base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
 tempfile = "3"
 
 [dev-dependencies]
