@@ -1,30 +1,101 @@
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, OnceLock};
+use std::time::{Duration, Instant};
 
 use sparky_xdg::icons::{IconTheme, configured_theme, icon_roots};
 
 use crate::domain::indicator::icon_names;
 use crate::domain::tray::TrayIcon;
 
-pub struct Icons {
+const CHECK_EVERY: Duration = Duration::from_secs(1);
+
+pub type Chooser = Box<dyn Fn() -> String + Send + Sync>;
+
+struct Loaded {
+    name: String,
     theme: IconTheme,
+    checked: Instant,
+}
+
+pub struct Icons {
+    roots: Vec<PathBuf>,
     pixmaps: Vec<PathBuf>,
+    choose: Chooser,
+    every: Duration,
+    loaded: Mutex<Loaded>,
 }
 
 impl Icons {
     pub fn current() -> Self {
-        Self::new(icon_roots(), &configured_theme())
+        Self::watching(icon_roots(), Box::new(configured_theme), CHECK_EVERY)
+    }
+
+    pub fn shared() -> &'static Icons {
+        static ICONS: OnceLock<Icons> = OnceLock::new();
+        ICONS.get_or_init(Icons::current)
     }
 
     pub fn new(roots: Vec<PathBuf>, preferred: &str) -> Self {
+        let name = preferred.to_owned();
+        Self::watching(roots, Box::new(move || name.clone()), Duration::MAX)
+    }
+
+    pub fn watching(roots: Vec<PathBuf>, choose: Chooser, every: Duration) -> Self {
         let pixmaps = roots
             .iter()
             .filter(|root| root.file_name().is_some_and(|name| name == "icons"))
             .filter_map(|root| root.parent().map(|parent| parent.join("pixmaps")))
             .collect();
+        let name = choose();
+        let loaded = Loaded {
+            theme: IconTheme::new(roots.clone(), &name),
+            name,
+            checked: Instant::now(),
+        };
         Self {
-            theme: IconTheme::new(roots, preferred),
+            roots,
             pixmaps,
+            choose,
+            every,
+            loaded: Mutex::new(loaded),
         }
+    }
+
+    pub fn theme_name(&self) -> String {
+        self.loaded().name.clone()
+    }
+
+    pub fn refreshed(&self, icon: &TrayIcon) -> TrayIcon {
+        let (TrayIcon::File(path) | TrayIcon::Symbolic(path)) = icon else {
+            return icon.clone();
+        };
+        if !self.roots.iter().any(|root| path.starts_with(root)) {
+            return icon.clone();
+        }
+        path.file_stem()
+            .and_then(|stem| stem.to_str())
+            .and_then(|stem| self.resolve(stem, None))
+            .unwrap_or_else(|| icon.clone())
+    }
+
+    fn lookup(&self, names: &[&str]) -> Option<PathBuf> {
+        self.loaded().theme.resolve(names)
+    }
+
+    fn loaded(&self) -> MutexGuard<'_, Loaded> {
+        let mut loaded = self
+            .loaded
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if loaded.checked.elapsed() >= self.every {
+            loaded.checked = Instant::now();
+            let name = (self.choose)();
+            if name != loaded.name {
+                loaded.theme = IconTheme::new(self.roots.clone(), &name);
+                loaded.name = name;
+            }
+        }
+        loaded
     }
 
     pub fn resolve(&self, name: &str, directory: Option<&str>) -> Option<TrayIcon> {
@@ -41,15 +112,14 @@ impl Icons {
             .filter(|name| name.ends_with("-symbolic"))
             .map(String::as_str)
             .collect();
-        if let Some(path) = self.theme.resolve(&symbolic) {
+        if let Some(path) = self.lookup(&symbolic) {
             return Some(icon(path));
         }
         if let Some(path) = directory.and_then(|directory| custom(Path::new(directory), name)) {
             return Some(icon(path));
         }
         let names: Vec<_> = names.iter().map(String::as_str).collect();
-        self.theme
-            .resolve(&names)
+        self.lookup(&names)
             .or_else(|| {
                 self.pixmaps
                     .iter()
@@ -88,3 +158,7 @@ fn icon(path: PathBuf) -> TrayIcon {
 #[cfg(test)]
 #[path = "icons_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "icons_theme_tests.rs"]
+mod theme_tests;

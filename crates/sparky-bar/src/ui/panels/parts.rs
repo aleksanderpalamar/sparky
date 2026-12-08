@@ -1,5 +1,3 @@
-use std::sync::OnceLock;
-
 use iced::alignment::Horizontal;
 use iced::widget::{button, column, container, image, row, svg, text};
 use iced::{Alignment, Element, Length};
@@ -14,8 +12,7 @@ const SWITCH_HEIGHT: f32 = 22.0;
 const SWITCH_KNOB: f32 = 16.0;
 
 pub fn icon<'a>(skin: &Skin, name: &str, size: f32) -> Element<'a, Message> {
-    static ICONS: OnceLock<Icons> = OnceLock::new();
-    let icons = ICONS.get_or_init(Icons::current);
+    let icons = Icons::shared();
     let color = skin.foreground;
     match icons.resolve(name, None) {
         Some(TrayIcon::Symbolic(path)) => svg(sparky_ui::vector::handle(path))

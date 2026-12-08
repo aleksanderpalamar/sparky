@@ -6,7 +6,12 @@ use crate::app::tray_actions;
 
 pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
     match message {
-        Message::Palette(palette) => bar.apply_palette(palette),
+        Message::Palette(palette) => {
+            bar.apply_palette(palette);
+            let icons = crate::adapters::icons::Icons::shared();
+            bar.tray_mut()
+                .follow_icon_theme(&icons.theme_name(), |icon| icons.refreshed(icon));
+        }
         Message::WorkspacesChanged => bar.refresh_workspaces(),
         Message::Tick => {
             bar.tick(chrono::Local::now().naive_local());
