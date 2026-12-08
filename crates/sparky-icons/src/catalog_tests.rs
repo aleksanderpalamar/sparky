@@ -132,3 +132,40 @@ fn traz_a_marca_e_os_apps_nativos() {
         assert_eq!(icon.map(|icon| icon.context), Some(Context::Apps), "{name}");
     }
 }
+
+#[test]
+fn traz_os_simbolicos_que_a_barra_procura() {
+    for name in [
+        "audio-volume-high-symbolic",
+        "audio-volume-medium-symbolic",
+        "audio-volume-low-symbolic",
+        "audio-volume-muted-symbolic",
+        "audio-input-microphone-symbolic",
+        "audio-headphones-symbolic",
+        "audio-speakers-symbolic",
+        "bluetooth-symbolic",
+        "bluetooth-active-symbolic",
+        "bluetooth-disabled-symbolic",
+        "network-wireless-symbolic",
+        "network-wireless-connected-symbolic",
+        "network-wireless-acquiring-symbolic",
+        "network-wireless-signal-excellent-symbolic",
+        "network-wireless-signal-good-symbolic",
+        "network-wireless-signal-ok-symbolic",
+        "network-wireless-signal-weak-symbolic",
+        "network-wireless-signal-none-symbolic",
+        "network-wired-symbolic",
+        "network-wired-no-route-symbolic",
+        "network-offline-symbolic",
+        "network-vpn-symbolic",
+        "video-display-symbolic",
+        "computer-symbolic",
+    ] {
+        assert!(names().contains(name), "falta {name}");
+    }
+}
+
+#[test]
+fn icone_de_app_de_terceiro_nunca_e_substituido() {
+    assert!(!names().iter().any(|name| name.starts_with("steam")));
+}
