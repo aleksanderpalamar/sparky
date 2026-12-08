@@ -113,3 +113,22 @@ fn cada_icone_fica_na_pasta_do_seu_contexto() {
     assert!(pastas.contains(&Context::MimeTypes));
     assert!(pastas.contains(&Context::Actions));
 }
+
+#[test]
+fn traz_a_marca_e_os_apps_nativos() {
+    for name in [
+        "sparky",
+        "sparky-files",
+        "sparky-terminal",
+        "sparky-settings",
+        "sparky-monitor",
+        "sparky-store",
+        "sparky-image",
+        "sparky-shot",
+        "sparky-launcher",
+        "sparky-notifications",
+    ] {
+        let icon = all().into_iter().find(|icon| icon.name == name);
+        assert_eq!(icon.map(|icon| icon.context), Some(Context::Apps), "{name}");
+    }
+}
