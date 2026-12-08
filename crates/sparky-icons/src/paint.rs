@@ -1,5 +1,6 @@
-use sparky_theme::{Mode, Palette, Rgb, TerminalPalette};
+use sparky_theme::{Mode, Palette, Rgb, TerminalPalette, colors_file};
 
+const ORANGE: &str = "orange";
 const BACK: f32 = 0.35;
 const MARK: f32 = 0.55;
 
@@ -17,13 +18,14 @@ pub enum Role {
     Red,
     Green,
     Yellow,
+    Orange,
     Blue,
     Magenta,
     Cyan,
 }
 
 impl Role {
-    pub const ALL: [Role; 15] = [
+    pub const ALL: [Role; 16] = [
         Role::Background,
         Role::Raised,
         Role::Foreground,
@@ -36,6 +38,7 @@ impl Role {
         Role::Red,
         Role::Green,
         Role::Yellow,
+        Role::Orange,
         Role::Blue,
         Role::Magenta,
         Role::Cyan,
@@ -55,6 +58,7 @@ impl Role {
             Role::Red => "@red@",
             Role::Green => "@green@",
             Role::Yellow => "@yellow@",
+            Role::Orange => "@orange@",
             Role::Blue => "@blue@",
             Role::Magenta => "@magenta@",
             Role::Cyan => "@cyan@",
@@ -66,6 +70,7 @@ impl Role {
 pub struct Paint {
     palette: Palette,
     ansi: [Rgb; 16],
+    orange: Rgb,
 }
 
 impl Paint {
@@ -73,6 +78,19 @@ impl Paint {
         Self {
             palette: *palette,
             ansi: terminal.ansi,
+            orange: terminal.ansi[3],
+        }
+    }
+
+    pub fn from_colors(contents: &str) -> Self {
+        let paint = Self::new(
+            &Palette::from_colors(contents),
+            &TerminalPalette::from_colors(contents),
+        );
+        let orange = colors_file::value(contents, ORANGE).and_then(Rgb::parse);
+        Self {
+            orange: orange.unwrap_or(paint.orange),
+            ..paint
         }
     }
 
@@ -94,6 +112,7 @@ impl Paint {
             Role::Red => self.ansi[1],
             Role::Green => self.ansi[2],
             Role::Yellow => self.ansi[3],
+            Role::Orange => self.orange,
             Role::Blue => self.ansi[4],
             Role::Magenta => self.ansi[5],
             Role::Cyan => self.ansi[6],

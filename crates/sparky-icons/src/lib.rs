@@ -6,6 +6,8 @@ pub mod location;
 pub mod paint;
 
 #[cfg(test)]
+mod catalog_tests;
+#[cfg(test)]
 mod folder_tests;
 #[cfg(test)]
 mod index_tests;
@@ -19,16 +21,14 @@ mod paint_tests;
 use std::io;
 use std::path::Path;
 
-use sparky_theme::{Palette, TerminalPalette};
-
-use crate::catalog::ICONS;
+use crate::catalog::all;
 use crate::folder::FolderShelf;
 use crate::install::install;
 use crate::paint::Paint;
 
 pub const THEME: &str = "Sparky";
 
-pub fn refresh(target: &Path, palette: &Palette, terminal: &TerminalPalette) -> io::Result<()> {
+pub fn refresh(target: &Path, paint: &Paint) -> io::Result<()> {
     let shelf = FolderShelf::new(target.to_path_buf());
-    install(&shelf, &Paint::new(palette, terminal), ICONS)
+    install(&shelf, paint, &all())
 }
