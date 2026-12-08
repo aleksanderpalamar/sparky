@@ -5,7 +5,10 @@ pub mod install;
 pub mod location;
 pub mod originals;
 pub mod paint;
+pub mod raster_art;
 pub mod third_party;
+pub mod tones;
+pub mod vector_art;
 
 #[cfg(test)]
 mod catalog_tests;
@@ -22,9 +25,15 @@ mod originals_tests;
 #[cfg(test)]
 mod paint_tests;
 #[cfg(test)]
+mod raster_art_tests;
+#[cfg(test)]
 mod shipped_tests;
 #[cfg(test)]
 mod third_party_tests;
+#[cfg(test)]
+mod tones_tests;
+#[cfg(test)]
+mod vector_art_tests;
 
 use std::io;
 

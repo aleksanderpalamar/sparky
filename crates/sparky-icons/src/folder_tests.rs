@@ -34,3 +34,19 @@ fn gravar_de_novo_substitui_o_conteudo() {
         .unwrap_or(0);
     assert_eq!(sobras, 1);
 }
+
+#[test]
+fn apagar_tira_o_arquivo_e_ignora_o_que_nao_existe() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("sem pasta temporária");
+    };
+    let shelf = FolderShelf::new(dir.path().to_path_buf());
+    assert!(
+        shelf
+            .put_bytes(Path::new("48x48/apps/a.png"), &[1, 2])
+            .is_ok()
+    );
+    assert!(shelf.remove(Path::new("48x48/apps/a.png")).is_ok());
+    assert!(!dir.path().join("48x48/apps/a.png").exists());
+    assert!(shelf.remove(Path::new("48x48/apps/a.png")).is_ok());
+}

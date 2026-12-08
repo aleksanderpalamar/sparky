@@ -1,10 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
-use sparky_theme::{Mode, Rgb};
-
 use crate::paint::{Paint, Role};
+use crate::raster_art::tiles;
+use crate::tones::stops;
+use crate::vector_art::{recolor, wrap};
 
 const APPS: &[&str] = &[
     "code",
@@ -58,13 +57,12 @@ impl Format {
             _ => None,
         }
     }
+}
 
-    fn mime(self) -> &'static str {
-        match self {
-            Format::Svg => "image/svg+xml",
-            Format::Png => "image/png",
-        }
-    }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Art {
+    Vector(String),
+    Raster(Vec<(u32, Vec<u8>)>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,44 +89,14 @@ pub fn target(desktop_id: &str, icon: &str) -> Option<Target> {
     })
 }
 
-pub fn artwork(paint: &Paint, original: &Original) -> String {
+pub fn artwork(paint: &Paint, original: &Original) -> Option<Art> {
     let stops = stops(paint);
-    let table = |channel: fn(Rgb) -> u8| {
-        stops
-            .iter()
-            .map(|color| format!("{:.3}", f32::from(channel(*color)) / 255.0))
-            .collect::<Vec<_>>()
-            .join(" ")
-    };
-    let data = STANDARD.encode(&original.bytes);
-    format!(
-        concat!(
-            r#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">"#,
-            r#"<filter id="tons" color-interpolation-filters="sRGB">"#,
-            r#"<feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0"/>"#,
-            r#"<feComponentTransfer>"#,
-            r#"<feFuncR type="table" tableValues="{red}"/>"#,
-            r#"<feFuncG type="table" tableValues="{green}"/>"#,
-            r#"<feFuncB type="table" tableValues="{blue}"/>"#,
-            r#"</feComponentTransfer></filter>"#,
-            r#"<rect x="4" y="4" width="56" height="56" fill="{tile}"/>"#,
-            r#"<image x="12" y="12" width="40" height="40" href="data:{mime};base64,{data}" filter="url(#tons)"/>"#,
-            "</svg>\n"
-        ),
-        red = table(|color| color.red),
-        green = table(|color| color.green),
-        blue = table(|color| color.blue),
-        tile = paint.color(Role::Raised).hex(),
-        mime = original.format.mime(),
-        data = data,
-    )
-}
-
-fn stops(paint: &Paint) -> Vec<Rgb> {
-    let accent = paint.color(Role::Accent);
-    let foreground = paint.color(Role::Foreground);
-    match paint.mode() {
-        Mode::Dark => vec![accent, foreground],
-        Mode::Light => vec![foreground, accent, paint.color(Role::Background)],
+    let tile = paint.color(Role::Raised);
+    match original.format {
+        Format::Svg => {
+            let text = std::str::from_utf8(&original.bytes).ok()?;
+            Some(Art::Vector(wrap(tile, &recolor(text, &stops))))
+        }
+        Format::Png => tiles(&original.bytes, tile, &stops).map(Art::Raster),
     }
 }

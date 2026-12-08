@@ -29,9 +29,25 @@ fn a_lista_de_pastas_cita_todos_os_contextos() {
         panic!("sem Directories");
     };
     let folders: Vec<&str> = line["Directories=".len()..].split(',').collect();
-    let expected: Vec<&str> = Context::ALL
+    let mut expected: Vec<String> = Context::ALL
         .iter()
-        .map(|context| context.folder())
+        .map(|context| context.folder().to_owned())
         .collect();
+    expected.extend(
+        super::raster_art::SIZES
+            .iter()
+            .map(|size| format!("{size}x{size}/apps")),
+    );
     assert_eq!(folders, expected);
+}
+
+#[test]
+fn os_tamanhos_prontos_dos_apps_entram_como_pastas_fixas() {
+    let index = index_theme();
+    for size in super::raster_art::SIZES {
+        let section =
+            format!("[{size}x{size}/apps]\nSize={size}\nType=Fixed\nContext=Applications\n");
+        assert!(index.contains(&section), "falta {section}");
+        assert!(index.contains(&format!("{size}x{size}/apps")));
+    }
 }

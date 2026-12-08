@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
-use sparky_theme::{Mode, Palette, Rgb, TerminalPalette};
+use sparky_theme::{Palette, TerminalPalette};
 
 use super::paint::Paint;
-use super::third_party::{Format, Original, Source, artwork, target};
+use super::third_party::{Art, Format, Original, Source, artwork, target};
 
 fn sparky() -> Paint {
     Paint::new(&Palette::SPARKY, &TerminalPalette::SPARKY)
@@ -59,58 +59,52 @@ fn o_formato_vem_da_extensao() {
 }
 
 #[test]
-fn a_arte_embute_o_original_num_quadro_do_tema() {
-    let svg = artwork(&sparky(), &original());
-    assert!(svg.starts_with("<svg"));
-    assert!(svg.contains("data:image/png;base64,AQID"));
-    assert!(svg.contains(&format!(
-        r#"<rect x="4" y="4" width="56" height="56" fill="{}"/>"#,
-        Palette::SPARKY.lighter_background.hex()
-    )));
-    assert!(svg.contains("feColorMatrix"));
-}
-
-#[test]
-fn no_tema_escuro_os_tons_vao_do_destaque_ao_texto() {
-    let svg = artwork(&sparky(), &original());
-    let destaque = Palette::SPARKY.accent;
-    let texto = Palette::SPARKY.foreground;
-    let esperado = format!(
-        r#"<feFuncR type="table" tableValues="{:.3} {:.3}"/>"#,
-        f32::from(destaque.red) / 255.0,
-        f32::from(texto.red) / 255.0
-    );
-    assert!(svg.contains(&esperado), "{svg}");
-}
-
-#[test]
-fn no_tema_claro_sao_tres_tons_do_texto_ao_fundo() {
-    let claro = Palette {
-        mode: Mode::Light,
-        foreground: Rgb::new(0, 0, 0),
-        accent: Rgb::new(0, 0, 255),
-        background: Rgb::new(255, 255, 255),
-        ..Palette::SPARKY
-    };
-    let svg = artwork(&Paint::new(&claro, &TerminalPalette::SPARKY), &original());
-    assert!(
-        svg.contains(r#"<feFuncB type="table" tableValues="0.000 1.000 1.000"/>"#),
-        "{svg}"
-    );
-    assert!(
-        svg.contains(r#"<feFuncR type="table" tableValues="0.000 0.000 1.000"/>"#),
-        "{svg}"
-    );
-}
-
-#[test]
-fn svg_original_e_embutido_como_svg() {
-    let svg = artwork(
+fn svg_original_vira_vetor_recolorido_dentro_do_quadro() {
+    let Some(Art::Vector(svg)) = artwork(
         &sparky(),
         &Original {
             format: Format::Svg,
+            bytes: br##"<svg><path fill="#000000"/></svg>"##.to_vec(),
+            ..original()
+        },
+    ) else {
+        panic!("esperava vetor");
+    };
+    let tile = Palette::SPARKY.lighter_background.hex();
+    assert!(svg.contains(&format!(
+        r#"<rect x="4" y="4" width="56" height="56" fill="{tile}"/>"#
+    )));
+    assert!(!svg.contains("filter"));
+    let recolorido = format!(
+        r#"<svg><path fill="{}"/></svg>"#,
+        Palette::SPARKY.accent.hex()
+    );
+    let embutido = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, recolorido);
+    assert!(svg.contains(&format!("data:image/svg+xml;base64,{embutido}")));
+}
+
+#[test]
+fn png_original_vira_os_tamanhos_prontos() {
+    let imagem = image::RgbaImage::from_pixel(8, 8, image::Rgba([0, 0, 0, 255]));
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    assert!(imagem.write_to(&mut bytes, image::ImageFormat::Png).is_ok());
+    let arte = artwork(
+        &sparky(),
+        &Original {
+            bytes: bytes.into_inner(),
             ..original()
         },
     );
-    assert!(svg.contains("data:image/svg+xml;base64,"));
+    assert!(matches!(arte, Some(Art::Raster(tamanhos)) if tamanhos.len() == 6));
+}
+
+#[test]
+fn original_ilegivel_nao_gera_arte() {
+    assert!(artwork(&sparky(), &original()).is_none());
+    let svg_quebrado = Original {
+        format: Format::Svg,
+        bytes: vec![0xff, 0xfe],
+        ..original()
+    };
+    assert!(artwork(&sparky(), &svg_quebrado).is_none());
 }
