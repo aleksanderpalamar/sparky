@@ -1,5 +1,5 @@
 use iced::{Task, window};
-use sparky_theme::Skin;
+use sparky_theme::{Palette, Skin};
 
 use super::contact::Contact;
 use super::message::Message;
@@ -25,7 +25,11 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
         }
         Message::Icons(icons) => dock.icons = icons,
         Message::Windows(windows) => dock.windows = windows,
-        Message::Palette(palette) => dock.skin = Skin::new(palette),
+        Message::Palette(palette) => {
+            if repaint(dock, palette) {
+                return load_icons(dock);
+            }
+        }
         Message::Preferences(preferences) => {
             dock.preferences = preferences;
             return measure();
@@ -100,6 +104,15 @@ pub fn load_catalog() -> Task<Message> {
         async { tokio::task::spawn_blocking(catalog::installed_apps).await },
         |apps| Message::Catalog(apps.unwrap_or_default()),
     )
+}
+
+pub fn repaint(dock: &mut Dock, palette: Palette) -> bool {
+    let skin = Skin::new(palette);
+    if skin == dock.skin {
+        return false;
+    }
+    dock.skin = skin;
+    true
 }
 
 fn load_icons(dock: &Dock) -> Task<Message> {
