@@ -24,6 +24,7 @@ sparky-pam = { path = "crates/sparky-pam" }
 sparky-resources = { path = "crates/sparky-resources" }
 sparky-notifications = { path = "crates/sparky-notifications" }
 sparky-theme = { path = "crates/sparky-theme" }
+sparky-icons = { path = "crates/sparky-icons" }
 sparky-tiling = { path = "crates/sparky-tiling" }
 sparky-ui = { path = "crates/sparky-ui" }
 sparky-xdg = { path = "crates/sparky-xdg" }

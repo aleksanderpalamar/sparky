@@ -172,3 +172,19 @@ fn os_fundos_do_tema_vem_das_pastas_de_papeis_de_parede() -> std::io::Result<()>
     );
     Ok(())
 }
+
+#[test]
+fn aplicar_um_tema_gera_os_icones_com_as_cores_dele() -> std::io::Result<()> {
+    let dir = tempfile::tempdir()?;
+    let icons = dir.path().join("icons/Sparky");
+    let store = ThemeFiles::new(
+        Vec::new(),
+        dir.path().join("cfg/colors.toml"),
+        dir.path().join("padrao/colors.toml"),
+    )
+    .with_icons(icons.clone());
+    let theme = Theme::parse("azul", "accent = \"#010203\"\n").map_err(std::io::Error::other)?;
+    store.apply(&theme)?;
+    assert!(fs::read_to_string(icons.join("index.theme"))?.contains("Name=Sparky"));
+    Ok(())
+}
