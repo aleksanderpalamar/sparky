@@ -10,15 +10,13 @@ const NAMED: [(&str, Rgb); 2] = [
 ];
 const PAINTED: [&str; 3] = ["fill", "stroke", "color"];
 
-pub fn wrap(tile: Rgb, svg: &str) -> String {
+pub fn wrap(svg: &str) -> String {
     format!(
         concat!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">"#,
-            r#"<rect x="4" y="4" width="56" height="56" fill="{tile}"/>"#,
-            r#"<image x="12" y="12" width="40" height="40" href="data:image/svg+xml;base64,{data}"/>"#,
+            r#"<image x="2" y="2" width="60" height="60" href="data:image/svg+xml;base64,{data}"/>"#,
             "</svg>\n"
         ),
-        tile = tile.hex(),
         data = STANDARD.encode(svg),
     )
 }

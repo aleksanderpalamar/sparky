@@ -69,11 +69,10 @@ fn launcher<'a>(
 ) -> Element<'a, Message> {
     let skin = dock.skin;
     let size = layout.slot * scale;
-    let glyph = layout.glyph() * scale;
     let opacity = if dragged { DRAGGED } else { 1.0 };
     let face = match dock.icons.get(&app.id) {
-        Some(icon) => picture(Some(icon), None, glyph, opacity),
-        None => initial(&app.name, glyph),
+        Some(icon) => picture(Some(icon), None, layout.icon() * scale, opacity),
+        None => initial(&app.name, layout.glyph() * scale),
     };
     let tile = mouse_area(container(face).center(size))
         .on_press(Message::Press(app.id.clone()))

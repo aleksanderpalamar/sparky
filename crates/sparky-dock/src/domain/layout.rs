@@ -13,6 +13,7 @@ pub const MENU_SPACE: u32 = 92;
 pub const LIFT: f32 = 17.0;
 const SPREAD: f32 = 3.0;
 const GLYPH_RATIO: f32 = 40.0 / 64.0;
+const ICON_RATIO: f32 = 56.0 / 64.0;
 const DIVIDER_RATIO: f32 = 48.0 / 64.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +40,10 @@ impl Layout {
 
     pub fn glyph(&self) -> f32 {
         self.slot * GLYPH_RATIO
+    }
+
+    pub fn icon(&self) -> f32 {
+        self.slot * ICON_RATIO
     }
 
     pub fn divider(&self) -> f32 {

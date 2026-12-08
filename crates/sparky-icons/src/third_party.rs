@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use crate::paint::{Paint, Role};
-use crate::raster_art::tiles;
+use crate::paint::Paint;
+use crate::raster_art::sized;
 use crate::tones::stops;
 use crate::vector_art::{recolor, wrap};
 
@@ -91,12 +91,11 @@ pub fn target(desktop_id: &str, icon: &str) -> Option<Target> {
 
 pub fn artwork(paint: &Paint, original: &Original) -> Option<Art> {
     let stops = stops(paint);
-    let tile = paint.color(Role::Raised);
     match original.format {
         Format::Svg => {
             let text = std::str::from_utf8(&original.bytes).ok()?;
-            Some(Art::Vector(wrap(tile, &recolor(text, &stops))))
+            Some(Art::Vector(wrap(&recolor(text, &stops))))
         }
-        Format::Png => tiles(&original.bytes, tile, &stops).map(Art::Raster),
+        Format::Png => sized(&original.bytes, &stops).map(Art::Raster),
     }
 }
