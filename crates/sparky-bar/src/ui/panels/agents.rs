@@ -5,6 +5,7 @@ use sparky_theme::Skin;
 use super::action;
 use crate::app::{message::Message, panel_state::Panels};
 use crate::domain::agents::{Agent, AgentId, Period, Quota};
+use crate::domain::quota_alert::alert;
 use crate::{i18n, ui};
 
 pub fn view<'a>(skin: &Skin, panels: &'a Panels) -> Element<'a, Message> {
@@ -14,7 +15,7 @@ pub fn view<'a>(skin: &Skin, panels: &'a Panels) -> Element<'a, Message> {
         &format_tokens(panels.agents.tokens_today()),
     );
     let heading = row![
-        ui::agents_icon::view(skin.foreground, 24.0),
+        ui::agents_icon::view(ui::agents_icon::tint(skin, alert(&panels.agents)), 24.0),
         column![
             text(i18n::text("agents-title"))
                 .size(18)

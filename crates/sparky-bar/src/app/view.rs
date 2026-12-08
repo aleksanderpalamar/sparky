@@ -36,6 +36,7 @@ fn strip(bar: &Bar, window: iced::window::Id) -> Element<'_, Message> {
         bar.tray().tray().items(),
         window,
         bar.tray().drawers.progress(window),
+        crate::domain::quota_alert::alert(&bar.panels.agents),
     ))
     .width(Length::Fill)
     .height(Length::Fill)
