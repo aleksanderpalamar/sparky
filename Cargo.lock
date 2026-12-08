@@ -5174,6 +5174,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sparky-icons"
+version = "0.34.0"
+dependencies = [
+ "base64",
+ "image",
+ "sparky-theme",
+ "sparky-xdg",
+ "tempfile",
+]
+
+[[package]]
 name = "sparky-image"
 version = "0.34.0"
 dependencies = [
@@ -5434,6 +5445,7 @@ dependencies = [
  "sparky-config",
  "sparky-hardware",
  "sparky-i18n",
+ "sparky-icons",
  "sparky-ipc",
  "sparky-resources",
  "sparky-storage",
@@ -5522,6 +5534,7 @@ dependencies = [
  "iced",
  "icu_normalizer",
  "sparky-theme",
+ "tempfile",
 ]
 
 [[package]]

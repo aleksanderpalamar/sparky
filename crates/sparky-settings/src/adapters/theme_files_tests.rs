@@ -141,11 +141,7 @@ fn os_temas_do_pacote_sao_validos_e_trazem_icones() -> std::io::Result<()> {
     assert_eq!(catalog.themes.len(), pastas);
     assert!(pastas >= 20);
     for tema in &catalog.themes {
-        assert!(
-            tema.icons().is_some_and(|nome| nome.starts_with("Yaru")),
-            "{} sem ícones",
-            tema.name
-        );
+        assert!(tema.icons() == Some("Sparky"), "{} sem ícones", tema.name);
     }
     Ok(())
 }

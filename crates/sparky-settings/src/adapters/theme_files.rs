@@ -4,6 +4,9 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use sparky_icons::location::Targets;
+use sparky_icons::originals::system_originals;
+use sparky_icons::paint::Paint;
 use sparky_theme::{Palette, locations, wallpapers};
 
 use crate::domain::system::icons::{icon_theme_of, with_icon_theme};
@@ -16,6 +19,7 @@ pub struct ThemeFiles {
     default_colors: PathBuf,
     gtk: Vec<PathBuf>,
     wallpapers: Vec<PathBuf>,
+    icons: Option<Targets>,
 }
 
 impl ThemeFiles {
@@ -26,6 +30,7 @@ impl ThemeFiles {
             default_colors,
             gtk: Vec::new(),
             wallpapers: Vec::new(),
+            icons: None,
         }
     }
 
@@ -36,6 +41,11 @@ impl ThemeFiles {
 
     pub fn with_wallpapers(mut self, roots: Vec<PathBuf>) -> Self {
         self.wallpapers = roots;
+        self
+    }
+
+    pub fn with_icons(mut self, targets: Targets) -> Self {
+        self.icons = Some(targets);
         self
     }
 
@@ -63,6 +73,7 @@ impl ThemeFiles {
             config_home.join("gtk-4.0"),
         ])
         .with_wallpapers(wallpapers::roots_from_env())
+        .with_icons(sparky_icons::location::targets_from_env())
     }
 
     fn catalog(&self) -> io::Result<BTreeMap<String, Theme>> {
@@ -120,6 +131,7 @@ impl ThemeStore for ThemeFiles {
             )
         })?;
         fs::create_dir_all(parent)?;
+        self.paint_icons(theme)?;
         let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
         temporary.write_all(theme.contents().as_bytes())?;
         temporary.flush()?;
@@ -133,6 +145,19 @@ impl ThemeStore for ThemeFiles {
                 .try_for_each(|folder| write_icons(folder, icons)),
             None => Ok(()),
         }
+    }
+}
+
+impl ThemeFiles {
+    fn paint_icons(&self, theme: &Theme) -> io::Result<()> {
+        let Some(targets) = &self.icons else {
+            return Ok(());
+        };
+        sparky_icons::refresh(
+            targets,
+            &Paint::from_colors(theme.contents()),
+            &system_originals(),
+        )
     }
 }
 

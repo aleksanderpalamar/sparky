@@ -86,7 +86,7 @@ check() {
 package_sparky() {
   cd "$pkgbase"
   local binary
-  for binary in sparky sparky-bar sparky-dock sparky-msg sparky-fetch sparky-shot sparky-files sparky-image sparky-monitor sparky-settings sparky-store sparky-launcher sparky-keyring sparky-keyring-prompt sparky-lock sparky-lockd sparky-login sparky-login-greeter sparky-terminal sparky-notifications sparky-resources sparky-obs-guide polkit-sparky; do
+  for binary in sparky sparky-bar sparky-dock sparky-msg sparky-fetch sparky-shot sparky-files sparky-image sparky-monitor sparky-settings sparky-store sparky-launcher sparky-keyring sparky-keyring-prompt sparky-lock sparky-lockd sparky-login sparky-login-greeter sparky-terminal sparky-notifications sparky-resources sparky-obs-guide sparky-icons polkit-sparky; do
     install -Dm755 "target/release/$binary" -t "$pkgdir/usr/bin"
   done
   install -Dm644 data/session/sparky.desktop -t "$pkgdir/usr/share/wayland-sessions"
@@ -108,6 +108,7 @@ package_sparky() {
   install -Dm644 data/portals/sparky.portal -t "$pkgdir/usr/share/xdg-desktop-portal/portals"
   install -Dm644 data/dbus/org.freedesktop.impl.portal.desktop.sparky.service -t "$pkgdir/usr/share/dbus-1/services"
   install -Dm644 data/applications/* -t "$pkgdir/usr/share/applications"
+  install -Dm644 data/icons/hicolor/scalable/apps/*.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
   local file
   for file in data/themes/*/*; do
     install -Dm644 "$file" "$pkgdir/usr/share/sparky/${file#data/}"

@@ -89,3 +89,16 @@ fn remover_tira_o_item() {
     tray.apply(TrayChange::Removed(":1.10".to_owned()));
     assert_eq!(tray.item(":1.10"), None);
 }
+
+#[test]
+fn repintar_troca_o_icone_de_todos_os_itens() {
+    let mut tray = Tray::default();
+    tray.apply(TrayChange::Added(item(":1.10")));
+    tray.apply(TrayChange::Added(item(":1.20")));
+    tray.repaint(|_| TrayIcon::File("/novo.svg".into()));
+    assert!(
+        tray.items()
+            .iter()
+            .all(|item| item.icon == TrayIcon::File("/novo.svg".into()))
+    );
+}

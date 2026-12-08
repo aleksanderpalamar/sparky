@@ -46,6 +46,15 @@ fn cada_tipo_tem_icone_de_tema_e_fallback_generico() {
 }
 
 #[test]
+fn arquivo_desconhecido_usa_o_icone_generico_e_nao_o_de_texto() {
+    assert_eq!(
+        IconKind::File.names(),
+        &["application-x-generic", "text-x-generic"]
+    );
+    assert_eq!(IconKind::Text.names(), &["text-x-generic"]);
+}
+
+#[test]
 fn sidebar_prefere_simbolico_e_preserva_fallback_do_tema() {
     assert_eq!(
         IconKind::Home.sidebar_names(),

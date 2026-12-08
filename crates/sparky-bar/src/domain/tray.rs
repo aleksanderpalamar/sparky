@@ -101,6 +101,12 @@ impl Tray {
         }
     }
 
+    pub fn repaint(&mut self, paint: impl Fn(&TrayIcon) -> TrayIcon) {
+        for item in &mut self.items {
+            item.icon = paint(&item.icon);
+        }
+    }
+
     fn add(&mut self, item: TrayItem) {
         match self
             .items

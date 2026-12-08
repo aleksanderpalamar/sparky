@@ -4,6 +4,7 @@ pub const LOCKD: &str = "sparky-lockd";
 pub const BAR: &str = "sparky-bar";
 pub const NOTIFICATIONS: &str = "sparky-notifications";
 pub const DOCK: &str = "sparky-dock";
+pub const ICONS: &str = "sparky-icons";
 
 pub fn components(installed: impl Fn(&str) -> bool) -> Vec<String> {
     [KEYRING, POLKIT, LOCKD, NOTIFICATIONS, BAR, DOCK]
@@ -13,9 +14,24 @@ pub fn components(installed: impl Fn(&str) -> bool) -> Vec<String> {
         .collect()
 }
 
+pub fn preparation(installed: impl Fn(&str) -> bool) -> Vec<String> {
+    [ICONS]
+        .into_iter()
+        .filter(|program| installed(program))
+        .map(str::to_owned)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{BAR, DOCK, KEYRING, LOCKD, NOTIFICATIONS, POLKIT, components};
+    use super::{BAR, DOCK, ICONS, KEYRING, LOCKD, NOTIFICATIONS, POLKIT, components, preparation};
+
+    #[test]
+    fn os_icones_sao_gerados_antes_dos_componentes_quando_instalados() {
+        assert_eq!(preparation(|program| program == ICONS), vec![ICONS]);
+        assert!(preparation(|_| false).is_empty());
+        assert!(!components(|_| true).contains(&ICONS.to_owned()));
+    }
 
     #[test]
     fn o_chaveiro_e_o_agente_proprio_sobem_antes_dos_aplicativos() {

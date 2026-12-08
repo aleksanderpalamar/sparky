@@ -38,7 +38,7 @@ pub fn tinted_sidebar_icon(
         .get(&kind)
         .filter(|path| path.to_string_lossy().ends_with("-symbolic.svg"));
     match (tint, symbolic) {
-        (Some(color), Some(path)) => svg(svg::Handle::from_path(path))
+        (Some(color), Some(path)) => svg(sparky_ui::vector::handle(path))
             .width(size)
             .height(size)
             .style(move |_, _| svg::Style { color: Some(color) })
@@ -63,7 +63,7 @@ fn render_icon(
                 .file_name()
                 .is_some_and(|name| name.to_string_lossy().ends_with("-symbolic.svg"));
             let color = (symbolic || kind == IconKind::Eject).then_some(files.skin.foreground);
-            svg(svg::Handle::from_path(path))
+            svg(sparky_ui::vector::handle(path))
                 .width(size)
                 .height(size)
                 .style(move |_, _| svg::Style { color })

@@ -9,6 +9,7 @@ use crate::domain::icon::{ICON_PIXELS, Icon, Picture};
 
 pub struct Icons {
     theme: IconTheme,
+    preferred: String,
     pixmaps: Vec<PathBuf>,
 }
 
@@ -25,6 +26,7 @@ impl Icons {
             .collect();
         Self {
             theme: IconTheme::with_size(roots, preferred, ICON_PIXELS),
+            preferred: preferred.to_owned(),
             pixmaps,
         }
     }
@@ -40,7 +42,10 @@ impl Icons {
     pub fn named(&self, wanted: &[(String, Icon)]) -> HashMap<String, Picture> {
         wanted
             .iter()
-            .filter_map(|(key, icon)| Some((key.clone(), picture(self.path(icon)?)?)))
+            .filter_map(|(key, icon)| {
+                let path = self.themed(key, icon).or_else(|| self.path(icon))?;
+                Some((key.clone(), picture(path)?))
+            })
             .collect()
     }
 
@@ -52,6 +57,20 @@ impl Icons {
             }
             Icon::Named(name) => self.theme.resolve(&[name]).or_else(|| self.pixmap(name)),
         }
+    }
+
+    fn themed(&self, key: &str, icon: &Icon) -> Option<PathBuf> {
+        let Icon::Named(name) = icon else {
+            return None;
+        };
+        if !Path::new(name).is_absolute() {
+            return None;
+        }
+        let path = self.theme.resolve(&[key])?;
+        let preferred = std::ffi::OsStr::new(&self.preferred);
+        path.ancestors()
+            .any(|folder| folder.file_name() == Some(preferred))
+            .then_some(path)
     }
 
     fn pixmap(&self, name: &str) -> Option<PathBuf> {
