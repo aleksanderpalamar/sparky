@@ -1,17 +1,17 @@
 use std::fs;
 use std::process::ExitCode;
 
-use sparky_icons::location::target_from_env;
+use sparky_icons::location::targets_from_env;
 use sparky_icons::paint::Paint;
 use sparky_theme::locations::color_files_from_env;
 use sparky_theme::{Palette, TerminalPalette};
 
 fn main() -> ExitCode {
-    let target = target_from_env();
-    match sparky_icons::refresh(&target, &current_paint()) {
+    let targets = targets_from_env();
+    match sparky_icons::refresh(&targets, &current_paint()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("sparky-icons: {}: {error}", target.display());
+            eprintln!("sparky-icons: {}: {error}", targets.theme.display());
             ExitCode::FAILURE
         }
     }

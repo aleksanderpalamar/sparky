@@ -4,6 +4,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use sparky_icons::location::Targets;
 use sparky_icons::paint::Paint;
 use sparky_theme::{Palette, locations, wallpapers};
 
@@ -17,7 +18,7 @@ pub struct ThemeFiles {
     default_colors: PathBuf,
     gtk: Vec<PathBuf>,
     wallpapers: Vec<PathBuf>,
-    icons: Option<PathBuf>,
+    icons: Option<Targets>,
 }
 
 impl ThemeFiles {
@@ -42,8 +43,8 @@ impl ThemeFiles {
         self
     }
 
-    pub fn with_icons(mut self, target: PathBuf) -> Self {
-        self.icons = Some(target);
+    pub fn with_icons(mut self, targets: Targets) -> Self {
+        self.icons = Some(targets);
         self
     }
 
@@ -71,7 +72,7 @@ impl ThemeFiles {
             config_home.join("gtk-4.0"),
         ])
         .with_wallpapers(wallpapers::roots_from_env())
-        .with_icons(sparky_icons::location::target_from_env())
+        .with_icons(sparky_icons::location::targets_from_env())
     }
 
     fn catalog(&self) -> io::Result<BTreeMap<String, Theme>> {
@@ -148,10 +149,10 @@ impl ThemeStore for ThemeFiles {
 
 impl ThemeFiles {
     fn paint_icons(&self, theme: &Theme) -> io::Result<()> {
-        let Some(target) = &self.icons else {
+        let Some(targets) = &self.icons else {
             return Ok(());
         };
-        sparky_icons::refresh(target, &Paint::from_colors(theme.contents()))
+        sparky_icons::refresh(targets, &Paint::from_colors(theme.contents()))
     }
 }
 

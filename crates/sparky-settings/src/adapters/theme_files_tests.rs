@@ -1,5 +1,6 @@
 use std::fs;
 
+use sparky_icons::location::targets;
 use sparky_theme::Rgb;
 
 use crate::adapters::theme_files::ThemeFiles;
@@ -176,7 +177,7 @@ fn os_fundos_do_tema_vem_das_pastas_de_papeis_de_parede() -> std::io::Result<()>
 #[test]
 fn aplicar_um_tema_gera_os_icones_com_as_cores_dele() -> std::io::Result<()> {
     let dir = tempfile::tempdir()?;
-    let icons = dir.path().join("icons/Sparky");
+    let icons = targets(dir.path().to_str(), "/sem-uso");
     let store = ThemeFiles::new(
         Vec::new(),
         dir.path().join("cfg/colors.toml"),
@@ -185,6 +186,8 @@ fn aplicar_um_tema_gera_os_icones_com_as_cores_dele() -> std::io::Result<()> {
     .with_icons(icons.clone());
     let theme = Theme::parse("azul", "accent = \"#010203\"\n").map_err(std::io::Error::other)?;
     store.apply(&theme)?;
-    assert!(fs::read_to_string(icons.join("index.theme"))?.contains("Name=Sparky"));
+    assert!(fs::read_to_string(icons.theme.join("index.theme"))?.contains("Name=Sparky"));
+    let app = fs::read_to_string(icons.hicolor.join("scalable/apps/sparky-files.svg"))?;
+    assert!(app.contains("#010203"));
     Ok(())
 }

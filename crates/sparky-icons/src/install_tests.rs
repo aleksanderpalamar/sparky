@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use sparky_theme::{Palette, TerminalPalette};
 
 use super::catalog::{Context, Icon};
-use super::install::{Shelf, install};
+use super::install::{Shelf, install, share_apps};
 use super::paint::Paint;
 
 #[derive(Default)]
@@ -64,4 +64,23 @@ fn a_falha_ao_gravar_chega_a_quem_chamou() {
         erro.map(|erro| erro.to_string()).as_deref(),
         Some("disco cheio")
     );
+}
+
+const TERMINAL: Icon = Icon {
+    name: "sparky-terminal",
+    context: Context::Apps,
+    template: r#"<svg fill="@accent@"/>"#,
+};
+
+#[test]
+fn so_os_icones_de_app_vao_para_o_hicolor_e_sem_indice() {
+    let prateleira = Prateleira::default();
+    assert!(share_apps(&prateleira, &paint(), &[PASTA, TERMINAL]).is_ok());
+    let gravados = prateleira.gravados.borrow();
+    assert_eq!(gravados.len(), 1);
+    assert_eq!(
+        gravados[0].0,
+        Path::new("scalable/apps/sparky-terminal.svg")
+    );
+    assert_eq!(gravados[0].1, r##"<svg fill="#e95420"/>"##);
 }

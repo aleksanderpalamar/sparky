@@ -1,3 +1,4 @@
+mod apps;
 mod files;
 mod folders;
 mod sidebar;
@@ -53,5 +54,5 @@ pub struct Icon {
 }
 
 pub fn all() -> Vec<Icon> {
-    [folders::ICONS, files::ICONS, sidebar::ICONS].concat()
+    [apps::ICONS, folders::ICONS, files::ICONS, sidebar::ICONS].concat()
 }
