@@ -27,10 +27,16 @@ impl Sparky {
         let environment = self.child_environment();
         let autostart = autostart::commands(&autostart_files::from_system(), DESKTOP, installed);
         let extra = self.config.autostart.clone();
+        let preparation = components::preparation(installed);
         let components = components::components(installed);
         std::thread::spawn(move || {
             systemd::prepare(&environment);
-            startup::launch(components, autostart.into_iter().chain(extra), &environment)
+            startup::launch(
+                preparation,
+                components,
+                autostart.into_iter().chain(extra),
+                &environment,
+            )
         });
     }
 }

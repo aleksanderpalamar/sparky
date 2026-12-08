@@ -26,6 +26,7 @@ sparky-resources.workspace = true
 sparky-hardware.workspace = true
 sparky-ipc.workspace = true
 sparky-theme.workspace = true
+sparky-icons.workspace = true
 sparky-tiling.workspace = true
 sparky-ui.workspace = true
 sparky-xdg.workspace = true

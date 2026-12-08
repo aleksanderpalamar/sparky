@@ -4,7 +4,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use sparky_theme::{Palette, locations, wallpapers};
+use sparky_theme::{Palette, TerminalPalette, locations, wallpapers};
 
 use crate::domain::system::icons::{icon_theme_of, with_icon_theme};
 use crate::domain::system::themes::{Catalog, Theme};
@@ -16,6 +16,7 @@ pub struct ThemeFiles {
     default_colors: PathBuf,
     gtk: Vec<PathBuf>,
     wallpapers: Vec<PathBuf>,
+    icons: Option<PathBuf>,
 }
 
 impl ThemeFiles {
@@ -26,6 +27,7 @@ impl ThemeFiles {
             default_colors,
             gtk: Vec::new(),
             wallpapers: Vec::new(),
+            icons: None,
         }
     }
 
@@ -36,6 +38,11 @@ impl ThemeFiles {
 
     pub fn with_wallpapers(mut self, roots: Vec<PathBuf>) -> Self {
         self.wallpapers = roots;
+        self
+    }
+
+    pub fn with_icons(mut self, target: PathBuf) -> Self {
+        self.icons = Some(target);
         self
     }
 
@@ -63,6 +70,7 @@ impl ThemeFiles {
             config_home.join("gtk-4.0"),
         ])
         .with_wallpapers(wallpapers::roots_from_env())
+        .with_icons(sparky_icons::location::target_from_env())
     }
 
     fn catalog(&self) -> io::Result<BTreeMap<String, Theme>> {
@@ -126,6 +134,7 @@ impl ThemeStore for ThemeFiles {
         temporary
             .persist(&self.target)
             .map_err(|error| error.error)?;
+        self.paint_icons(theme)?;
         match theme.icons() {
             Some(icons) => self
                 .gtk
@@ -133,6 +142,20 @@ impl ThemeStore for ThemeFiles {
                 .try_for_each(|folder| write_icons(folder, icons)),
             None => Ok(()),
         }
+    }
+}
+
+impl ThemeFiles {
+    fn paint_icons(&self, theme: &Theme) -> io::Result<()> {
+        let Some(target) = &self.icons else {
+            return Ok(());
+        };
+        let contents = theme.contents();
+        sparky_icons::refresh(
+            target,
+            &Palette::from_colors(contents),
+            &TerminalPalette::from_colors(contents),
+        )
     }
 }
 
