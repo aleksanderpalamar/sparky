@@ -62,7 +62,7 @@ fn entry(skin: Skin, app: &Application, selected: bool) -> Element<'static, Mess
 fn icon(app: &Application) -> Element<'static, Message> {
     match &app.icon {
         Some(path) if path.extension().is_some_and(|extension| extension == "svg") => {
-            svg(svg::Handle::from_path(path))
+            svg(sparky_ui::vector::handle(path))
                 .width(ICON)
                 .height(ICON)
                 .into()

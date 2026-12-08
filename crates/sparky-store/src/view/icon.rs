@@ -7,7 +7,7 @@ use crate::domain::Application;
 pub fn view<'a>(store: &Store, app: &Application, size: f32) -> Element<'a, Message> {
     if let Some(path) = store.icons.get(&app.id) {
         if path.extension().is_some_and(|extension| extension == "svg") {
-            return svg(svg::Handle::from_path(path))
+            return svg(sparky_ui::vector::handle(path))
                 .width(size)
                 .height(size)
                 .into();

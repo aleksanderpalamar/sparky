@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use super::icons::{IconTheme, theme_from_settings};
+use super::icons::{IconTheme, theme_from_files, theme_from_settings};
 
 fn theme(root: &Path, name: &str, inherits: &str, directory: &str) {
     fs::create_dir_all(root.join(name).join(directory)).unwrap();
@@ -93,4 +93,19 @@ fn configuracao_do_gtk_ignora_outras_secoes_e_valores_vazios() {
         theme_from_settings("[Settings]\ngtk-icon-theme-name = Yaru-sage\n"),
         Some("Yaru-sage".to_owned())
     );
+}
+
+#[test]
+fn sem_tema_configurado_o_padrao_e_o_sparky() {
+    assert_eq!(theme_from_files(&[]), "Sparky");
+    assert_eq!(theme_from_files(&["[Settings]\n".to_owned()]), "Sparky");
+}
+
+#[test]
+fn o_tema_configurado_no_gtk_vale_mais_que_o_padrao() {
+    let gtk = [
+        "[Settings]\n".to_owned(),
+        "[Settings]\ngtk-icon-theme-name=Papirus\n".to_owned(),
+    ];
+    assert_eq!(theme_from_files(&gtk), "Papirus");
 }

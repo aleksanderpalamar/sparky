@@ -5531,6 +5531,7 @@ dependencies = [
  "iced",
  "icu_normalizer",
  "sparky-theme",
+ "tempfile",
 ]
 
 [[package]]

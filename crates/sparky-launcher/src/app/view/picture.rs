@@ -19,16 +19,17 @@ pub fn picture(
 ) -> Element<'static, Message> {
     let shown: Element<'static, Message> = match (icon, tint) {
         (None, _) => column![].into(),
-        (Some(Shown::Vector(path)), Tint::Symbolic) => svg(path.clone())
+        (Some(Shown::Vector(path)), Tint::Symbolic) => svg(sparky_ui::vector::handle(path))
             .width(size)
             .height(size)
             .style(move |_, _| svg::Style {
                 color: Some(skin.bright_foreground),
             })
             .into(),
-        (Some(Shown::Vector(path)), Tint::Natural) => {
-            svg(path.clone()).width(size).height(size).into()
-        }
+        (Some(Shown::Vector(path)), Tint::Natural) => svg(sparky_ui::vector::handle(path))
+            .width(size)
+            .height(size)
+            .into(),
         (Some(Shown::Raster(handle)), _) => image(handle.clone()).width(size).height(size).into(),
     };
     container(shown)

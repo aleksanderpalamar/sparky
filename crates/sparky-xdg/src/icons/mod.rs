@@ -5,7 +5,7 @@ mod rank;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-pub use config::{configured_theme, icon_roots, theme_from_settings};
+pub use config::{configured_theme, icon_roots, theme_from_files, theme_from_settings};
 
 const FORMATS: [&str; 2] = ["svg", "png"];
 const LEGACY_SUFFIXES: [&str; 3] = [".png", ".svg", ".xpm"];
