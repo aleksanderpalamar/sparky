@@ -125,3 +125,26 @@ fn o_dock_mostra_so_os_fixados_instalados_com_o_estado_das_janelas() {
         [("sparky-files", crate::domain::presence::Presence::Focused)]
     );
 }
+
+#[test]
+fn so_recarrega_os_icones_quando_a_paleta_muda_de_verdade() {
+    let memory = Memory::default();
+    let mut dock = dock(&memory, &Started::default(), catalog());
+    super::update::repaint(&mut dock, sparky_theme::Palette::SPARKY);
+    assert!(!super::update::repaint(
+        &mut dock,
+        sparky_theme::Palette::SPARKY
+    ));
+    assert!(super::update::repaint(
+        &mut dock,
+        sparky_theme::Palette::TOKYO_NIGHT
+    ));
+    assert_eq!(
+        dock.skin,
+        sparky_theme::Skin::new(sparky_theme::Palette::TOKYO_NIGHT)
+    );
+    assert!(!super::update::repaint(
+        &mut dock,
+        sparky_theme::Palette::TOKYO_NIGHT
+    ));
+}

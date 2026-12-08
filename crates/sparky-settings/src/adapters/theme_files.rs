@@ -131,13 +131,13 @@ impl ThemeStore for ThemeFiles {
             )
         })?;
         fs::create_dir_all(parent)?;
+        self.paint_icons(theme)?;
         let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
         temporary.write_all(theme.contents().as_bytes())?;
         temporary.flush()?;
         temporary
             .persist(&self.target)
             .map_err(|error| error.error)?;
-        self.paint_icons(theme)?;
         match theme.icons() {
             Some(icons) => self
                 .gtk
