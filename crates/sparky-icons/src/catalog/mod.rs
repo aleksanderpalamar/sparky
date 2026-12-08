@@ -1,3 +1,7 @@
+mod files;
+mod folders;
+mod sidebar;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Context {
     Places,
@@ -5,15 +9,17 @@ pub enum Context {
     Apps,
     Devices,
     Status,
+    Actions,
 }
 
 impl Context {
-    pub const ALL: [Context; 5] = [
+    pub const ALL: [Context; 6] = [
         Context::Places,
         Context::MimeTypes,
         Context::Apps,
         Context::Devices,
         Context::Status,
+        Context::Actions,
     ];
 
     pub fn folder(self) -> &'static str {
@@ -23,6 +29,7 @@ impl Context {
             Context::Apps => "scalable/apps",
             Context::Devices => "scalable/devices",
             Context::Status => "scalable/status",
+            Context::Actions => "scalable/actions",
         }
     }
 
@@ -33,6 +40,7 @@ impl Context {
             Context::Apps => "Applications",
             Context::Devices => "Devices",
             Context::Status => "Status",
+            Context::Actions => "Actions",
         }
     }
 }
@@ -44,4 +52,6 @@ pub struct Icon {
     pub template: &'static str,
 }
 
-pub const ICONS: &[Icon] = &[];
+pub fn all() -> Vec<Icon> {
+    [folders::ICONS, files::ICONS, sidebar::ICONS].concat()
+}

@@ -66,3 +66,31 @@ fn os_tons_da_pasta_saem_do_destaque_em_direcao_ao_fundo() {
     assert_eq!(paint.color(Role::AccentBack), blend(destaque, fundo, 0.35));
     assert_eq!(paint.color(Role::AccentMark), blend(destaque, fundo, 0.55));
 }
+
+#[test]
+fn o_laranja_vem_do_tema_quando_existe() {
+    let paint = Paint::from_colors("orange = \"#ff8800\"\nyellow = \"#eeee00\"\n");
+    assert_eq!(paint.color(Role::Orange), Rgb::new(0xff, 0x88, 0x00));
+}
+
+#[test]
+fn sem_laranja_no_tema_usa_o_amarelo() {
+    let paint = Paint::from_colors("yellow = \"#eeee00\"\n");
+    assert_eq!(paint.color(Role::Orange), Rgb::new(0xee, 0xee, 0x00));
+    assert_eq!(
+        sparky().color(Role::Orange),
+        TerminalPalette::SPARKY.ansi[3]
+    );
+}
+
+#[test]
+fn ler_as_cores_do_arquivo_e_igual_a_montar_pelas_paletas() {
+    let cores = "accent = \"#123456\"\nred = \"#aa0000\"\n";
+    let lida = Paint::from_colors(cores);
+    let montada = Paint::new(
+        &Palette::from_colors(cores),
+        &TerminalPalette::from_colors(cores),
+    );
+    assert_eq!(lida.color(Role::Accent), montada.color(Role::Accent));
+    assert_eq!(lida.color(Role::Red), montada.color(Role::Red));
+}

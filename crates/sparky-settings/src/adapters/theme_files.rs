@@ -4,7 +4,8 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use sparky_theme::{Palette, TerminalPalette, locations, wallpapers};
+use sparky_icons::paint::Paint;
+use sparky_theme::{Palette, locations, wallpapers};
 
 use crate::domain::system::icons::{icon_theme_of, with_icon_theme};
 use crate::domain::system::themes::{Catalog, Theme};
@@ -150,12 +151,7 @@ impl ThemeFiles {
         let Some(target) = &self.icons else {
             return Ok(());
         };
-        let contents = theme.contents();
-        sparky_icons::refresh(
-            target,
-            &Palette::from_colors(contents),
-            &TerminalPalette::from_colors(contents),
-        )
+        sparky_icons::refresh(target, &Paint::from_colors(theme.contents()))
     }
 }
 

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><style>.g{fill:none;stroke:@orange@;stroke-width:2.5;stroke-linecap:square}.gf{fill:@orange@}</style>
+<path d="M14 6 H40 L50 16 V58 H14 Z" fill="@raised@" stroke="@muted@" stroke-width="1.5"/>
+<path d="M40 6 V16 H50 Z" fill="@muted@"/><path d="M23 33 V26 M30 33 V19 M37 33 V23" class="g"/><rect x="14" y="41" width="36" height="13" fill="@orange@"/><text x="32" y="51" text-anchor="middle" font-family="Ubuntu, sans-serif" font-weight="700" font-size="9" fill="@ink@">PPT</text></svg>
