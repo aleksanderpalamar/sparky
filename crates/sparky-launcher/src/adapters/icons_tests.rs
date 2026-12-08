@@ -125,3 +125,34 @@ fn icones_soltos_da_barra_tambem_sao_achados_pela_chave() {
     assert_eq!(mapa.len(), 1);
     assert!(matches!(mapa.get("@reboot"), Some(Picture::Vector(_))));
 }
+
+#[test]
+fn icone_por_caminho_da_lugar_ao_do_tema_com_o_nome_do_aplicativo() {
+    let Ok(dir) = tempfile::tempdir() else {
+        panic!("pasta temporária");
+    };
+    let icones = icones(dir.path());
+    let tematico = dir
+        .path()
+        .join("icons/Teste/scalable/actions/jetbrains-webstorm.svg");
+    assert!(fs::write(&tematico, "<svg/>").is_ok());
+    let hicolor = dir.path().join("icons/hicolor/scalable/apps");
+    assert!(fs::create_dir_all(&hicolor).is_ok());
+    let indice =
+        "[Icon Theme]\nDirectories=scalable/apps\n\n[scalable/apps]\nSize=64\nType=Scalable\n";
+    assert!(fs::write(dir.path().join("icons/hicolor/index.theme"), indice).is_ok());
+    assert!(fs::write(hicolor.join("outro-app.svg"), "<svg/>").is_ok());
+    let solto = dir.path().join("solto.svg");
+    assert!(fs::write(&solto, "<svg/>").is_ok());
+    let caminho = Icon::Named(solto.to_string_lossy().into_owned());
+    let achados = icones.named(&[
+        ("jetbrains-webstorm".to_owned(), caminho.clone()),
+        ("outro-app".to_owned(), caminho.clone()),
+    ]);
+    let vetor = |chave: &str| match achados.get(chave) {
+        Some(Picture::Vector(path)) => Some(path.clone()),
+        _ => None,
+    };
+    assert_eq!(vetor("jetbrains-webstorm"), Some(tematico));
+    assert_eq!(vetor("outro-app"), Some(solto));
+}

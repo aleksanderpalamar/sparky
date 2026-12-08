@@ -5177,7 +5177,9 @@ dependencies = [
 name = "sparky-icons"
 version = "0.34.0"
 dependencies = [
+ "base64",
  "sparky-theme",
+ "sparky-xdg",
  "tempfile",
 ]
 
