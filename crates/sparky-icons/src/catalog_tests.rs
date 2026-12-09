@@ -160,6 +160,7 @@ fn traz_os_simbolicos_que_a_barra_procura() {
         "network-vpn-symbolic",
         "video-display-symbolic",
         "computer-symbolic",
+        "sparky-agents-symbolic",
     ] {
         assert!(names().contains(name), "falta {name}");
     }

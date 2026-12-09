@@ -4,11 +4,13 @@ use sparky_theme::Skin;
 
 use crate::app::message::Message;
 use crate::domain::panel::PanelKind;
+use crate::domain::quota_alert::Alert;
 use crate::domain::reveal::Expansion;
 use crate::domain::tray::TrayItem;
 use crate::domain::tray_layout::groups;
+use crate::ui::agents_icon;
 use crate::ui::drawer::drawer;
-use crate::ui::style::{FONT, HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
+use crate::ui::style::{HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
 use crate::ui::tray_icon::icon;
 
 pub fn tray<'a>(
@@ -16,6 +18,7 @@ pub fn tray<'a>(
     items: &'a [TrayItem],
     window: window::Id,
     progress: f32,
+    alert: Alert,
 ) -> Element<'a, Message> {
     let groups = groups(items);
     let pinned = row(groups
@@ -48,23 +51,18 @@ pub fn tray<'a>(
         );
     }
     content
-        .push(agents_button(skin))
+        .push(agents_button(skin, alert))
         .push(pinned)
         .padding([0.0, PADDING_X])
         .into()
 }
 
-fn agents_button<'a>(skin: &Skin) -> Element<'a, Message> {
+fn agents_button<'a>(skin: &Skin, alert: Alert) -> Element<'a, Message> {
     let skin = *skin;
-    let icon = container(
-        text(crate::ui::agents_icon::GLYPH)
-            .font(FONT)
-            .size(18)
-            .color(skin.foreground),
-    )
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .center(Length::Fill);
+    let icon = container(agents_icon::view(agents_icon::tint(&skin, alert), 18.0))
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .center(Length::Fill);
     button(icon)
         .width(SLOT_WIDTH)
         .height(Length::Fill)

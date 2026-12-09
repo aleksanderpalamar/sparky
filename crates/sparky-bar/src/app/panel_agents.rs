@@ -13,13 +13,6 @@ const INTERVAL: Duration = Duration::from_secs(300);
 pub fn refresh_if_due(bar: &mut Bar) -> Task<Message> {
     if bar
         .panels
-        .open
-        .is_none_or(|open| open.kind != PanelKind::Agents)
-    {
-        return Task::none();
-    }
-    if bar
-        .panels
         .agent_last_refresh
         .is_some_and(|last| last.elapsed() < INTERVAL)
     {

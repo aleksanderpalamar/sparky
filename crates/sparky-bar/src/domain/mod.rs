@@ -10,6 +10,7 @@ pub mod network;
 pub mod panel;
 pub mod pixmap;
 pub mod prompt;
+pub mod quota_alert;
 pub mod reveal;
 pub mod secret;
 pub mod slots;
@@ -19,6 +20,8 @@ pub mod tray_layout;
 
 #[cfg(test)]
 mod indicator_tests;
+#[cfg(test)]
+mod quota_alert_tests;
 #[cfg(test)]
 mod reveal_tests;
 #[cfg(test)]

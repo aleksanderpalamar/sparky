@@ -15,11 +15,10 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
         Message::WorkspacesChanged => bar.refresh_workspaces(),
         Message::Tick => {
             bar.tick(chrono::Local::now().naive_local());
+            let agents = super::panel_agents::refresh_if_due(bar);
             return match bar.panels.open.map(|open| open.kind) {
-                Some(crate::domain::panel::PanelKind::Agents) => {
-                    super::panel_agents::refresh_if_due(bar)
-                }
-                _ => super::panel_network::sample(bar),
+                Some(crate::domain::panel::PanelKind::Agents) => agents,
+                _ => pending([agents, super::panel_network::sample(bar)]),
             };
         }
         Message::AgentsReady(client) => {
@@ -75,5 +74,13 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
 fn report(result: Result<(), sparky_ipc::IpcError>) {
     if let Err(error) = result {
         eprintln!("sparky-bar: o sparky recusou trocar de área: {error}");
+    }
+}
+
+fn pending(tasks: [Task<Message>; 2]) -> Task<Message> {
+    let busy: Vec<_> = tasks.into_iter().filter(|task| task.units() > 0).collect();
+    match busy.is_empty() {
+        true => Task::none(),
+        false => Task::batch(busy),
     }
 }
