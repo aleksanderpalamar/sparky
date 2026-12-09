@@ -53,7 +53,7 @@ fn a_superficie_so_existe_com_o_catalogo_lido_e_o_dock_ligado() {
     assert_eq!(dock.surface, Some(frame(2)));
     assert_eq!(
         dock.accepting.map(|rect| (rect.width, rect.height)),
-        Some((258, 117))
+        Some((333, 117))
     );
     let desligado = sparky_config::Dock {
         enabled: false,
@@ -135,7 +135,7 @@ fn remover_do_dock_salva_e_encolhe() {
         Some(ids(&["sparky-settings", "sparky-terminal", "sparky-store"]))
     );
     assert_eq!(dock.surface, Some(frame(1)));
-    assert_eq!(dock.accepting.map(|rect| rect.width), Some(183));
+    assert_eq!(dock.accepting.map(|rect| rect.width), Some(258));
 }
 
 #[test]

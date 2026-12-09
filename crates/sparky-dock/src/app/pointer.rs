@@ -59,6 +59,6 @@ fn visible(dock: &Dock) -> Vec<String> {
 fn destination(dock: &Dock, count: usize) -> Option<usize> {
     let x = dock.pointer?.x;
     let surface = dock.surface?.size.0 as f32;
-    let centers = dock.layout().centers(count, surface);
-    Some(nearest(x, centers.get(..count)?))
+    let centers = dock.layout().app_centers(count, surface);
+    Some(nearest(x, &centers))
 }

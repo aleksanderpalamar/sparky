@@ -9,6 +9,7 @@ use crate::domain::drag::Drag;
 use crate::domain::fit::{capacity, fitted};
 use crate::domain::layout::{Geometry, Layout, Visibility};
 use crate::domain::motion::Ease;
+use crate::domain::opener::launch;
 use crate::domain::picker::Picker;
 use crate::domain::pinned::Pinned;
 use crate::domain::presence::{Presence, Seen, presence};
@@ -47,6 +48,7 @@ pub struct Dock {
     starter: Box<dyn Starter>,
     board: Box<dyn GlassBoard>,
     pub painter: std::sync::Arc<dyn Painter>,
+    pub launcher: String,
 }
 
 impl Dock {
@@ -84,6 +86,7 @@ impl Dock {
             starter,
             board,
             painter,
+            launcher: sparky_config::Apps::default().launcher,
         }
     }
 
@@ -142,6 +145,13 @@ impl Dock {
         let frame = self.surface?;
         let count = self.pinned.resolve(&self.apps).len();
         Some(region(&self.layout(), count, frame, self.stage()))
+    }
+
+    pub fn open_launcher(&mut self) {
+        self.menu = None;
+        if let Err(error) = self.starter.start(&launch(&self.launcher)) {
+            eprintln!("sparky-dock: não abriu o lançador: {error}");
+        }
     }
 
     pub fn start(&self, id: &str) {

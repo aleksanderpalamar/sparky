@@ -1,4 +1,5 @@
 mod animate;
+mod artwork;
 #[cfg(test)]
 mod closed_tests;
 mod contact;
@@ -11,6 +12,8 @@ mod glass;
 mod glass_tests;
 mod lost;
 pub mod message;
+#[cfg(test)]
+mod opener_tests;
 mod pointer;
 #[cfg(test)]
 mod pointer_tests;
@@ -95,7 +98,7 @@ fn subscription(dock: &Dock) -> Subscription<Message> {
         window::open_events().map(Message::Opened),
         window::close_events().map(Message::Closed),
         iced::event::listen_with(contact::surface),
-        Subscription::run(preferences::changes).map(Message::Preferences),
+        Subscription::run(preferences::changes).map(Message::from),
         picking,
     ])
 }

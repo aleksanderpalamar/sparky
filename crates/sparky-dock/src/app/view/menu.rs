@@ -20,7 +20,7 @@ pub fn menu<'a>(dock: &'a Dock, id: &str) -> Option<Element<'a, Message>> {
     let surface = dock
         .surface
         .map_or(MENU_WIDTH, |geometry| geometry.size.0 as f32);
-    let center = *layout.centers(entries.len(), surface).get(index)?;
+    let center = *layout.app_centers(entries.len(), surface).get(index)?;
     let left = (center - MENU_WIDTH / 2.0).clamp(0.0, surface - MENU_WIDTH);
     let remove = button(text(tr("menu-remove")).size(TEXT_SIZE))
         .width(Length::Fill)

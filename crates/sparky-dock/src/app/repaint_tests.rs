@@ -22,12 +22,12 @@ impl Painter for Pintor {
 fn refaz_a_arte_antes_de_procurar_os_icones_mesmo_se_falhar() {
     let sem_apps = crate::adapters::icons::resolve(&[]).len();
     let pintor = Pintor::default();
-    assert_eq!(super::update::repainted(&pintor, &[]).len(), sem_apps);
+    assert_eq!(super::artwork::repainted(&pintor, &[]).len(), sem_apps);
     assert_eq!(pintor.vezes.load(Ordering::SeqCst), 1);
     let quebrado = Pintor {
         falha: true,
         ..Pintor::default()
     };
-    assert_eq!(super::update::repainted(&quebrado, &[]).len(), sem_apps);
+    assert_eq!(super::artwork::repainted(&quebrado, &[]).len(), sem_apps);
     assert_eq!(quebrado.vezes.load(Ordering::SeqCst), 1);
 }
