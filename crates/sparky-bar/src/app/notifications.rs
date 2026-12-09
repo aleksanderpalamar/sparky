@@ -22,6 +22,7 @@ pub fn event(bar: &mut Bar, event: Event) -> Task<Message> {
         Event::Unavailable(error) => {
             bar.center.client = None;
             bar.center.error = Some(error);
+            bar.center.forget_seen();
         }
     }
     Task::none()

@@ -36,4 +36,8 @@ impl CenterState {
     pub fn mark_seen(&mut self) {
         self.seen = self.seen.max(newest(&self.snapshot));
     }
+
+    pub fn forget_seen(&mut self) {
+        self.seen = 0;
+    }
 }

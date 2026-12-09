@@ -54,3 +54,24 @@ async fn outro_painel_nao_marca_como_visto() {
     let _ = messages(update(&mut bar, Message::Panel(PanelKind::Audio)));
     assert_eq!(bar.center.bell(), Bell::Unread);
 }
+
+#[tokio::test]
+async fn servico_reiniciado_nao_esconde_as_notificacoes_novas() {
+    let mut bar = bar();
+    let _ = update(
+        &mut bar,
+        Message::Notifications(Event::State(snapshot(false, &[100]))),
+    );
+    let _ = messages(update(&mut bar, Message::Panel(PanelKind::Clock)));
+    let _ = messages(update(&mut bar, Message::Panel(PanelKind::Clock)));
+    assert_eq!(bar.center.bell(), Bell::Normal);
+    let _ = update(
+        &mut bar,
+        Message::Notifications(Event::Unavailable("parado".to_owned())),
+    );
+    let _ = update(
+        &mut bar,
+        Message::Notifications(Event::State(snapshot(false, &[1]))),
+    );
+    assert_eq!(bar.center.bell(), Bell::Unread);
+}
