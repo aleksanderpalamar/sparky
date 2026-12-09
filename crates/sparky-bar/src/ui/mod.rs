@@ -1,6 +1,9 @@
 pub mod agents_icon;
 #[cfg(test)]
 mod agents_icon_tests;
+pub mod bell;
+#[cfg(test)]
+mod bell_tests;
 pub mod clock;
 pub mod drawer;
 #[cfg(test)]

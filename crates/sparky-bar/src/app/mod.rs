@@ -1,4 +1,6 @@
 pub mod audio;
+#[cfg(test)]
+mod bell_tests;
 pub mod bluetooth;
 pub mod center_geometry;
 pub mod center_state;

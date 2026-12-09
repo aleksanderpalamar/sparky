@@ -43,6 +43,7 @@ pub fn open(bar: &mut Bar, kind: PanelKind) -> Task<Message> {
     let center = match kind {
         PanelKind::Clock => {
             bar.center.calendar.show_today();
+            bar.center.mark_seen();
             Task::batch([
                 super::notifications::lease(bar, true),
                 Task::perform(
