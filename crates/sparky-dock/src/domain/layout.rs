@@ -35,6 +35,10 @@ pub struct Layout {
     pub slot: f32,
 }
 
+pub fn slots(pinned: usize) -> usize {
+    pinned + FIXED
+}
+
 impl Layout {
     pub fn new(slot: i32) -> Self {
         Self { slot: slot as f32 }
@@ -57,7 +61,7 @@ impl Layout {
     }
 
     pub fn width(&self, pinned: usize) -> f32 {
-        let slots = (pinned + FIXED) as f32;
+        let slots = slots(pinned) as f32;
         (INSET_X + OUTLINE) * 2.0 + slots * self.slot + slots * GAP + DIVIDER
     }
 
