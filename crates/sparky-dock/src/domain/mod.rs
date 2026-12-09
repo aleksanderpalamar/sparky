@@ -19,6 +19,9 @@ mod magnify_tests;
 pub mod motion;
 #[cfg(test)]
 mod motion_tests;
+pub mod opener;
+#[cfg(test)]
+mod opener_tests;
 pub mod picker;
 #[cfg(test)]
 mod picker_tests;

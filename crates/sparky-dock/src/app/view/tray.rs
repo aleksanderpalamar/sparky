@@ -5,12 +5,12 @@ use sparky_theme::Skin;
 
 use super::picture::picture;
 use super::style;
-use crate::adapters::icons::ADD;
+use crate::adapters::icons::{ADD, LAUNCHER};
 use crate::app::message::Message;
 use crate::app::state::Dock;
 use crate::app::{animate, pointer};
 use crate::domain::app::App;
-use crate::domain::layout::{DIVIDER, INSET_X, INSET_Y, Layout, MARK, MARK_GAP, OUTLINE};
+use crate::domain::layout::{DIVIDER, INSET_X, INSET_Y, LEADING, Layout, MARK, MARK_GAP, OUTLINE};
 use crate::domain::presence::{Presence, presence};
 
 const DRAGGED: f32 = 0.45;
@@ -21,7 +21,7 @@ pub fn tray(dock: &Dock) -> Element<'_, Message> {
     let layout = dock.layout();
     let order = pointer::order(dock);
     let mut scales = animate::scales(dock);
-    scales.resize(order.len() + 1, 1.0);
+    scales.resize(order.len() + LEADING + 1, 1.0);
     let dragged = dock
         .drag
         .as_ref()
@@ -30,12 +30,15 @@ pub fn tray(dock: &Dock) -> Element<'_, Message> {
     let apps = order
         .iter()
         .filter_map(|id| dock.apps.iter().find(|app| &app.id == id))
-        .zip(scales.iter().copied())
+        .zip(scales.iter().skip(LEADING).copied())
         .map(|(app, scale)| launcher(dock, layout, app, scale, dragged == Some(app.id.as_str())));
     let plus = add(dock, layout, scales.last().copied().unwrap_or(1.0));
-    let icons = row(apps.chain([divider(skin, layout), plus]))
-        .spacing(layout.gap())
-        .align_y(Vertical::Bottom);
+    let opener = opener(dock, layout, scales.first().copied().unwrap_or(1.0));
+    let icons = row(std::iter::once(opener)
+        .chain(apps)
+        .chain([divider(skin, layout), plus]))
+    .spacing(layout.gap())
+    .align_y(Vertical::Bottom);
     let backdrop = container(Space::new())
         .width(layout.tray_width(&scales))
         .height(layout.height())
@@ -81,6 +84,17 @@ fn launcher<'a>(
     column![tile, mark(skin, presence(app, &dock.windows))]
         .spacing(MARK_GAP)
         .align_x(Horizontal::Center)
+        .into()
+}
+
+fn opener(dock: &Dock, layout: Layout, scale: f32) -> Element<'_, Message> {
+    let size = layout.slot * scale;
+    let face = picture(dock.icons.get(LAUNCHER), None, layout.icon() * scale, 1.0);
+    let tile = mouse_area(container(face).center(size))
+        .on_press(Message::OpenLauncher)
+        .interaction(mouse::Interaction::Pointer);
+    column![tile, Space::new().height(MARK)]
+        .spacing(MARK_GAP)
         .into()
 }
 
