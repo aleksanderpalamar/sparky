@@ -45,6 +45,7 @@ pub fn dock(memory: &Memory, started: &Started, apps: Vec<App>) -> Dock {
         Box::new(memory.clone()),
         Box::new(started.clone()),
         Box::new(Board::default()),
+        std::sync::Arc::new(Parado),
     );
     dock.apps = apps;
     dock
@@ -56,5 +57,13 @@ pub struct Board(pub Rc<RefCell<Vec<sparky_ipc::GlassArea>>>);
 impl GlassBoard for Board {
     fn announce(&self, area: sparky_ipc::GlassArea) {
         self.0.borrow_mut().push(area);
+    }
+}
+
+pub struct Parado;
+
+impl crate::ports::Painter for Parado {
+    fn paint(&self) -> Result<(), String> {
+        Ok(())
     }
 }

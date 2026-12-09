@@ -1,4 +1,5 @@
 use std::io;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use sparky_icons::third_party_mode::ThirdParty;
@@ -11,6 +12,7 @@ use crate::domain::field::Field;
 use crate::domain::section::Section;
 use crate::domain::system::themes::Theme;
 use crate::domain::value::Value;
+use crate::ports::Store;
 use crate::ports::fake_themes::FakeThemes;
 
 fn painel_com_temas(conteudo: Option<&str>) -> (Settings, Arquivo, Rc<FakeThemes>) {
@@ -60,4 +62,41 @@ fn trocar_de_tema_respeita_a_escolha_das_cores() {
     tecla(&mut settings, "l");
     assert_eq!(*store.applied.borrow(), ["azul"]);
     assert_eq!(*store.applied_with.borrow(), [ThirdParty::Original]);
+}
+
+struct Travado;
+
+impl Store for Travado {
+    fn load(&self) -> io::Result<Option<String>> {
+        Ok(None)
+    }
+
+    fn save(&self, _: &str) -> io::Result<()> {
+        Err(io::Error::from(io::ErrorKind::PermissionDenied))
+    }
+
+    fn location(&self) -> PathBuf {
+        PathBuf::from("/h/.config/sparky/sparky.toml")
+    }
+}
+
+#[test]
+fn falha_ao_gravar_devolve_os_icones_da_escolha_anterior() {
+    let (mut settings, _, store) = painel_com_temas(None);
+    settings.services.store = Box::new(Travado);
+    settings.set(Field::DockTintedIcons, Value::Flag(false));
+    assert_eq!(
+        *store.painted.borrow(),
+        [ThirdParty::Original, ThirdParty::Tinted]
+    );
+    assert!(settings.config.dock.tinted_icons);
+    assert!(matches!(settings.notice, Some(Notice::Error(_))));
+}
+
+#[test]
+fn configuracao_quebrada_nao_mexe_nos_icones() {
+    let (mut settings, _, store) = painel_com_temas(Some("[dock\n"));
+    settings.set(Field::DockTintedIcons, Value::Flag(false));
+    assert!(store.painted.borrow().is_empty());
+    assert!(matches!(settings.notice, Some(Notice::Error(_))));
 }

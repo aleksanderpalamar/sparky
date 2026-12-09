@@ -14,6 +14,8 @@ pub mod message;
 mod pointer;
 #[cfg(test)]
 mod pointer_tests;
+#[cfg(test)]
+mod repaint_tests;
 mod restore;
 pub mod state;
 mod surface;
@@ -65,6 +67,7 @@ fn boot() -> (Dock, Task<Message>) {
         Box::new(PinnedFile::from_env()),
         Box::new(Spawner),
         Box::new(IpcBoard::start()),
+        std::sync::Arc::new(crate::adapters::painter::IconsProgram),
     );
     (
         dock,

@@ -1,6 +1,7 @@
 pub mod actions;
 pub mod boot;
 pub mod change;
+mod dock_icons;
 pub mod events;
 pub mod keys;
 pub mod message;

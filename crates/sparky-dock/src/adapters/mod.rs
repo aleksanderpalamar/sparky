@@ -4,6 +4,7 @@ pub mod icons;
 pub mod outputs;
 #[cfg(test)]
 mod outputs_tests;
+pub mod painter;
 pub mod pinned_file;
 #[cfg(test)]
 mod pinned_file_tests;
