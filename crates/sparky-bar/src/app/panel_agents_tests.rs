@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use super::{message::Message, panel_state::AgentClient, tray_test_support::bar, update::update};
 use crate::domain::{
@@ -110,4 +111,31 @@ fn falha_ao_abrir_agente_reabre_painel_e_preserva_erro() {
         bar.panels.agent_launch_error.as_deref(),
         Some("terminal indisponível")
     );
+}
+
+#[test]
+fn coleta_ao_iniciar_mesmo_com_painel_fechado() {
+    let mut bar = bar();
+    let client = AgentClient(Arc::new(Fake));
+    let _ = update(&mut bar, Message::AgentsReady(client));
+    assert!(bar.panels.open.is_none());
+    assert!(bar.panels.agent_loading);
+}
+
+#[test]
+fn com_painel_fechado_coleta_de_novo_so_depois_do_intervalo() {
+    let mut bar = setup();
+    let _ = update(&mut bar, Message::Tick);
+    assert!(bar.panels.agent_loading);
+    let id = bar.panels.agent_sequence;
+    let _ = update(
+        &mut bar,
+        Message::AgentsSnapshot(id, Ok(Snapshot::default())),
+    );
+    let _ = update(&mut bar, Message::Tick);
+    assert!(!bar.panels.agent_loading);
+    bar.panels.agent_last_refresh = Instant::now().checked_sub(Duration::from_secs(301));
+    let _ = update(&mut bar, Message::Tick);
+    assert!(bar.panels.agent_loading);
+    assert!(bar.panels.open.is_none());
 }
