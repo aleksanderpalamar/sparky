@@ -58,6 +58,7 @@ pub fn read(field: Field, config: &Config) -> Value {
 fn flag(field: Field, config: &Config) -> bool {
     match field {
         Field::DockEnabled => config.dock.enabled,
+        Field::DockTintedIcons => config.dock.tinted_icons,
         Field::DockAutohide => config.dock.autohide,
         Field::DockRounded => config.dock.rounded,
         Field::FrostedGlass => config.general.frosted_glass,

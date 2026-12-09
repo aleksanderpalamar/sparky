@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 use iced::{Task, window};
+use sparky_launcher::app::pictures::Shown;
 use sparky_theme::{Palette, Skin};
 
 use super::contact::Contact;
@@ -6,7 +9,9 @@ use super::message::Message;
 use super::state::{Dock, OpenPicker};
 use super::{animate, lost, pointer, surface, surfaces};
 use crate::adapters::{catalog, icons, outputs};
+use crate::domain::app::App;
 use crate::domain::picker::Picker;
+use crate::ports::Painter;
 
 pub fn update(dock: &mut Dock, message: Message) -> Task<Message> {
     let task = handle(dock, message);
@@ -31,8 +36,11 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
             }
         }
         Message::Preferences(preferences) => {
-            dock.preferences = preferences;
-            return measure();
+            let icons = match prefer(dock, preferences) {
+                true => repaint_icons(dock),
+                false => Task::none(),
+            };
+            return Task::batch([measure(), icons]);
         }
         Message::Output(width) => return lost::found(dock, width),
         Message::Closed(window) => return lost::closed(dock, window),
@@ -113,6 +121,28 @@ pub fn repaint(dock: &mut Dock, palette: Palette) -> bool {
     }
     dock.skin = skin;
     true
+}
+
+pub fn prefer(dock: &mut Dock, preferences: sparky_config::Dock) -> bool {
+    let changed = dock.preferences.tinted_icons != preferences.tinted_icons;
+    dock.preferences = preferences;
+    changed
+}
+
+pub fn repainted(painter: &dyn Painter, apps: &[App]) -> HashMap<String, Shown> {
+    if let Err(error) = painter.paint() {
+        eprintln!("sparky-dock: icones nao refeitos: {error}");
+    }
+    icons::resolve(apps)
+}
+
+fn repaint_icons(dock: &Dock) -> Task<Message> {
+    let apps = dock.apps.clone();
+    let painter = dock.painter.clone();
+    Task::perform(
+        async move { tokio::task::spawn_blocking(move || repainted(painter.as_ref(), &apps)).await },
+        |icons| Message::Icons(icons.unwrap_or_default()),
+    )
 }
 
 fn load_icons(dock: &Dock) -> Task<Message> {

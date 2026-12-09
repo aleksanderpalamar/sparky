@@ -1,5 +1,6 @@
 use std::fs;
 
+use sparky_icons::third_party_mode::ThirdParty;
 use sparky_theme::Rgb;
 
 use crate::adapters::theme_files::ThemeFiles;
@@ -39,7 +40,7 @@ fn aplicar_grava_as_cores_e_a_leitura_reconhece_a_nova_paleta() -> std::io::Resu
         dir.path().join("padrao/colors.toml"),
     );
     let theme = Theme::parse("azul", "accent = \"#010203\"\n").map_err(std::io::Error::other)?;
-    store.apply(&theme)?;
+    store.apply(&theme, ThirdParty::Tinted)?;
     assert_eq!(fs::read_to_string(target)?, theme.contents());
     assert_eq!(store.load()?.current.accent, Rgb::new(1, 2, 3));
     Ok(())
@@ -55,7 +56,7 @@ fn erro_de_gravacao_e_devolvido_sem_criar_arquivo_em_outro_lugar() -> std::io::R
         blocked.join("colors.toml"),
         dir.path().join("padrao/colors.toml"),
     );
-    assert!(store.apply(&Theme::builtin()).is_err());
+    assert!(store.apply(&Theme::builtin(), ThirdParty::Tinted).is_err());
     assert_eq!(fs::read_to_string(blocked)?, "preservado");
     Ok(())
 }
@@ -97,7 +98,7 @@ fn aplicar_grava_os_icones_no_gtk_3_e_4_guardando_o_resto() -> std::io::Result<(
     let theme = Theme::parse("azul", "accent = \"#010203\"\n")
         .map_err(std::io::Error::other)?
         .with_icons(Some("Yaru-blue".to_owned()));
-    store.apply(&theme)?;
+    store.apply(&theme, ThirdParty::Tinted)?;
     assert_eq!(
         fs::read_to_string(gtk3.join("settings.ini"))?,
         "[Settings]\ngtk-icon-theme-name=Yaru-blue\ngtk-theme-name=Adwaita-dark\n"
@@ -119,7 +120,7 @@ fn tema_sem_icones_nao_mexe_no_gtk() -> std::io::Result<()> {
         dir.path().join("padrao/colors.toml"),
     )
     .with_gtk(vec![gtk3.clone()]);
-    store.apply(&Theme::builtin())?;
+    store.apply(&Theme::builtin(), ThirdParty::Tinted)?;
     assert!(!gtk3.exists());
     Ok(())
 }

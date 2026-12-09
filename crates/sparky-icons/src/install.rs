@@ -53,11 +53,11 @@ pub fn install_artwork(
         })
 }
 
-fn vector_path(name: &str) -> PathBuf {
+pub(crate) fn vector_path(name: &str) -> PathBuf {
     Path::new(Context::Apps.folder()).join(format!("{name}.svg"))
 }
 
-fn raster_path(name: &str, size: u32) -> PathBuf {
+pub(crate) fn raster_path(name: &str, size: u32) -> PathBuf {
     PathBuf::from(format!("{size}x{size}/apps/{name}.png"))
 }
 

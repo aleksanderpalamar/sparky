@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use sparky_icons::third_party_mode::ThirdParty;
 use sparky_theme::{Palette, Skin};
 use sparky_ui::notice::Notice;
 
@@ -36,7 +37,8 @@ impl Settings {
         let Some(theme) = self.themes.request(row.id, change) else {
             return;
         };
-        if let Err(error) = self.services.themes.apply(&theme) {
+        let third_party = ThirdParty::from_setting(self.config.dock.tinted_icons);
+        if let Err(error) = self.services.themes.apply(&theme, third_party) {
             self.fail(theme_message(
                 "theme-failed",
                 &theme.name,

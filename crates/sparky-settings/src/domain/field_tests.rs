@@ -30,11 +30,14 @@ fn a_secao_dock_liga_ajusta_o_tamanho_e_oculta() {
         [
             Field::DockEnabled,
             Field::DockSize,
+            Field::DockTintedIcons,
             Field::DockAutohide,
             Field::DockRounded,
             Field::DockRadius
         ]
     );
+    assert_eq!(Field::DockTintedIcons.place(), ("dock", "tinted_icons"));
+    assert_eq!(Field::DockTintedIcons.kind(), Kind::Flag);
     assert_eq!(Field::DockRounded.place(), ("dock", "rounded"));
     assert_eq!(Field::DockRadius.place(), ("dock", "radius"));
     assert_eq!(Field::DockRounded.kind(), Kind::Flag);

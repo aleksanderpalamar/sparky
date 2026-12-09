@@ -14,3 +14,7 @@ pub trait Starter {
 pub trait GlassBoard {
     fn announce(&self, area: GlassArea);
 }
+
+pub trait Painter: Send + Sync {
+    fn paint(&self) -> Result<(), String>;
+}

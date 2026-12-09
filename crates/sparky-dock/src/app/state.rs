@@ -14,7 +14,7 @@ use crate::domain::pinned::Pinned;
 use crate::domain::presence::{Presence, Seen, presence};
 use crate::domain::region::{Rect, Stage, region};
 use crate::domain::visibility::{Moment, visibility};
-use crate::ports::{GlassBoard, PinnedStore, Starter};
+use crate::ports::{GlassBoard, Painter, PinnedStore, Starter};
 
 pub struct OpenPicker {
     pub window: window::Id,
@@ -46,6 +46,7 @@ pub struct Dock {
     store: Box<dyn PinnedStore>,
     starter: Box<dyn Starter>,
     board: Box<dyn GlassBoard>,
+    pub painter: std::sync::Arc<dyn Painter>,
 }
 
 impl Dock {
@@ -54,6 +55,7 @@ impl Dock {
         store: Box<dyn PinnedStore>,
         starter: Box<dyn Starter>,
         board: Box<dyn GlassBoard>,
+        painter: std::sync::Arc<dyn Painter>,
     ) -> Self {
         let pinned = super::restore::restore(store.as_ref());
         Self {
@@ -81,6 +83,7 @@ impl Dock {
             store,
             starter,
             board,
+            painter,
         }
     }
 

@@ -106,6 +106,7 @@ fn o_dock_anuncia_o_fundo_ao_abrir_e_area_vazia_ao_se_esconder_sem_repetir() {
         Box::new(Memory::default()),
         Box::new(Started::default()),
         Box::new(board.clone()),
+        std::sync::Arc::new(super::test_support::Parado),
     );
     let _ = update(
         &mut dock,

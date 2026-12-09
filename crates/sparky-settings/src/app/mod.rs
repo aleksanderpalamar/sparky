@@ -1,6 +1,7 @@
 pub mod actions;
 pub mod boot;
 pub mod change;
+mod dock_icons;
 pub mod events;
 pub mod keys;
 pub mod message;
@@ -21,6 +22,8 @@ mod about_tests;
 mod controls_tests;
 #[cfg(test)]
 mod datetime_tests;
+#[cfg(test)]
+mod dock_icons_tests;
 #[cfg(test)]
 mod login_wallpaper_tests;
 #[cfg(test)]
