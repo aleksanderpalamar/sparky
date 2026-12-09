@@ -1,7 +1,9 @@
 pub mod active;
 mod handler;
+pub mod initial;
 mod selection;
 mod x11_active;
+mod x11_initial;
 mod x11_windows;
 
 use std::os::unix::net::UnixStream;
@@ -17,6 +19,7 @@ use crate::state::Sparky;
 
 use active::NO_WINDOW;
 use x11_active::X11ActiveWindow;
+use x11_initial::X11InitialState;
 
 impl Sparky {
     pub fn start_xwayland(&mut self) {
@@ -61,6 +64,7 @@ impl Sparky {
     pub fn stop_xwayland(&mut self) {
         self.xwm = None;
         self.active_window = None;
+        self.initial_state = None;
         if let Some(token) = self.xwayland_source.take() {
             self.loop_handle.remove(token);
         }
@@ -94,6 +98,10 @@ impl Sparky {
         match X11ActiveWindow::connect(number) {
             Ok(active) => self.active_window = Some(Box::new(active)),
             Err(error) => tracing::warn!("janela ativa do X11 sem vigia: {error}"),
+        }
+        match X11InitialState::connect(number) {
+            Ok(initial) => self.initial_state = Some(Box::new(initial)),
+            Err(error) => tracing::warn!("estado inicial das janelas X11 sem leitor: {error}"),
         }
     }
 
