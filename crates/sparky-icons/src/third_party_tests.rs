@@ -59,7 +59,7 @@ fn o_formato_vem_da_extensao() {
 }
 
 #[test]
-fn svg_original_vira_vetor_recolorido_dentro_do_quadro() {
+fn svg_original_vira_vetor_recolorido_sem_placa() {
     let Some(Art::Vector(svg)) = artwork(
         &sparky(),
         &Original {
@@ -70,10 +70,8 @@ fn svg_original_vira_vetor_recolorido_dentro_do_quadro() {
     ) else {
         panic!("esperava vetor");
     };
-    let tile = Palette::SPARKY.lighter_background.hex();
-    assert!(svg.contains(&format!(
-        r#"<rect x="4" y="4" width="56" height="56" fill="{tile}"/>"#
-    )));
+    assert!(!svg.contains("<rect"));
+    assert!(svg.contains(r#"<image x="2" y="2" width="60" height="60""#));
     assert!(!svg.contains("filter"));
     let recolorido = format!(
         r#"<svg><path fill="{}"/></svg>"#,

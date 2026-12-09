@@ -8,10 +8,9 @@ use crate::tones::tone;
 
 pub const SIZES: [u32; 6] = [32, 48, 64, 96, 128, 256];
 const GRID: u32 = 64;
-const TILE: (u32, u32) = (4, 60);
-const LOGO: (u32, u32) = (12, 52);
+const LOGO: (u32, u32) = (2, 62);
 
-pub fn tiles(bytes: &[u8], tile: Rgb, stops: &[Rgb]) -> Option<Vec<(u32, Vec<u8>)>> {
+pub fn sized(bytes: &[u8], stops: &[Rgb]) -> Option<Vec<(u32, Vec<u8>)>> {
     let mut logo = image::load_from_memory(bytes).ok()?.to_rgba8();
     for pixel in logo.pixels_mut() {
         let color = tone(stops, Rgb::new(pixel[0], pixel[1], pixel[2]));
@@ -19,18 +18,12 @@ pub fn tiles(bytes: &[u8], tile: Rgb, stops: &[Rgb]) -> Option<Vec<(u32, Vec<u8>
     }
     SIZES
         .iter()
-        .map(|size| Some((*size, encode(&tile_at(&logo, tile, *size))?)))
+        .map(|size| Some((*size, encode(&placed(&logo, *size))?)))
         .collect()
 }
 
-fn tile_at(logo: &RgbaImage, tile: Rgb, size: u32) -> RgbaImage {
+fn placed(logo: &RgbaImage, size: u32) -> RgbaImage {
     let mut canvas = RgbaImage::new(size, size);
-    let (start, end) = (scaled(size, TILE.0), scaled(size, TILE.1));
-    for x in start..end {
-        for y in start..end {
-            canvas.put_pixel(x, y, Rgba([tile.red, tile.green, tile.blue, 255]));
-        }
-    }
     let (from, to) = (scaled(size, LOGO.0), scaled(size, LOGO.1));
     let mut small = imageops::resize(logo, to - from, to - from, FilterType::Lanczos3);
     for pixel in small.pixels_mut() {

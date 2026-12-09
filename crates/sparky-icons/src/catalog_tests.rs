@@ -170,3 +170,15 @@ fn traz_os_simbolicos_que_a_barra_procura() {
 fn icone_de_app_de_terceiro_nunca_e_substituido() {
     assert!(!names().iter().any(|name| name.starts_with("steam")));
 }
+
+#[test]
+fn icones_de_app_nao_tem_placa_atras_do_desenho() {
+    for icon in all().iter().filter(|icon| icon.context == Context::Apps) {
+        assert!(!icon.template.contains("@raised@"), "{}", icon.name);
+        assert!(
+            !icon.template.contains(r#"width="56" height="56""#),
+            "{}",
+            icon.name
+        );
+    }
+}
