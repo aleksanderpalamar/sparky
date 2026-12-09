@@ -62,3 +62,13 @@ fn cantos_retos_por_padrao_e_raio_entre_zero_e_dezesseis() {
     };
     assert_eq!(negativo.corner(), 0);
 }
+
+#[test]
+fn icones_de_terceiros_ficam_nas_cores_do_tema_ate_desligar() {
+    let config = parse("").unwrap_or_default();
+    assert!(config.dock.tinted_icons);
+    let Ok(originais) = parse("[dock]\ntinted_icons = false\n") else {
+        panic!("configuração válida")
+    };
+    assert!(!originais.dock.tinted_icons);
+}

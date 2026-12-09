@@ -22,6 +22,8 @@ mod controls_tests;
 #[cfg(test)]
 mod datetime_tests;
 #[cfg(test)]
+mod dock_icons_tests;
+#[cfg(test)]
 mod login_wallpaper_tests;
 #[cfg(test)]
 mod media_tests;

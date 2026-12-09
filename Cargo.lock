@@ -5179,6 +5179,7 @@ version = "0.34.0"
 dependencies = [
  "base64",
  "image",
+ "sparky-config",
  "sparky-theme",
  "sparky-xdg",
  "tempfile",

@@ -21,6 +21,7 @@ pub enum Field {
     LoginWallpaper,
     DockEnabled,
     DockSize,
+    DockTintedIcons,
     DockAutohide,
     DockRounded,
     DockRadius,
@@ -67,9 +68,10 @@ const APPS: [Field; 7] = [
     Field::SystemMenu,
 ];
 
-const DOCK: [Field; 5] = [
+const DOCK: [Field; 6] = [
     Field::DockEnabled,
     Field::DockSize,
+    Field::DockTintedIcons,
     Field::DockAutohide,
     Field::DockRounded,
     Field::DockRadius,
@@ -132,6 +134,7 @@ impl Field {
             Field::DockRadius => bounds(0, sparky_config::dock::MAX_RADIUS, 1),
             Field::DefaultBinds
             | Field::DockEnabled
+            | Field::DockTintedIcons
             | Field::DockAutohide
             | Field::DockRounded
             | Field::FrostedGlass => Kind::Flag,
@@ -168,6 +171,7 @@ impl Field {
             Field::LoginWallpaper => ("login", "wallpaper"),
             Field::DockEnabled => ("dock", "enabled"),
             Field::DockSize => ("dock", "size"),
+            Field::DockTintedIcons => ("dock", "tinted_icons"),
             Field::DockAutohide => ("dock", "autohide"),
             Field::DockRounded => ("dock", "rounded"),
             Field::DockRadius => ("dock", "radius"),

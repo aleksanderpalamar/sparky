@@ -139,3 +139,11 @@ fn le_e_grava_o_frosted_glass() {
     assert_eq!(read(Field::FrostedGlass, &saved), Value::Flag(true));
     assert_eq!(read(Field::DefaultBinds, &saved), Value::Flag(true));
 }
+
+#[test]
+fn le_se_os_icones_de_terceiros_usam_as_cores_do_tema() {
+    let mut config = Config::default();
+    assert_eq!(read(Field::DockTintedIcons, &config), Value::Flag(true));
+    config.dock.tinted_icons = false;
+    assert_eq!(read(Field::DockTintedIcons, &config), Value::Flag(false));
+}

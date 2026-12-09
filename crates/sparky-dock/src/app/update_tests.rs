@@ -148,3 +148,25 @@ fn so_recarrega_os_icones_quando_a_paleta_muda_de_verdade() {
         sparky_theme::Palette::TOKYO_NIGHT
     ));
 }
+
+#[test]
+fn so_recarrega_os_icones_quando_a_escolha_das_cores_muda() {
+    let memory = Memory::default();
+    let mut dock = dock(&memory, &Started::default(), catalog());
+    let originais = sparky_config::Dock {
+        tinted_icons: false,
+        ..sparky_config::Dock::default()
+    };
+    let menor = sparky_config::Dock {
+        size: 48,
+        ..originais
+    };
+    assert!(super::update::prefer(&mut dock, originais));
+    assert_eq!(dock.preferences, originais);
+    assert!(!super::update::prefer(&mut dock, menor));
+    assert_eq!(dock.preferences, menor);
+    assert!(super::update::prefer(
+        &mut dock,
+        sparky_config::Dock::default()
+    ));
+}

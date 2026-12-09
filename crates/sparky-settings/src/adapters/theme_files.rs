@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use sparky_icons::location::Targets;
 use sparky_icons::originals::system_originals;
 use sparky_icons::paint::Paint;
+use sparky_icons::third_party_mode::ThirdParty;
 use sparky_theme::{Palette, locations, wallpapers};
 
 use crate::domain::system::icons::{icon_theme_of, with_icon_theme};
@@ -123,7 +124,7 @@ impl ThemeStore for ThemeFiles {
         })
     }
 
-    fn apply(&self, theme: &Theme) -> io::Result<()> {
+    fn apply(&self, theme: &Theme, third_party: ThirdParty) -> io::Result<()> {
         let parent = self.target.parent().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -131,7 +132,7 @@ impl ThemeStore for ThemeFiles {
             )
         })?;
         fs::create_dir_all(parent)?;
-        self.paint_icons(theme)?;
+        self.paint_icons(theme.contents(), third_party)?;
         let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
         temporary.write_all(theme.contents().as_bytes())?;
         temporary.flush()?;
@@ -146,18 +147,29 @@ impl ThemeStore for ThemeFiles {
             None => Ok(()),
         }
     }
+
+    fn repaint_icons(&self, third_party: ThirdParty) -> io::Result<()> {
+        self.paint_icons(&self.current_colors(), third_party)
+    }
 }
 
 impl ThemeFiles {
-    fn paint_icons(&self, theme: &Theme) -> io::Result<()> {
+    fn paint_icons(&self, colors: &str, third_party: ThirdParty) -> io::Result<()> {
         let Some(targets) = &self.icons else {
             return Ok(());
         };
         sparky_icons::refresh(
             targets,
-            &Paint::from_colors(theme.contents()),
+            &Paint::from_colors(colors),
             &system_originals(),
+            third_party,
         )
+    }
+
+    fn current_colors(&self) -> String {
+        fs::read_to_string(&self.target)
+            .or_else(|_| fs::read_to_string(&self.default_colors))
+            .unwrap_or_default()
     }
 }
 

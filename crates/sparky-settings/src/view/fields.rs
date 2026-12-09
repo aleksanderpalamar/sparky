@@ -35,6 +35,7 @@ pub fn group(field: Field) -> String {
         Field::RepeatRate | Field::RepeatDelay => "group-repeat",
         Field::DockEnabled
         | Field::DockSize
+        | Field::DockTintedIcons
         | Field::DockAutohide
         | Field::DockRounded
         | Field::DockRadius => "section-dock-label",

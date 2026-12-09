@@ -31,8 +31,11 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
             }
         }
         Message::Preferences(preferences) => {
-            dock.preferences = preferences;
-            return measure();
+            let icons = match prefer(dock, preferences) {
+                true => load_icons(dock),
+                false => Task::none(),
+            };
+            return Task::batch([measure(), icons]);
         }
         Message::Output(width) => return lost::found(dock, width),
         Message::Closed(window) => return lost::closed(dock, window),
@@ -113,6 +116,12 @@ pub fn repaint(dock: &mut Dock, palette: Palette) -> bool {
     }
     dock.skin = skin;
     true
+}
+
+pub fn prefer(dock: &mut Dock, preferences: sparky_config::Dock) -> bool {
+    let changed = dock.preferences.tinted_icons != preferences.tinted_icons;
+    dock.preferences = preferences;
+    changed
 }
 
 fn load_icons(dock: &Dock) -> Task<Message> {

@@ -14,6 +14,7 @@ pub struct Dock {
     pub autohide: bool,
     pub rounded: bool,
     pub radius: i32,
+    pub tinted_icons: bool,
 }
 
 impl Default for Dock {
@@ -24,6 +25,7 @@ impl Default for Dock {
             autohide: false,
             rounded: false,
             radius: DEFAULT_RADIUS,
+            tinted_icons: true,
         }
     }
 }
