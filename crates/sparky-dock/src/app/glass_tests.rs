@@ -26,15 +26,15 @@ fn rect(area: &GlassArea) -> Option<GlassRect> {
 fn em_repouso_o_vidro_cobre_so_o_fundo_do_dock() {
     let surface = frame();
     let expected = GlassRect {
-        x: (surface.size.0 as i32 - 408) / 2,
+        x: (surface.size.0 as i32 - 483) / 2,
         y: surface.size.1 as i32 - 17 - 100,
-        width: 408,
+        width: 483,
         height: 100,
     };
     assert_eq!(
         area(
             &Layout::new(64),
-            &pose(vec![1.0; 5], 0.0, false),
+            &pose(vec![1.0; 6], 0.0, false),
             surface,
             12
         ),
@@ -48,7 +48,7 @@ fn em_repouso_o_vidro_cobre_so_o_fundo_do_dock() {
 #[test]
 fn ampliado_o_vidro_alarga_junto_com_o_fundo_e_fica_centralizado() {
     let surface = frame();
-    let ampliado = pose(vec![1.0, 1.6, 1.3, 1.0, 1.0], 0.0, false);
+    let ampliado = pose(vec![1.0, 1.0, 1.6, 1.3, 1.0, 1.0], 0.0, false);
     let Some(vidro) = rect(&area(&Layout::new(64), &ampliado, surface, 0)) else {
         panic!("deveria haver vidro");
     };
@@ -62,13 +62,13 @@ fn deslizando_o_vidro_desce_junto_com_o_fundo() {
     let surface = frame();
     let parado = rect(&area(
         &Layout::new(64),
-        &pose(vec![1.0; 5], 0.0, false),
+        &pose(vec![1.0; 6], 0.0, false),
         surface,
         0,
     ));
     let descendo = rect(&area(
         &Layout::new(64),
-        &pose(vec![1.0; 5], 40.0, false),
+        &pose(vec![1.0; 6], 40.0, false),
         surface,
         0,
     ));
@@ -80,7 +80,7 @@ fn oculto_nao_ha_vidro() {
     assert_eq!(
         area(
             &Layout::new(64),
-            &pose(vec![1.0; 5], 0.0, true),
+            &pose(vec![1.0; 6], 0.0, true),
             frame(),
             12
         ),

@@ -18,10 +18,8 @@ fn glaze(dock: &mut Dock) {
         return;
     };
     let count = dock.pinned.resolve(&dock.apps).len();
-    let mut scales = super::animate::scales(dock);
-    scales.resize(count + 1, 1.0);
     let pose = glass::Pose {
-        scales,
+        scales: super::animate::scales(dock, count),
         sink: dock.slide.value * dock.layout().rest() as f32,
         tucked: dock.tucked(),
     };

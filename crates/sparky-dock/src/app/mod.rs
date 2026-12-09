@@ -9,6 +9,8 @@ mod contact_tests;
 mod dock_tests;
 mod glass;
 #[cfg(test)]
+mod glass_area_tests;
+#[cfg(test)]
 mod glass_tests;
 mod lost;
 pub mod message;
