@@ -20,7 +20,7 @@ fn ready(memory: &Memory, started: &Started) -> Dock {
 
 fn center(dock: &Dock, index: usize) -> f32 {
     let surface = dock.surface.map_or(0.0, |geometry| geometry.size.0 as f32);
-    dock.layout().centers(3, surface)[index]
+    dock.layout().app_centers(3, surface)[index]
 }
 
 fn point(dock: &mut Dock, index: usize) {

@@ -12,6 +12,8 @@ pub const MENU_WIDTH: f32 = 200.0;
 pub const MENU_SPACE: u32 = 92;
 pub const LIFT: f32 = 17.0;
 const SPREAD: f32 = 3.0;
+pub const LEADING: usize = 1;
+const FIXED: usize = LEADING + 1;
 const GLYPH_RATIO: f32 = 40.0 / 64.0;
 const ICON_RATIO: f32 = 56.0 / 64.0;
 const DIVIDER_RATIO: f32 = 48.0 / 64.0;
@@ -55,7 +57,7 @@ impl Layout {
     }
 
     pub fn width(&self, pinned: usize) -> f32 {
-        let slots = pinned as f32 + 1.0;
+        let slots = (pinned + FIXED) as f32;
         (INSET_X + OUTLINE) * 2.0 + slots * self.slot + slots * GAP + DIVIDER
     }
 
@@ -83,11 +85,20 @@ impl Layout {
         let left = (surface - self.width(pinned)) / 2.0;
         let pitch = self.slot + GAP;
         let start = left + INSET_X + OUTLINE + self.slot / 2.0;
-        (0..pinned)
+        let shown = pinned + LEADING;
+        (0..shown)
             .map(|index| start + index as f32 * pitch)
             .chain(std::iter::once(
-                start + pinned as f32 * pitch + DIVIDER + GAP,
+                start + shown as f32 * pitch + DIVIDER + GAP,
             ))
+            .collect()
+    }
+
+    pub fn app_centers(&self, pinned: usize, surface: f32) -> Vec<f32> {
+        self.centers(pinned, surface)
+            .into_iter()
+            .skip(LEADING)
+            .take(pinned)
             .collect()
     }
 

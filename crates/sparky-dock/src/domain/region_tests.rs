@@ -14,7 +14,7 @@ fn at(stage: Stage) -> Rect {
 fn oculto_so_a_faixa_da_borda_recebe_o_mouse() {
     let frame = layout().frame(4, false);
     let faixa = at(Stage::Tucked);
-    assert_eq!((faixa.width, faixa.height), (408, PEEK as i32));
+    assert_eq!((faixa.width, faixa.height), (483, PEEK as i32));
     assert_eq!(faixa.y + faixa.height, frame.size.1 as i32);
     assert!((faixa.x * 2 + faixa.width - frame.size.0 as i32).abs() <= 1);
 }
@@ -22,7 +22,7 @@ fn oculto_so_a_faixa_da_borda_recebe_o_mouse() {
 #[test]
 fn parado_so_o_dock_e_a_folga_ate_a_borda_recebem_o_mouse() {
     let parado = at(Stage::Resting);
-    assert_eq!((parado.width, parado.height), (408, 117));
+    assert_eq!((parado.width, parado.height), (483, 117));
     let faixa = at(Stage::Tucked);
     assert!(parado.y <= faixa.y && parado.x <= faixa.x);
 }
