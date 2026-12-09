@@ -1,5 +1,6 @@
 pub mod agents;
 pub mod audio;
+pub mod bell;
 pub mod bluetooth;
 pub mod bluetooth_devices;
 pub mod calendar;
@@ -18,6 +19,10 @@ pub mod telemetry;
 pub mod tray;
 pub mod tray_layout;
 
+#[cfg(test)]
+pub(crate) mod bell_support;
+#[cfg(test)]
+mod bell_tests;
 #[cfg(test)]
 mod indicator_tests;
 #[cfg(test)]

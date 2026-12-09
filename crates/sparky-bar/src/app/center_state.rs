@@ -1,3 +1,4 @@
+use crate::domain::bell::{Bell, bell, newest};
 use crate::domain::calendar::Calendar;
 use sparky_notifications::{client::Client, domain::Snapshot};
 use std::sync::Arc;
@@ -8,6 +9,7 @@ pub struct CenterState {
     pub client: Option<Arc<Client>>,
     pub snapshot: Snapshot,
     pub error: Option<String>,
+    pub seen: u32,
 }
 
 impl Default for CenterState {
@@ -23,6 +25,15 @@ impl CenterState {
             client: None,
             snapshot: Snapshot::default(),
             error: Some(crate::i18n::text("notifications-connecting")),
+            seen: 0,
         }
+    }
+
+    pub fn bell(&self) -> Bell {
+        bell(&self.snapshot, self.seen)
+    }
+
+    pub fn mark_seen(&mut self) {
+        self.seen = self.seen.max(newest(&self.snapshot));
     }
 }

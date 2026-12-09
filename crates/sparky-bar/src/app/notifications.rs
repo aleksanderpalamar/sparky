@@ -8,17 +8,16 @@ pub fn event(bar: &mut Bar, event: Event) -> Task<Message> {
         Event::Ready(client) => {
             bar.center.client = Some(client);
             bar.center.error = None;
-            if bar
-                .panels
-                .open
-                .is_some_and(|open| open.kind == PanelKind::Clock)
-            {
+            if center_open(bar) {
                 return lease(bar, true);
             }
         }
         Event::State(snapshot) => {
             bar.center.snapshot = snapshot;
             bar.center.error = None;
+            if center_open(bar) {
+                bar.center.mark_seen();
+            }
         }
         Event::Unavailable(error) => {
             bar.center.client = None;
@@ -49,4 +48,10 @@ pub fn lease(bar: &Bar, open: bool) -> Task<Message> {
     Task::perform(async move { client.sync_center().await }, |_| {
         Message::Ignore
     })
+}
+
+fn center_open(bar: &Bar) -> bool {
+    bar.panels
+        .open
+        .is_some_and(|open| open.kind == PanelKind::Clock)
 }

@@ -155,4 +155,9 @@ pub const ICONS: &[Icon] = &[
         context: Context::Status,
         template: include_str!("../../templates/status/sparky-agents-symbolic.svg"),
     },
+    Icon {
+        name: "notifications-disabled-symbolic",
+        context: Context::Status,
+        template: include_str!("../../templates/status/notifications-disabled-symbolic.svg"),
+    },
 ];

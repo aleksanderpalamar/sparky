@@ -3,6 +3,8 @@ use iced::{Alignment, Element, Length};
 
 use crate::app::message::Message;
 use crate::app::state::Bar;
+use crate::domain::panel::PanelKind;
+use crate::ui::bell::bell;
 use crate::ui::clock::clock;
 use crate::ui::menu::menu;
 use crate::ui::tray::tray;
@@ -25,12 +27,16 @@ fn strip(bar: &Bar, window: iced::window::Id) -> Element<'_, Message> {
         .width(Length::Fill)
         .height(Length::Fill)
         .align_x(Alignment::Start);
-    let center = clock(
-        skin,
-        bar.clock(),
-        Message::ToggleClock,
-        Message::Panel(crate::domain::panel::PanelKind::Clock),
-    );
+    let center = row![
+        clock(
+            skin,
+            bar.clock(),
+            Message::ToggleClock,
+            Message::Panel(PanelKind::Clock),
+        ),
+        bell(skin, bar.center.bell(), Message::Panel(PanelKind::Clock)),
+    ]
+    .height(Length::Fill);
     let right = container(tray(
         skin,
         bar.tray().tray().items(),
