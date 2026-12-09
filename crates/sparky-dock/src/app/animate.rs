@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use super::state::Dock;
-use crate::domain::layout::Visibility;
+use crate::domain::layout::{Visibility, slots};
 use crate::domain::magnify::targets;
 use crate::domain::motion::Ease;
 
@@ -44,6 +44,8 @@ pub fn advance(dock: &mut Dock, now: Instant) {
     dock.clock = animating(dock).then_some(now);
 }
 
-pub fn scales(dock: &Dock) -> Vec<f32> {
-    dock.zoom.iter().map(|ease| ease.value).collect()
+pub fn scales(dock: &Dock, pinned: usize) -> Vec<f32> {
+    let mut scales: Vec<f32> = dock.zoom.iter().map(|ease| ease.value).collect();
+    scales.resize(slots(pinned), 1.0);
+    scales
 }

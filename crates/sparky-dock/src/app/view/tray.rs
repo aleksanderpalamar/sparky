@@ -20,8 +20,7 @@ pub fn tray(dock: &Dock) -> Element<'_, Message> {
     let corner = dock.corner();
     let layout = dock.layout();
     let order = pointer::order(dock);
-    let mut scales = animate::scales(dock);
-    scales.resize(order.len() + LEADING + 1, 1.0);
+    let scales = animate::scales(dock, order.len());
     let dragged = dock
         .drag
         .as_ref()
