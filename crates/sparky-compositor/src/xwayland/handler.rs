@@ -35,11 +35,15 @@ impl XwmHandler for Sparky {
             tracing::warn!("janela X11 não mapeada: {error}");
             return;
         }
-        let window = Window::new_x11_window(x11);
+        let fullscreen = self.opens_fullscreen(&x11);
+        let window = Window::new_x11_window(x11.clone());
         let opening = rules::opening(&traits_of(&window), self.desktop.style(), self.border());
         let id = self.windows.insert(window);
         self.desktop.add_window(id, opening);
         self.relayout();
+        if fullscreen {
+            self.set_x11_fullscreen(&x11, true);
+        }
     }
 
     fn mapped_override_redirect_window(&mut self, _xwm: XwmId, x11: X11Surface) {

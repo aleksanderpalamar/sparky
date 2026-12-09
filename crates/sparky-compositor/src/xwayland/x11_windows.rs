@@ -53,4 +53,10 @@ impl Sparky {
         }
         self.relayout();
     }
+
+    pub(super) fn opens_fullscreen(&self, x11: &X11Surface) -> bool {
+        self.initial_state
+            .as_ref()
+            .is_some_and(|initial| initial.fullscreen(x11.window_id()))
+    }
 }
