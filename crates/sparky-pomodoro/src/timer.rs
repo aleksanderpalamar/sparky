@@ -23,15 +23,18 @@ pub struct Pomodoro {
     settings: Settings,
     cycle: Cycle,
     clock: Clock,
+    total: Duration,
 }
 
 impl Pomodoro {
     pub fn new(settings: Settings) -> Self {
         let cycle = Cycle::first();
+        let total = settings.duration(cycle.phase);
         Self {
             settings,
             cycle,
-            clock: Clock::Ready(settings.duration(cycle.phase)),
+            clock: Clock::Ready(total),
+            total,
         }
     }
 
@@ -56,7 +59,7 @@ impl Pomodoro {
     }
 
     pub fn progress(&self, now: Instant) -> f32 {
-        let total = self.settings.duration(self.cycle.phase).as_secs_f32();
+        let total = self.total.as_secs_f32();
         let left = self.remaining(now).as_secs_f32();
         match total > 0.0 {
             true => ((total - left) / total).clamp(0.0, 1.0),
@@ -64,17 +67,21 @@ impl Pomodoro {
         }
     }
 
-    pub fn toggle(&mut self, now: Instant) {
-        self.clock = self.clock.toggled(now);
+    pub fn toggle(&mut self, now: Instant) -> Option<Finished> {
+        let finished = self.tick(now);
+        if finished.is_none() {
+            self.clock = self.clock.toggled(now);
+        }
+        finished
     }
 
     pub fn reset(&mut self) {
-        self.clock = self.full();
+        self.refill();
     }
 
     pub fn select(&mut self, phase: Phase) {
         self.cycle = self.cycle.with_phase(phase);
-        self.clock = self.full();
+        self.refill();
     }
 
     pub fn skip(&mut self, now: Instant) -> Finished {
@@ -100,7 +107,7 @@ impl Pomodoro {
         self.settings = settings.clamped();
         self.cycle = self.cycle.within(&self.settings);
         if self.activity() == Activity::Ready {
-            self.clock = self.full();
+            self.refill();
         }
     }
 
@@ -108,10 +115,10 @@ impl Pomodoro {
         let ended = self.cycle.phase;
         self.cycle = self.cycle.next(&self.settings);
         let started = self.cycle.phase.is_break() && self.settings.auto_breaks;
-        self.clock = match started {
-            true => self.full().toggled(now),
-            false => self.full(),
-        };
+        self.refill();
+        if started {
+            self.clock = self.clock.toggled(now);
+        }
         Finished {
             ended,
             next: self.cycle.phase,
@@ -119,7 +126,8 @@ impl Pomodoro {
         }
     }
 
-    fn full(&self) -> Clock {
-        Clock::Ready(self.settings.duration(self.cycle.phase))
+    fn refill(&mut self) {
+        self.total = self.settings.duration(self.cycle.phase);
+        self.clock = Clock::Ready(self.total);
     }
 }

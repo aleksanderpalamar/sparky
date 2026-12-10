@@ -143,3 +143,31 @@ fn trocar_as_configuracoes_parado_recarrega_a_fase() {
     assert_eq!(pomodoro.remaining(Instant::now()), minutos(50));
     assert_eq!(pomodoro.cycle().round, 1);
 }
+
+#[test]
+fn mudar_a_duracao_rodando_nao_muda_o_progresso_da_sessao_atual() {
+    let inicio = Instant::now();
+    let mut pomodoro = rodando(inicio);
+    pomodoro.replace(Settings {
+        focus: 5,
+        ..Settings::default()
+    });
+    assert_eq!(pomodoro.progress(inicio + minutos(5)), 0.2);
+    pomodoro.reset();
+    assert_eq!(pomodoro.remaining(inicio), minutos(5));
+}
+
+#[test]
+fn pausar_depois_do_fim_conclui_a_fase_em_vez_de_congelar_em_zero() {
+    let inicio = Instant::now();
+    let mut pomodoro = Pomodoro::new(Settings {
+        focus: 1,
+        ..Settings::default()
+    });
+    pomodoro.toggle(inicio);
+    assert_eq!(pomodoro.tick(inicio + Duration::from_millis(59_500)), None);
+    let fim = pomodoro.toggle(inicio + Duration::from_millis(60_100));
+    assert_eq!(fim.map(|fim| fim.ended), Some(Phase::Focus));
+    assert_eq!(pomodoro.cycle().phase, Phase::ShortBreak);
+    assert_eq!(pomodoro.activity(), Activity::Ready);
+}

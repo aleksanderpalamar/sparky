@@ -164,3 +164,22 @@ fn pular_nao_toca_o_alarme() {
             .is_empty()
     );
 }
+
+#[test]
+fn pausar_depois_do_fim_toca_o_alarme() {
+    let curto = Settings {
+        focus: 1,
+        ..Settings::default()
+    };
+    let (mut state, _, bell) = ligado(Store {
+        stored: Some(curto),
+        ..Store::default()
+    });
+    let inicio = Instant::now();
+    state.apply(Action::Toggle, inicio);
+    state.apply(Action::Toggle, inicio + Duration::from_millis(60_100));
+    assert_eq!(
+        bell.rings.lock().unwrap_or_else(|e| e.into_inner()).len(),
+        1
+    );
+}

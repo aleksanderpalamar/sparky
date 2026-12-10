@@ -53,7 +53,11 @@ impl PomodoroState {
     pub fn apply(&mut self, action: Action, now: Instant) {
         self.moment = now;
         match action {
-            Action::Toggle => self.timer.toggle(now),
+            Action::Toggle => {
+                if let Some(finished) = self.timer.toggle(now) {
+                    self.announce(finished);
+                }
+            }
             Action::Reset => self.timer.reset(),
             Action::Skip => {
                 self.timer.skip(now);
@@ -72,9 +76,12 @@ impl PomodoroState {
 
     pub fn tick(&mut self, now: Instant) {
         self.moment = now;
-        let Some(finished) = self.timer.tick(now) else {
-            return;
-        };
+        if let Some(finished) = self.timer.tick(now) {
+            self.announce(finished);
+        }
+    }
+
+    fn announce(&self, finished: Finished) {
         if let Some(alarm) = &self.alarm {
             alarm.ring(ring(finished, self.timer.settings().sound));
         }

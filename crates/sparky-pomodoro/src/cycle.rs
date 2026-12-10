@@ -33,6 +33,7 @@ impl Cycle {
         match self.phase {
             Phase::Focus if self.round >= settings.cycles => self.with_phase(Phase::LongBreak),
             Phase::Focus => self.with_phase(Phase::ShortBreak),
+            Phase::ShortBreak if self.round >= settings.cycles => self.with_phase(Phase::LongBreak),
             Phase::ShortBreak => Self {
                 phase: Phase::Focus,
                 round: self.round.saturating_add(1),

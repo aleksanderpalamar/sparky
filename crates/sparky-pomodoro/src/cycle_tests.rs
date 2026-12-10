@@ -92,3 +92,22 @@ fn menos_ciclos_trazem_o_ciclo_atual_para_dentro() {
     };
     assert_eq!(cycle.within(&settings).round, 2);
 }
+
+#[test]
+fn reduzir_os_ciclos_durante_a_pausa_curta_leva_a_pausa_longa() {
+    let settings = Settings {
+        cycles: 3,
+        ..Settings::default()
+    };
+    let pausa = Cycle {
+        phase: Phase::ShortBreak,
+        round: 3,
+    };
+    assert_eq!(
+        pausa.next(&settings),
+        Cycle {
+            phase: Phase::LongBreak,
+            round: 3
+        }
+    );
+}
