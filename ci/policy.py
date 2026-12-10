@@ -9,6 +9,7 @@ CHECKS = (
     "Testes",
     "Versão e pacotes",
     "Sessão gráfica",
+    "Segurança",
 )
 SOURCE_EXTENSIONS = {".rs", ".py", ".sh", ".yml", ".yaml"}
 THIRD_PARTY = "third_party"

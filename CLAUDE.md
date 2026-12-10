@@ -105,3 +105,10 @@ When incrementing MAJOR, reset MINOR and PATCH to zero. When incrementing MINOR,
 Versions before `1.0.0` are considered early development and do not guarantee public API stability.
 
 Choose the version based on the nature and impact of the changes, never merely their number or complexity.
+
+## Security
+
+- Follow `ci/SECURITY-GATE.md` for every change. Security approval is independent of functional approval.
+- Never add malicious code, unauthorized data collection or transmission, telemetry, credential access, obfuscated code, or external communication without a legitimate, documented purpose.
+- Never disable, weaken, or bypass the security job of the Quality Gate.
+- Never apply, remove, or reapply the `security-reviewed` label. Only a human maintainer reviews sensitive changes.
