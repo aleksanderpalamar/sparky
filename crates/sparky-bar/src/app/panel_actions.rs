@@ -28,10 +28,9 @@ pub fn open(bar: &mut Bar, kind: PanelKind) -> Task<Message> {
     let settings = NewLayerShellSettings {
         size: Some(kind.size()),
         layer: Layer::Overlay,
-        anchor: if kind == PanelKind::Clock {
-            Anchor::Top
-        } else {
-            Anchor::Top | Anchor::Right
+        anchor: match kind.centered() {
+            true => Anchor::Top,
+            false => Anchor::Top | Anchor::Right,
         },
         exclusive_zone: None,
         margin: Some((crate::ui::style::HEIGHT as i32 + 6, 10, 0, 0)),

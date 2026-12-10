@@ -1,11 +1,9 @@
-use iced::widget::{Space, container, mouse_area, stack, svg, text};
-use iced::{Alignment, Border, Color, Element, Length, mouse};
+use iced::widget::{Space, container, mouse_area, stack};
+use iced::{Alignment, Border, Element, Length, mouse};
 use sparky_theme::Skin;
 
-use crate::adapters::icons::Icons;
 use crate::domain::bell::Bell;
-use crate::domain::tray::TrayIcon;
-use crate::ui::style::{FONT, ICON_SIZE, PADDING_X};
+use crate::ui::style::{ICON_SIZE, PADDING_X};
 
 const RINGING: &str = "preferences-system-notifications-symbolic";
 const SILENCED: &str = "notifications-disabled-symbolic";
@@ -36,7 +34,7 @@ pub fn face(bell: Bell) -> Face {
 
 pub fn bell<'a, M: Clone + 'a>(skin: &Skin, state: Bell, on_open: M) -> Element<'a, M> {
     let face = face(state);
-    let picture = picture(face.name, skin.foreground);
+    let picture = crate::ui::symbol::picture(face.name, skin.foreground, glyph(face.name));
     let shown: Element<'a, M> = match face.dotted {
         true => stack![picture, dot(skin)].into(),
         false => picture,
@@ -49,21 +47,6 @@ pub fn bell<'a, M: Clone + 'a>(skin: &Skin, state: Bell, on_open: M) -> Element<
         .on_press(on_open)
         .interaction(mouse::Interaction::Pointer)
         .into()
-}
-
-fn picture<'a, M: 'a>(name: &str, color: Color) -> Element<'a, M> {
-    match Icons::shared().resolve(name, None) {
-        Some(TrayIcon::Symbolic(path)) => svg(sparky_ui::vector::handle(path))
-            .width(ICON_SIZE)
-            .height(ICON_SIZE)
-            .style(move |_, _| svg::Style { color: Some(color) })
-            .into(),
-        _ => text(glyph(name))
-            .font(FONT)
-            .size(ICON_SIZE)
-            .color(color)
-            .into(),
-    }
 }
 
 fn glyph(name: &str) -> &'static str {

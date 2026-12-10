@@ -163,6 +163,7 @@ fn traz_os_simbolicos_que_a_barra_procura() {
         "sparky-agents-symbolic",
         "preferences-system-notifications-symbolic",
         "notifications-disabled-symbolic",
+        "sparky-pomodoro-symbolic",
     ] {
         assert!(names().contains(name), "falta {name}");
     }

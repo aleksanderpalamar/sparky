@@ -1,4 +1,5 @@
 pub mod agents;
+pub mod alarm;
 pub mod bluetooth;
 pub mod bluez_control;
 pub mod bluez_objects;

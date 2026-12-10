@@ -10,7 +10,11 @@ pub mod drawer;
 mod drawer_tests;
 pub mod menu;
 pub mod panels;
+pub mod pomodoro;
+#[cfg(test)]
+mod pomodoro_tests;
 pub mod style;
+pub mod symbol;
 pub mod tray;
 pub mod tray_icon;
 #[cfg(test)]
