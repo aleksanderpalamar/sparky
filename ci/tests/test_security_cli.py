@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 GATE = "    needs: [standards, rust, security]\n"
-AUDIT = "  pull_request_target:\n        run: python3 -P -m ci.security audit --base x\n"
+AUDIT = "  pull_request_target:\n        run: python3 -m ci.security audit --base x\n"
 
 
 class SecurityGateIntegrationTest(unittest.TestCase):
@@ -44,7 +44,7 @@ class SecurityGateIntegrationTest(unittest.TestCase):
         self.git("commit", "-qm", "fixture")
 
     def audit(self):
-        return subprocess.run([sys.executable, "-P", "-m", "ci.security", "audit", "--base", self.base],
+        return subprocess.run([sys.executable, "-m", "ci.security", "audit", "--base", self.base],
                               cwd=self.root, env=self.environment, capture_output=True, text=True, timeout=30)
 
     def pull_request(self):

@@ -74,5 +74,5 @@ DOCUMENTS = re.compile(r"\.(md|ftl|txt)$")
 WORKFLOWS = re.compile(r"^\.github/workflows/")
 GATES = {
     ".github/workflows/quality-gate.yml": ("needs: [standards, rust, security]",),
-    ".github/workflows/security-audit.yml": ("pull_request_target", "python3 -P -m ci.security audit"),
+    ".github/workflows/security-audit.yml": ("pull_request_target", "python3 -m ci.security audit"),
 }

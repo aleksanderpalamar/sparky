@@ -67,7 +67,7 @@ bash ci/cargo.sh test --locked --workspace
 bash ci/cargo.sh clippy --locked --workspace --all-targets -- -D warnings
 RUSTDOCFLAGS='-D warnings' bash ci/cargo.sh doc --locked --workspace --no-deps
 RUNNER_TEMP=/tmp/sparky-actionlint bash ci/actionlint.sh
-python3 -P -m ci.security audit --base origin/main
+python3 -m ci.security audit --base origin/main
 RUNNER_TEMP=/tmp/sparky-security bash ci/gitleaks.sh
 RUNNER_TEMP=/tmp/sparky-security bash ci/cargo-deny.sh
 ```

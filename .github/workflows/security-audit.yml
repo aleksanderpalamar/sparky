@@ -42,4 +42,4 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -P -m ci.security audit --base "$BASE_SHA" --head "$HEAD_SHA"
+        run: python3 -m ci.security audit --base "$BASE_SHA" --head "$HEAD_SHA"

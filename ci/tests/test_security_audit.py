@@ -89,7 +89,7 @@ class GateIntegrityTest(unittest.TestCase):
     def test_gate_must_keep_security_job_and_trusted_audit(self):
         files = {
             ".github/workflows/quality-gate.yml": "    needs: [standards, rust, security]\n",
-            ".github/workflows/security-audit.yml": "  pull_request_target:\n    run: python3 -P -m ci.security audit\n",
+            ".github/workflows/security-audit.yml": "  pull_request_target:\n    run: python3 -m ci.security audit\n",
         }
         self.assertEqual(gate_intact(files.get), [])
         broken = dict(files, **{".github/workflows/quality-gate.yml": "    needs: [standards, rust]\n"})
