@@ -5,6 +5,7 @@ pub enum PanelKind {
     Network,
     Bluetooth,
     Agents,
+    Pomodoro,
 }
 
 impl PanelKind {
@@ -15,6 +16,11 @@ impl PanelKind {
             Self::Network => (420, 450),
             Self::Bluetooth => (420, 380),
             Self::Agents => (420, 460),
+            Self::Pomodoro => (440, 600),
         }
+    }
+
+    pub fn centered(self) -> bool {
+        matches!(self, Self::Clock | Self::Pomodoro)
     }
 }

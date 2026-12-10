@@ -1,4 +1,5 @@
 pub mod agents;
+pub mod alarm;
 pub mod audio;
 pub mod bluetooth;
 pub mod network;

@@ -116,3 +116,12 @@ fn icone_de_rede_segue_o_tipo_do_dispositivo_ativado() {
     });
     assert_eq!(state.icon(), "network-offline-symbolic");
 }
+
+#[test]
+fn relogio_e_pomodoro_abrem_no_centro_e_os_demais_a_direita() {
+    use super::panel::PanelKind;
+    assert!(PanelKind::Clock.centered());
+    assert!(PanelKind::Pomodoro.centered());
+    assert!(!PanelKind::Audio.centered());
+    assert!(!PanelKind::Agents.centered());
+}

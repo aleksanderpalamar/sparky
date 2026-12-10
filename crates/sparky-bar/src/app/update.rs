@@ -15,6 +15,7 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
         Message::WorkspacesChanged => bar.refresh_workspaces(),
         Message::Tick => {
             bar.tick(chrono::Local::now().naive_local());
+            bar.pomodoro.tick(std::time::Instant::now());
             let agents = super::panel_agents::refresh_if_due(bar);
             return match bar.panels.open.map(|open| open.kind) {
                 Some(crate::domain::panel::PanelKind::Agents) => agents,
@@ -34,6 +35,7 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
         Message::AgentsStopped(result) => return super::panel_agents::stopped(bar, result),
         Message::FocusWorkspace(id) => report(bar.focus(id)),
         Message::ToggleClock => bar.toggle_clock(),
+        Message::Pomodoro(action) => bar.pomodoro.apply(action, std::time::Instant::now()),
         Message::Notifications(event) => return super::notifications::event(bar, event),
         Message::NotificationCommand(command) => {
             return super::notifications::request(bar, command);

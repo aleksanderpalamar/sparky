@@ -83,7 +83,8 @@ async fn central_com_historico_renderiza_temas_e_mantem_dnd_clicavel_fora_da_rol
         for (width, height) in [(760, 520), (620, 422)] {
             let size = Size::new(width as f32, height as f32);
             let panels = Panels::default();
-            let view = panels::view(&skin, &panels, &center, PanelKind::Clock);
+            let pomodoro = crate::app::pomodoro::PomodoroState::default();
+            let view = panels::view(&skin, &panels, &center, &pomodoro, PanelKind::Clock);
             let (pixels, messages) = exercise(
                 view,
                 skin,

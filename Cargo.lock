@@ -5040,6 +5040,7 @@ dependencies = [
  "sparky-i18n",
  "sparky-ipc",
  "sparky-notifications",
+ "sparky-pomodoro",
  "sparky-theme",
  "sparky-ui",
  "sparky-xdg",
@@ -5414,6 +5415,15 @@ dependencies = [
  "sparky-login-core",
  "tempfile",
  "zeroize",
+]
+
+[[package]]
+name = "sparky-pomodoro"
+version = "0.34.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

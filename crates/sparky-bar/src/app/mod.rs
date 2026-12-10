@@ -17,6 +17,9 @@ mod panel_audio;
 mod panel_network;
 pub mod panel_state;
 pub mod panel_update;
+pub mod pomodoro;
+#[cfg(test)]
+mod pomodoro_tests;
 pub mod state;
 pub mod subscription;
 pub mod surface;
@@ -63,7 +66,12 @@ pub fn run() -> Result<(), iced_layershell::Error> {
 fn boot() -> Bar {
     let skin = Skin::new(sparky_theme::current_palette());
     let now = chrono::Local::now().naive_local();
-    Bar::new(skin, Arc::new(SparkyWorkspaces), now)
+    let mut bar = Bar::new(skin, Arc::new(SparkyWorkspaces), now);
+    bar.pomodoro.attach(
+        Arc::new(sparky_pomodoro::settings_file::SettingsFile::from_env()),
+        Arc::new(crate::adapters::alarm::SystemAlarm),
+    );
+    bar
 }
 
 fn namespace() -> String {

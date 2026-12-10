@@ -12,6 +12,7 @@ use crate::ports::workspaces::Workspaces;
 pub struct Bar {
     pub center: super::center_state::CenterState,
     pub panels: super::panel_state::Panels,
+    pub pomodoro: super::pomodoro::PomodoroState,
     skin: Skin,
     workspaces: Arc<dyn Workspaces>,
     slots: Vec<Slot>,
@@ -25,6 +26,7 @@ impl Bar {
         let mut bar = Self {
             center: super::center_state::CenterState::new(now.date()),
             panels: super::panel_state::Panels::default(),
+            pomodoro: super::pomodoro::PomodoroState::default(),
             skin,
             workspaces,
             slots: slots::slots(&[]),

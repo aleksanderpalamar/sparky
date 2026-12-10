@@ -21,7 +21,12 @@ use sparky_theme::{Palette, Skin};
 
 fn render(skin: Skin, panels: &Panels, kind: PanelKind) -> Vec<u8> {
     let center = crate::app::center_state::CenterState::default();
-    draw(skin, view(&skin, panels, &center, kind), kind.size())
+    let pomodoro = crate::app::pomodoro::PomodoroState::default();
+    draw(
+        skin,
+        view(&skin, panels, &center, &pomodoro, kind),
+        kind.size(),
+    )
 }
 
 fn draw(skin: Skin, mut view: Element<'_, Message>, (width, height): (u32, u32)) -> Vec<u8> {
@@ -70,6 +75,7 @@ fn paineis_e_formularios_renderizam_sem_servidor_grafico_nos_temas_claro_e_escur
             PanelKind::Network,
             PanelKind::Bluetooth,
             PanelKind::Agents,
+            PanelKind::Pomodoro,
         ] {
             let pixels = render(skin, &ready(), kind);
             assert!(pixels.chunks_exact(4).all(|pixel| pixel[3] == 255));

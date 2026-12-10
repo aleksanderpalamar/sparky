@@ -43,6 +43,7 @@ makedepends=('cargo' 'git')
 backup=('etc/xdg/xdg-desktop-portal-wlr/sparky' 'etc/pam.d/sparky-login' 'etc/pam.d/sparky-login-greeter' 'etc/pam.d/sparky-lock')
 optdepends=(
   'pipewire-pulse: controle de som dos painéis da bandeja via PipeWire'
+  'sound-theme-freedesktop: som do fim de cada fase do Pomodoro na barra'
   'networkmanager: controle de rede no painel da bandeja'
   'bluez: controle e pareamento Bluetooth no painel da bandeja'
   'udisks2: montar e desmontar volumes no painel e no gerenciador de arquivos'

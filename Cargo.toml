@@ -23,6 +23,7 @@ sparky-login-look = { path = "crates/sparky-login-look" }
 sparky-pam = { path = "crates/sparky-pam" }
 sparky-resources = { path = "crates/sparky-resources" }
 sparky-notifications = { path = "crates/sparky-notifications" }
+sparky-pomodoro = { path = "crates/sparky-pomodoro" }
 sparky-theme = { path = "crates/sparky-theme" }
 sparky-icons = { path = "crates/sparky-icons" }
 sparky-tiling = { path = "crates/sparky-tiling" }
