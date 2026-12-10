@@ -2,7 +2,7 @@ name: Quality Gate
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+    types: [opened, synchronize, reopened, edited, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
   merge_group:
@@ -51,7 +51,7 @@ jobs:
       - name: Validar alterações e checklist do PR
         run: python3 -m ci.check
       - name: Validar sintaxe dos scripts
-        run: bash -n ci/actionlint.sh ci/cargo.sh packaging/build.sh packaging/arch/PKGBUILD
+        run: bash -n ci/actionlint.sh ci/cargo.sh ci/gitleaks.sh ci/cargo-deny.sh ci/security-audit.sh packaging/build.sh packaging/arch/PKGBUILD
       - name: Testar regras dos pacotes DEB, RPM e Arch
         run: python3 -m unittest discover -s packaging -p 'test_*.py' -v
 
@@ -115,17 +115,57 @@ jobs:
           RUSTDOCFLAGS: -D warnings
         run: bash ci/cargo.sh doc --locked --workspace --no-deps
 
+  security:
+    name: Segurança
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Auditar alterações, permissões e comunicação externa
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash ci/security-audit.sh
+      - name: Detectar credenciais com gitleaks 8.30.1
+        run: bash ci/gitleaks.sh
+      - name: Instalar Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      - name: Analisar dependências com cargo-deny 0.22.3
+        run: bash ci/cargo-deny.sh
+      - name: Iniciar CodeQL v4.39.6
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
+        with:
+          languages: rust, python, actions
+          build-mode: none
+      - name: Analisar código com CodeQL v4.39.6
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
+        with:
+          upload: never
+          output: ${{ runner.temp }}/codeql
+      - name: Reprovar falhas de segurança do CodeQL
+        run: python3 -m ci.security sarif "$RUNNER_TEMP/codeql"
+
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: always()
-    needs: [standards, rust]
+    needs: [standards, rust, security]
     permissions: {}
     steps:
       - name: Exigir sucesso de todas as verificações
         env:
           STANDARDS_RESULT: ${{ needs.standards.result }}
           RUST_RESULT: ${{ needs.rust.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
         run: |
-          [[ "$STANDARDS_RESULT" == success && "$RUST_RESULT" == success ]]
+          [[ "$STANDARDS_RESULT" == success && "$RUST_RESULT" == success && "$SECURITY_RESULT" == success ]]
