@@ -136,22 +136,28 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash ci/security-audit.sh
       - name: Detectar credenciais com gitleaks 8.30.1
+        if: ${{ !cancelled() }}
         run: bash ci/gitleaks.sh
       - name: Instalar Rust
+        if: ${{ !cancelled() }}
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
       - name: Analisar dependências com cargo-deny 0.22.3
+        if: ${{ !cancelled() }}
         run: bash ci/cargo-deny.sh
       - name: Iniciar CodeQL v4.39.6
+        if: ${{ !cancelled() }}
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           languages: rust, python, actions
           build-mode: none
       - name: Analisar código com CodeQL v4.39.6
+        if: ${{ !cancelled() }}
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           upload: never
           output: ${{ runner.temp }}/codeql
       - name: Reprovar falhas de segurança do CodeQL
+        if: ${{ !cancelled() }}
         run: python3 -m ci.security sarif "$RUNNER_TEMP/codeql"
 
   quality-gate:
