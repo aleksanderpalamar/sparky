@@ -28,7 +28,7 @@ usa essa entrada para validar o commit de cada tag antes de gerar os pacotes.
 | Testes Rust | Unitários, integração e doctests em debug e release |
 | Clippy | Workspace e todos os targets, com `-D warnings` |
 | Documentação | Workspace sem dependências, com `RUSTDOCFLAGS=-D warnings` |
-| Auditoria de segurança | Linhas adicionadas e arquivos alterados, com o auditor da base do PR; bloqueios e revisão humana pelo label `seguranca-revisada` |
+| Auditoria de segurança | Linhas adicionadas e arquivos alterados, com o auditor da base do PR; bloqueios e revisão humana pelo label `security-reviewed` |
 | Secret scanning | gitleaks 8.30.1 em todo o histórico, com download verificado por SHA-256 |
 | SCA | cargo-deny 0.22.3: vulnerabilidades, crates retirados e origens das dependências (`deny.toml`) |
 | SAST | CodeQL para Rust, Python e Actions; reprova severidade de segurança média ou maior |

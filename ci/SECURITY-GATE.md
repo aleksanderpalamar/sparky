@@ -50,7 +50,7 @@ obrigatório **Quality Gate**. Falha, cancelamento ou ausência do job impedem o
 | Auditoria das alterações | `ci/security`: analisa as linhas adicionadas e os arquivos alterados. |
 | Permissões e comunicações externas | Regras de workflow e de comunicação externa da auditoria. |
 | Testes | `ci/tests/test_security_*.py`, executados no job de convenções. |
-| Revisão humana | Label `seguranca-revisada`, aplicado por um mantenedor depois do último push. |
+| Revisão humana | Label `security-reviewed`, aplicado por um mantenedor depois do último push. |
 
 ### Bloqueios automáticos
 
@@ -62,7 +62,7 @@ terceiros; verificação TLS desativada; action sem SHA fixo; `continue-on-error
 
 ### Alterações sensíveis
 
-Exigem o label `seguranca-revisada`: comunicação externa, execução de comandos,
+Exigem o label `security-reviewed`: comunicação externa, execução de comandos,
 código `unsafe`, acesso a `/dev`, `/etc`, systemd, polkit ou udev, menções a senhas,
 tokens, chaveiros ou telemetria, permissão de escrita em workflows, e qualquer
 alteração em `.github/`, `ci/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `build.rs`,

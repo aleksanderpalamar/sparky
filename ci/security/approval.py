@@ -1,4 +1,4 @@
-LABEL = "seguranca-revisada"
+LABEL = "security-reviewed"
 
 
 def label_state(events):

@@ -69,7 +69,7 @@ class SecurityGateIntegrationTest(unittest.TestCase):
         self.pull_request()
         result = self.audit()
         self.assertEqual(result.returncode, 1)
-        self.assertIn("seguranca-revisada", result.stderr)
+        self.assertIn("security-reviewed", result.stderr)
 
     def test_removing_the_security_job_is_blocked(self):
         self.write(".github/workflows/quality-gate.yml", "    needs: [standards, rust]\n")

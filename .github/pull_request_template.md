@@ -16,4 +16,4 @@ Para SemVer, explique o impacto e a versão escolhida, ou por que não há mudan
 - [ ] Testes: adicionei cobertura dos comportamentos relevantes e regressões aplicáveis, com evidência de TDD, sem novos warnings.
 - [ ] Versão e pacotes: avaliei SemVer, compatibilidade, lockfile, manifests e formatos de pacote afetados.
 - [ ] Sessão gráfica: não executei operações disruptivas sem autorização e identifiquei validações gráficas ou PAM ainda pendentes.
-- [ ] Segurança: segui o `ci/SECURITY-GATE.md`, sem código malicioso, coleta ou envio de dados, credenciais, telemetria ou comunicação externa sem justificativa; alterações sensíveis aguardam o label `seguranca-revisada` aplicado por um mantenedor.
+- [ ] Segurança: segui o `ci/SECURITY-GATE.md`, sem código malicioso, coleta ou envio de dados, credenciais, telemetria ou comunicação externa sem justificativa; alterações sensíveis aguardam o label `security-reviewed` aplicado por um mantenedor.
