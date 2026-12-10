@@ -15,6 +15,7 @@ class Rule:
     pattern: re.Pattern
     workflows_only: bool = False
     in_documents: bool = False
+    allowed_in: str = ""
 
 
 def rule(verdict, reason, pattern, workflows_only=False):
@@ -41,7 +42,9 @@ CONTENT_RULES = (
     rule(BLOCK, "verificação TLS desativada",
          r"danger_accept_invalid_(certs|hostnames)|curl\b[^\n]*(\s-k\b|--insecure)|verify\s*=\s*False"),
     rule(BLOCK, "action sem SHA fixo", r"^\s*(-\s+)?uses:\s+(?!\./)[^@\s]+@(?![0-9a-f]{40}\b)", True),
-    rule(BLOCK, "gate pode ser contornado", r"continue-on-error:\s*true|pull_request_target|write-all", True),
+    rule(BLOCK, "gate pode ser contornado", r"continue-on-error:\s*true|write-all", True),
+    Rule(BLOCK, "pull_request_target fora da auditoria confiável", re.compile(r"pull_request_target"),
+         True, True, ".github/workflows/security-audit.yml"),
     rule(REVIEW, "permissão de escrita no workflow", r"^\s*[a-z-]+:\s*write\b", True),
     rule(REVIEW, "comunicação externa",
          r"https?://|\b(TcpStream|TcpListener|UdpSocket|reqwest|ureq|hyper|isahc|surf)\b|\b(curl|wget)\b"),
@@ -69,5 +72,7 @@ SELF = (
 
 DOCUMENTS = re.compile(r"\.(md|ftl|txt)$")
 WORKFLOWS = re.compile(r"^\.github/workflows/")
-GATE = ".github/workflows/quality-gate.yml"
-GATE_MARKERS = ("needs: [standards, rust, security]", "bash ci/security-audit.sh")
+GATES = {
+    ".github/workflows/quality-gate.yml": ("needs: [standards, rust, security]",),
+    ".github/workflows/security-audit.yml": ("pull_request_target", "python3 -P -m ci.security audit"),
+}

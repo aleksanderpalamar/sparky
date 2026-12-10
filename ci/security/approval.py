@@ -8,10 +8,15 @@ def label_state(events):
     return max(relevant, key=lambda event: event["created_at"], default=None)
 
 
-def approved(events, pushed_at):
+def human(actor):
+    return actor.get("type") == "User" and bool(actor.get("login"))
+
+
+def approved(events, pushed_at, maintainer):
     if pushed_at is None:
         return False
     last = label_state(events)
-    if last is None or last["event"] != "labeled":
+    if last is None or last["event"] != "labeled" or last["created_at"] <= pushed_at:
         return False
-    return last["created_at"] > pushed_at
+    actor = last.get("actor") or {}
+    return human(actor) and maintainer(actor["login"])

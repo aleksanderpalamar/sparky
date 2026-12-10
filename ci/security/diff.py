@@ -1,3 +1,4 @@
+import codecs
 import re
 import subprocess
 from dataclasses import dataclass
@@ -34,8 +35,8 @@ class Parser:
         self.body(raw)
 
     def header(self, raw):
-        if raw.startswith("+++ b/"):
-            self.path = raw[len("+++ b/"):]
+        if raw.startswith("+++ "):
+            self.path = target_path(raw[len("+++ "):])
 
     def body(self, raw):
         if raw.startswith("+") and self.path:
@@ -43,6 +44,18 @@ class Parser:
             self.number += 1
         elif raw.startswith(" "):
             self.number += 1
+
+
+def unquote(path):
+    if not (path.startswith('"') and path.endswith('"')):
+        return path
+    escaped = path[1:-1].encode("utf-8")
+    return codecs.escape_decode(escaped)[0].decode("utf-8", errors="replace")
+
+
+def target_path(field):
+    path = unquote(field)
+    return path[len("b/"):] if path.startswith("b/") else None
 
 
 def parse_added(diff):
@@ -53,9 +66,8 @@ def parse_added(diff):
 
 
 def added_lines(base, head):
-    revision = [base, head] if head else [base]
     output = subprocess.check_output(
-        ["git", "diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", *revision],
+        ["git", "diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", base, head],
         text=True, errors="replace",
     )
     return parse_added(output)

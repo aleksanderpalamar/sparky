@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from ci.security.rules import (
-    CONTENT_RULES, DOCUMENTS, GATE_MARKERS, SELF, SENSITIVE_PATHS, WORKFLOWS, Verdict,
+    CONTENT_RULES, DOCUMENTS, GATES, SELF, SENSITIVE_PATHS, WORKFLOWS, Verdict,
 )
 
 
@@ -23,6 +23,8 @@ def matches(patterns, path):
 
 def applies(rule, line):
     if rule.workflows_only and not WORKFLOWS.search(line.path):
+        return False
+    if rule.allowed_in == line.path:
         return False
     if not rule.in_documents and DOCUMENTS.search(line.path):
         return False
@@ -47,5 +49,6 @@ def audit(lines, paths):
     return findings + [finding for path in paths for finding in inspect_path(path)]
 
 
-def gate_intact(workflow):
-    return all(marker in workflow for marker in GATE_MARKERS)
+def gate_intact(read):
+    return [path for path, markers in GATES.items()
+            if not all(marker in (read(path) or "") for marker in markers)]

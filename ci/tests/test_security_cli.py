@@ -8,7 +8,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-GATE = "    needs: [standards, rust, security]\n        run: bash ci/security-audit.sh\n"
+GATE = "    needs: [standards, rust, security]\n"
+AUDIT = "  pull_request_target:\n        run: python3 -P -m ci.security audit --base x\n"
 
 
 class SecurityGateIntegrationTest(unittest.TestCase):
@@ -22,6 +23,7 @@ class SecurityGateIntegrationTest(unittest.TestCase):
             self.environment.pop(name, None)
         self.git("init", "-q", "-b", "main")
         self.write(".github/workflows/quality-gate.yml", GATE)
+        self.write(".github/workflows/security-audit.yml", AUDIT)
         self.write("src/lib.rs", "pub fn ready() {}\n")
         self.commit()
         self.base = self.git("rev-parse", "HEAD").strip()
@@ -76,4 +78,4 @@ class SecurityGateIntegrationTest(unittest.TestCase):
         self.commit()
         result = self.audit()
         self.assertEqual(result.returncode, 1)
-        self.assertIn("job de segurança removido", result.stderr)
+        self.assertIn("verificação de segurança removida", result.stderr)

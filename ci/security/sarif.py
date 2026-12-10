@@ -23,9 +23,9 @@ def describe(result, severity):
 
 
 def blocks(result, severity):
-    if severity is not None:
-        return float(severity) >= THRESHOLD
-    return result.get("level") == "error"
+    if result.get("level") == "error":
+        return True
+    return severity is not None and float(severity) >= THRESHOLD
 
 
 def blocking(report):

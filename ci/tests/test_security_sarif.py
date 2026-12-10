@@ -18,6 +18,9 @@ class SarifTest(unittest.TestCase):
     def test_low_security_findings_pass(self):
         self.assertEqual(blocking(report("3.9")), [])
 
+    def test_error_level_blocks_even_with_low_severity(self):
+        self.assertEqual(len(blocking(report("2.0", "error"))), 1)
+
     def test_errors_without_severity_block(self):
         self.assertEqual(len(blocking(report(None, "error"))), 1)
         self.assertEqual(blocking(report(None, "note")), [])

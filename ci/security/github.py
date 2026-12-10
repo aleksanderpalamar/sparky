@@ -1,9 +1,12 @@
 import json
 import os
+import urllib.error
+import urllib.parse
 import urllib.request
 
 
 API = "https://api.github.com"
+MAINTAINERS = ("admin", "maintain")
 
 
 class GitHub:
@@ -40,3 +43,10 @@ class GitHub:
     def pushed_at(self, sha):
         runs = self.get(f"actions/runs?head_sha={sha}&per_page=100").get("workflow_runs", [])
         return min((run["created_at"] for run in runs), default=None)
+
+    def maintainer(self, login):
+        try:
+            answer = self.get(f"collaborators/{urllib.parse.quote(login)}/permission")
+        except urllib.error.HTTPError:
+            return False
+        return answer.get("role_name") in MAINTAINERS

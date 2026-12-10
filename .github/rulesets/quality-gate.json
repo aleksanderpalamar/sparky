@@ -28,6 +28,10 @@
           {
             "context": "Quality Gate",
             "integration_id": 15368
+          },
+          {
+            "context": "Auditoria de segurança",
+            "integration_id": 15368
           }
         ]
       }

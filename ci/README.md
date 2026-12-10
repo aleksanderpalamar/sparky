@@ -5,7 +5,8 @@ branch de destino ou de caminho. Também roda após pushes em main, na fila de
 merge e por acionamento manual. Alterações na descrição do PR reavaliam o checklist.
 
 O check obrigatório tem o nome estável **Quality Gate**. Ele exige sucesso do job
-de convenções, das duas execuções Rust e do job de [segurança](SECURITY-GATE.md). Falhas, cancelamentos e jobs pulados
+de convenções, das duas execuções Rust e do job de [segurança](SECURITY-GATE.md). O check
+**Auditoria de segurança** também é obrigatório e roda a partir da base do PR. Falhas, cancelamentos e jobs pulados
 impedem sua aprovação. A configuração reproduzível de proteção está em
 `.github/rulesets/quality-gate.json` e deve ser aplicada pelo administrador do
 repositório, separadamente do token somente leitura do workflow.
@@ -28,7 +29,7 @@ usa essa entrada para validar o commit de cada tag antes de gerar os pacotes.
 | Testes Rust | Unitários, integração e doctests em debug e release |
 | Clippy | Workspace e todos os targets, com `-D warnings` |
 | Documentação | Workspace sem dependências, com `RUSTDOCFLAGS=-D warnings` |
-| Auditoria de segurança | Linhas adicionadas e arquivos alterados, com o auditor da base do PR; bloqueios e revisão humana pelo label `security-reviewed` |
+| Auditoria de segurança | Workflow `security-audit.yml` (`pull_request_target`), check obrigatório próprio: linhas adicionadas e arquivos alterados, com o auditor da base do PR; bloqueios e revisão humana pelo label `security-reviewed` |
 | Secret scanning | gitleaks 8.30.1 em todo o histórico, com download verificado por SHA-256 |
 | SCA | cargo-deny 0.22.3: vulnerabilidades, crates retirados e origens das dependências (`deny.toml`) |
 | SAST | CodeQL para Rust, Python e Actions; reprova severidade de segurança média ou maior |
@@ -66,7 +67,7 @@ bash ci/cargo.sh test --locked --workspace
 bash ci/cargo.sh clippy --locked --workspace --all-targets -- -D warnings
 RUSTDOCFLAGS='-D warnings' bash ci/cargo.sh doc --locked --workspace --no-deps
 RUNNER_TEMP=/tmp/sparky-actionlint bash ci/actionlint.sh
-RUNNER_TEMP=/tmp/sparky-security bash ci/security-audit.sh
+python3 -P -m ci.security audit --base origin/main
 RUNNER_TEMP=/tmp/sparky-security bash ci/gitleaks.sh
 RUNNER_TEMP=/tmp/sparky-security bash ci/cargo-deny.sh
 ```

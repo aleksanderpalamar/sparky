@@ -51,6 +51,13 @@ class WorkflowRulesTest(unittest.TestCase):
         self.assertEqual(verdicts(self.PATH, "      contents: write"), {Verdict.REVIEW})
 
 
+class TrustedAuditWorkflowTest(unittest.TestCase):
+    def test_only_the_trusted_audit_workflow_may_use_pull_request_target(self):
+        line = "  pull_request_target:"
+        self.assertEqual(verdicts(".github/workflows/security-audit.yml", line), {Verdict.REVIEW})
+        self.assertIn(Verdict.BLOCK, verdicts(".github/workflows/other.yml", line))
+
+
 class ReviewRulesTest(unittest.TestCase):
     def test_sensitive_code_requires_review(self):
         for text in ['Command::new("paplay")', "unsafe { ptr.read() }", "TcpStream::connect(addr)",
@@ -79,7 +86,13 @@ class ReviewRulesTest(unittest.TestCase):
 
 
 class GateIntegrityTest(unittest.TestCase):
-    def test_gate_must_keep_security_job(self):
-        workflow = "    needs: [standards, rust, security]\n        run: bash ci/security-audit.sh\n"
-        self.assertTrue(gate_intact(workflow))
-        self.assertFalse(gate_intact("    needs: [standards, rust]\n"))
+    def test_gate_must_keep_security_job_and_trusted_audit(self):
+        files = {
+            ".github/workflows/quality-gate.yml": "    needs: [standards, rust, security]\n",
+            ".github/workflows/security-audit.yml": "  pull_request_target:\n    run: python3 -P -m ci.security audit\n",
+        }
+        self.assertEqual(gate_intact(files.get), [])
+        broken = dict(files, **{".github/workflows/quality-gate.yml": "    needs: [standards, rust]\n"})
+        self.assertEqual(gate_intact(broken.get), [".github/workflows/quality-gate.yml"])
+        missing = {".github/workflows/quality-gate.yml": files[".github/workflows/quality-gate.yml"]}
+        self.assertEqual(gate_intact(missing.get), [".github/workflows/security-audit.yml"])

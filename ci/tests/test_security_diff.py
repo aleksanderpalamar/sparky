@@ -35,5 +35,10 @@ class AddedLinesTest(unittest.TestCase):
             Line("novo.sh", 1, "++counter"),
         ])
 
+    def test_quoted_non_ascii_paths_are_decoded(self):
+        diff = 'diff --git "a/a\\303\\247\\303\\243o.rs" "b/a\\303\\247\\303\\243o.rs"\n' \
+               '--- /dev/null\n+++ "b/a\\303\\247\\303\\243o.rs"\n@@ -0,0 +1 @@\n+Command::new("ls");\n'
+        self.assertEqual(parse_added(diff), [Line("ação.rs", 1, 'Command::new("ls");')])
+
     def test_empty_diff_has_no_lines(self):
         self.assertEqual(parse_added(""), [])
