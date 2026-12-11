@@ -60,10 +60,10 @@ fn apply(settings: &mut Settings, message: Message) {
             settings.point(index);
             settings.remove();
         }
-        Message::Scrolled(lines) => settings.list.scroll(lines, settings.count()),
+        Message::Scrolled(lines) => settings.list.scroll(lines, settings.window().1),
         Message::Resized(size) => {
-            let (focus, count) = (settings.focus, settings.count());
-            settings.list.resize(rows_for(size.height), focus, count);
+            let (cursor, len) = settings.window();
+            settings.list.resize(rows_for(size.height), cursor, len);
         }
         Message::Slide(target, value) => settings.sliding = Some((target, value)),
         Message::Release => settings.release(),

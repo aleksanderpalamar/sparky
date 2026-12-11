@@ -120,7 +120,24 @@ fn tab_troca_de_secao_e_os_atalhos_listam_os_padroes() {
     assert_eq!(settings.section, Section::About);
     tecla(&mut settings, "4");
     assert_eq!(settings.section, Section::Shortcuts);
-    assert!(settings.count() > 20);
+    assert_eq!(settings.count(), 19);
     tecla(&mut settings, "j");
     assert_eq!(settings.focus, 1);
+}
+
+#[test]
+fn ultimo_atalho_com_foco_continua_visivel_com_os_titulos() {
+    let (mut settings, _) = painel(None, Sparky::default());
+    settings.go(Section::Shortcuts);
+    let _ = update(
+        &mut settings,
+        Message::Resized(iced::Size::new(960.0, 480.0)),
+    );
+    for _ in 0..30 {
+        tecla(&mut settings, "j");
+    }
+    assert_eq!(settings.focus, 18);
+    let (cursor, len) = settings.window();
+    assert_eq!(len, 23);
+    assert!(settings.list.range(len).contains(&cursor));
 }

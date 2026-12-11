@@ -3,6 +3,7 @@ use std::mem;
 use crate::app::state::{Mode, Settings, Slot, Target};
 use crate::domain::field::{Field, Kind};
 use crate::domain::section::Section;
+use crate::domain::shortcut_catalog;
 use crate::domain::system::Change;
 use crate::domain::value::{Step, Value, parsed, read, stepped};
 
@@ -18,7 +19,7 @@ impl Settings {
                 Field::shown(self.section, &self.config).len()
             }
             Section::Autostart => self.config.autostart.len() + 1,
-            Section::Shortcuts => self.binds().len(),
+            Section::Shortcuts => shortcut_catalog::catalog().len(),
             Section::Monitors => self.outputs.as_ref().map_or(0, Vec::len),
             Section::Network | Section::Performance => 0,
             Section::Power
@@ -42,7 +43,8 @@ impl Settings {
         self.focus = 0;
         self.mode = Mode::Browse;
         self.input.clear();
-        self.list.follow(0, self.count());
+        let (cursor, len) = self.window();
+        self.list.follow(cursor, len);
     }
 
     pub fn move_focus(&mut self, delta: isize) {
@@ -50,7 +52,18 @@ impl Settings {
             .focus
             .saturating_add_signed(delta)
             .min(self.count().saturating_sub(1));
-        self.list.follow(self.focus, self.count());
+        let (cursor, len) = self.window();
+        self.list.follow(cursor, len);
+    }
+
+    pub fn window(&self) -> (usize, usize) {
+        match self.section {
+            Section::Shortcuts => {
+                let lines = shortcut_catalog::lines(&shortcut_catalog::catalog());
+                (shortcut_catalog::line_of(&lines, self.focus), lines.len())
+            }
+            _ => (self.focus, self.count()),
+        }
     }
 
     pub fn point(&mut self, index: usize) {
