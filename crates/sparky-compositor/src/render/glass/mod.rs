@@ -24,3 +24,4 @@ mod requested;
 mod requested_tests;
 pub mod shaders;
 pub mod state;
+mod window_panes;

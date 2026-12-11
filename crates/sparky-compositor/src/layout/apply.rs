@@ -10,6 +10,7 @@ impl Sparky {
         let mut visible: Vec<WindowId> = Vec::new();
         let arrangement = self.desktop.arrange();
         self.stacking.refresh(&arrangement);
+        self.watch_workspaces(&arrangement);
         for (_, placements) in arrangement {
             for placement in placements {
                 if let Some(window) = self.windows.get(placement.window).cloned() {
@@ -43,6 +44,6 @@ impl Sparky {
         );
         configure(&window, placement, content);
         self.space
-            .map_element(window, (content.x, content.y), false);
+            .map_element(window, self.content_origin(placement), false);
     }
 }
