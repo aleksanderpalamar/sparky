@@ -31,6 +31,7 @@ pub struct GlassElement {
     region: Vec<Rectangle<i32, Logical>>,
     shaders: Shaders,
     radius: f32,
+    alpha: f32,
 }
 
 impl GlassElement {
@@ -40,6 +41,7 @@ impl GlassElement {
         region: Vec<Rectangle<i32, Logical>>,
         scale: f64,
         radius: i32,
+        alpha: f32,
     ) -> Option<Self> {
         let bounds = region.iter().copied().reduce(|a, b| a.merge(b))?;
         if bounds.is_empty() {
@@ -64,6 +66,7 @@ impl GlassElement {
             region: local,
             shaders,
             radius: radius as f32,
+            alpha,
         })
     }
 }
@@ -182,17 +185,16 @@ impl RenderElement<GlesRenderer> for GlassElement {
             self.geometry.size,
             self.radius,
         );
-        for piece in pieces {
+        pieces.into_iter().try_for_each(|piece| {
             paint(
                 frame,
                 texture,
                 &self.shaders,
                 piece,
-                src,
-                dst,
+                (src, dst),
                 opaque_regions,
-            )?;
-        }
-        Ok(())
+                self.alpha,
+            )
+        })
     }
 }

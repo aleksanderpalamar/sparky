@@ -5,6 +5,7 @@ pub mod elements;
 pub mod frames;
 pub mod glass;
 pub mod hdr;
+pub mod layers;
 pub mod lock;
 pub mod output;
 pub mod tabs;

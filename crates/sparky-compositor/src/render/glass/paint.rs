@@ -10,9 +10,9 @@ pub fn paint(
     texture: &GlesTexture,
     shaders: &Shaders,
     piece: Piece,
-    src: Rectangle<f64, Buffer>,
-    dst: Rectangle<i32, Physical>,
+    (src, dst): (Rectangle<f64, Buffer>, Rectangle<i32, Physical>),
     opaque: &[Rectangle<i32, Physical>],
+    alpha: f32,
 ) -> Result<(), GlesError> {
     let rounded = piece.rounding.is_some();
     if let Some(uniforms) = piece.rounding {
@@ -26,7 +26,7 @@ pub fn paint(
         &piece.clip,
         opaque,
         Transform::Normal,
-        1.0,
+        alpha,
     );
     if rounded {
         frame.clear_tex_program_override();

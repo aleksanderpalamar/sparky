@@ -34,4 +34,5 @@ pub enum Message {
     Inside,
     Outside,
     Close,
+    Gone,
 }

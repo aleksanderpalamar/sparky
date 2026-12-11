@@ -1,7 +1,6 @@
 use smithay::backend::renderer::element::AsRenderElements;
-use smithay::backend::renderer::element::surface::WaylandSurfaceRenderElement;
 use smithay::backend::renderer::{ImportAll, ImportMem, Renderer, Texture};
-use smithay::desktop::{LayerMap, Window, layer_map_for_output};
+use smithay::desktop::{Window, layer_map_for_output};
 use smithay::output::Output;
 use smithay::utils::{Logical, Point, Scale};
 use smithay::wayland::shell::wlr_layer::Layer as ShellLayer;
@@ -11,6 +10,7 @@ use sparky_tiling::{Placement, Rect};
 use crate::layout::stacking::{Stratum, covers, strata};
 use crate::render::border;
 use crate::render::elements::SparkyElement;
+use crate::render::layers::{Layered, layer_elements};
 use crate::render::lock::lock_elements;
 use crate::render::tabs::tab_elements;
 use crate::render::wallpaper::wallpaper_element;
@@ -66,7 +66,12 @@ where
                 continue;
             }
         };
-        elements.extend(layer_elements(&map, renderer, shell, &target));
+        let layered = Layered {
+            map: &map,
+            fades: &state.fades,
+            scale: target.scale,
+        };
+        elements.extend(layer_elements(&layered, renderer, shell));
     }
     elements.extend(wallpaper_element(state, renderer, output, geometry.size));
     elements
@@ -147,35 +152,6 @@ where
         target.scale,
         1.0,
     )
-}
-
-fn layer_elements<R>(
-    map: &LayerMap,
-    renderer: &mut R,
-    layer: ShellLayer,
-    target: &Target,
-) -> Vec<SparkyElement<R>>
-where
-    R: Renderer + ImportAll + ImportMem,
-    R::TextureId: Clone + Texture + Send + 'static,
-{
-    map.layers_on(layer)
-        .rev()
-        .filter_map(|surface| {
-            map.layer_geometry(surface)
-                .map(|geometry| (surface, geometry.loc))
-        })
-        .flat_map(|(surface, location)| {
-            AsRenderElements::<R>::render_elements::<WaylandSurfaceRenderElement<R>>(
-                surface,
-                renderer,
-                location.to_physical_precise_round(target.scale),
-                target.scale,
-                1.0,
-            )
-        })
-        .map(SparkyElement::Surface)
-        .collect()
 }
 
 fn relative(frame: Rect, origin: Point<i32, Logical>) -> Rect {

@@ -21,6 +21,7 @@ pub enum Request {
     Windows,
     WatchWindows,
     Glass { namespace: String, area: GlassArea },
+    Closing { namespace: String },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

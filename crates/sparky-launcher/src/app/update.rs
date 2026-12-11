@@ -5,6 +5,7 @@ use sparky_ui::prompt;
 
 use crate::adapters::launch::launch;
 use crate::app::editing::Focus;
+use crate::app::leaving::leave;
 use crate::app::message::Message;
 use crate::app::navigation::Scroll;
 use crate::app::pictures;
@@ -19,6 +20,12 @@ pub const APPS: &str = "apps";
 pub const MENU: &str = "menu";
 
 pub fn update(launcher: &mut Launcher, message: Message) -> Task<Message> {
+    if let Message::Gone = message {
+        return iced::exit();
+    }
+    if launcher.leaving {
+        return Task::none();
+    }
     let closed = launcher.overlay == Overlay::Closed;
     match message {
         Message::Palette(palette) => launcher.skin = Skin::new(palette),
@@ -44,10 +51,13 @@ pub fn update(launcher: &mut Launcher, message: Message) -> Task<Message> {
         Message::ConfirmName => return edited(launcher, Launcher::confirm_name),
         Message::Dismiss => return focus(launcher.dismiss()),
         Message::Submit => return submit(launcher),
-        Message::Pick(index) if closed => return start(launcher.pick(index)),
+        Message::Pick(index) if closed => {
+            let picked = launcher.pick(index);
+            return start(launcher, picked);
+        }
         Message::Inside => {}
-        Message::Outside => return iced::exit(),
-        Message::Close if closed => return iced::exit(),
+        Message::Outside => return leave(launcher),
+        Message::Close if closed => return leave(launcher),
         Message::Close => return focus(launcher.dismiss()),
         _ => {}
     }
@@ -70,7 +80,10 @@ fn moved(launcher: &mut Launcher, step: Move) -> Task<Message> {
 
 fn submit(launcher: &mut Launcher) -> Task<Message> {
     match &launcher.overlay {
-        Overlay::Closed => start(launcher.chosen()),
+        Overlay::Closed => {
+            let chosen = launcher.chosen();
+            start(launcher, chosen)
+        }
         Overlay::Menu(menu) => {
             let cursor = menu.cursor;
             edited(launcher, |launcher| launcher.choose(cursor))
@@ -104,12 +117,12 @@ fn focus(target: Focus) -> Task<Message> {
     }
 }
 
-fn start(app: Option<App>) -> Task<Message> {
+fn start(launcher: &mut Launcher, app: Option<App>) -> Task<Message> {
     let Some(app) = app else {
         return Task::none();
     };
     if let Err(error) = launch(&app) {
         eprintln!("sparky-launcher: não deu para abrir {}: {error}", app.name);
     }
-    iced::exit()
+    leave(launcher)
 }

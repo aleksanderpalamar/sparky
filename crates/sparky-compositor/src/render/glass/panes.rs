@@ -7,6 +7,7 @@ use smithay::wayland::seat::WaylandFocus;
 use sparky_ipc::GlassArea;
 
 use super::area::{extent, radius, rects};
+use super::fading::faded;
 use super::requested::{self, requested};
 use crate::state::Sparky;
 use crate::windows::traits::traits_of;
@@ -30,6 +31,7 @@ pub struct Pane {
     pub surface: WlSurface,
     pub region: Vec<Rectangle<i32, Logical>>,
     pub radius: i32,
+    pub alpha: f32,
 }
 
 pub fn panes(state: &Sparky, output: &Output) -> Vec<Pane> {
@@ -52,6 +54,7 @@ pub fn panes(state: &Sparky, output: &Output) -> Vec<Pane> {
 
 fn layers(state: &Sparky, output: &Output) -> Vec<Pane> {
     let map = layer_map_for_output(output);
+    let now = std::time::Instant::now();
     map.layers()
         .filter_map(|layer| Some((layer, map.layer_geometry(layer)?)))
         .flat_map(|(layer, geometry)| {
@@ -59,6 +62,11 @@ fn layers(state: &Sparky, output: &Output) -> Vec<Pane> {
             let own = asked(surface, geometry.loc).or_else(|| {
                 let area = state.glass.of(layer.namespace())?;
                 pane(surface.clone(), &area, geometry)
+            });
+            let look = state.fades.look(layer.namespace(), now);
+            let own = own.map(|pane| match look {
+                Some(look) => faded(pane, look, geometry),
+                None => pane,
             });
             let popups = popups(surface, geometry.loc, owner(layer.namespace()));
             own.into_iter().chain(popups)
@@ -123,6 +131,7 @@ fn asked(surface: &WlSurface, origin: Point<i32, Logical>) -> Option<Pane> {
         surface: surface.clone(),
         region,
         radius: 0,
+        alpha: 1.0,
     })
 }
 
@@ -132,5 +141,6 @@ fn pane(surface: WlSurface, area: &GlassArea, geometry: Rectangle<i32, Logical>)
         surface,
         region,
         radius: radius(area),
+        alpha: 1.0,
     })
 }

@@ -26,6 +26,7 @@ pub struct Launcher {
     pub library: Library,
     pub overlay: Overlay,
     pub pointer: (f32, f32),
+    pub leaving: bool,
     store: Box<dyn LibraryStore>,
 }
 
@@ -48,6 +49,7 @@ impl Launcher {
             library,
             overlay: Overlay::Closed,
             pointer: (0.0, 0.0),
+            leaving: false,
             store,
         }
     }

@@ -13,6 +13,9 @@ mod clip;
 mod clip_tests;
 pub mod compose;
 pub mod element;
+mod fading;
+#[cfg(test)]
+mod fading_tests;
 mod paint;
 pub mod panes;
 mod passes;

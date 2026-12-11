@@ -180,3 +180,18 @@ fn arrastar_arquivos_leva_a_lista_de_uris() {
     );
     assert_eq!(serde_json::from_str::<Request>(&json).ok(), Some(request));
 }
+
+#[test]
+fn o_aviso_de_fechamento_viaja_com_o_namespace() {
+    let pedido = Request::Closing {
+        namespace: "sparky-launcher".to_owned(),
+    };
+    let Ok(linha) = crate::codec::encode(&pedido) else {
+        panic!("deveria serializar");
+    };
+    assert_eq!(
+        linha.trim_end(),
+        r#"{"request":"closing","namespace":"sparky-launcher"}"#
+    );
+    assert_eq!(crate::codec::decode::<Request>(&linha).ok(), Some(pedido));
+}
