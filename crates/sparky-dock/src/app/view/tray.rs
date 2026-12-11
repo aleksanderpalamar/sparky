@@ -1,6 +1,6 @@
 use iced::alignment::{Horizontal, Vertical};
-use iced::widget::{Space, button, column, container, mouse_area, row, stack, text};
-use iced::{Element, Length, mouse};
+use iced::widget::{Space, button, column, container, float, mouse_area, row, stack, text};
+use iced::{Element, Length, Vector, mouse};
 use sparky_theme::Skin;
 
 use super::picture::picture;
@@ -14,6 +14,7 @@ use crate::domain::layout::{DIVIDER, INSET_X, INSET_Y, LEADING, Layout, MARK, MA
 use crate::domain::presence::{Presence, presence};
 
 const DRAGGED: f32 = 0.45;
+const BOUNCE: f32 = 0.5;
 
 pub fn tray(dock: &Dock) -> Element<'_, Message> {
     let skin = dock.skin;
@@ -80,6 +81,8 @@ fn launcher<'a>(
         .on_press(Message::Press(app.id.clone()))
         .on_right_press(Message::Menu(app.id.clone()))
         .interaction(mouse::Interaction::Pointer);
+    let height = dock.lift(&app.id) * layout.slot * BOUNCE;
+    let tile = float(tile).translate(move |_, _| Vector::new(0.0, -height));
     column![tile, mark(skin, presence(app, &dock.windows))]
         .spacing(MARK_GAP)
         .align_x(Horizontal::Center)

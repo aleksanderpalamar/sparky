@@ -5,6 +5,7 @@ use sparky_launcher::app::pictures::Shown;
 use sparky_theme::Skin;
 
 use crate::domain::app::App;
+use crate::domain::bounce::Hop;
 use crate::domain::drag::Drag;
 use crate::domain::fit::{capacity, fitted};
 use crate::domain::layout::{Geometry, Layout, Visibility};
@@ -40,12 +41,13 @@ pub struct Dock {
     pub zoom: Vec<Ease>,
     pub slide: Ease,
     pub clock: Option<std::time::Instant>,
+    pub hops: Vec<Hop>,
     pub accepting: Option<Rect>,
     pub glass: Option<sparky_ipc::GlassArea>,
     pub output: Option<u32>,
     pub displaced: bool,
     store: Box<dyn PinnedStore>,
-    starter: Box<dyn Starter>,
+    pub(super) starter: Box<dyn Starter>,
     board: Box<dyn GlassBoard>,
     pub painter: std::sync::Arc<dyn Painter>,
     pub launcher: String,
@@ -78,6 +80,7 @@ impl Dock {
             zoom: Vec::new(),
             slide: Ease::at(0.0),
             clock: None,
+            hops: Vec::new(),
             accepting: None,
             glass: None,
             output: None,
@@ -151,16 +154,6 @@ impl Dock {
         self.menu = None;
         if let Err(error) = self.starter.start(&launch(&self.launcher)) {
             eprintln!("sparky-dock: não abriu o lançador: {error}");
-        }
-    }
-
-    pub fn start(&self, id: &str) {
-        let Some(app) = self.apps.iter().find(|app| app.id == id) else {
-            eprintln!("sparky-dock: {id} não está instalado");
-            return;
-        };
-        if let Err(error) = self.starter.start(&app.launch) {
-            eprintln!("sparky-dock: não abriu {}: {error}", app.name);
         }
     }
 

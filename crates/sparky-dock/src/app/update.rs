@@ -25,7 +25,10 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
             return load_icons(dock);
         }
         Message::Icons(icons) => dock.icons = icons,
-        Message::Windows(windows) => dock.windows = windows,
+        Message::Windows(windows) => {
+            dock.windows = windows;
+            animate::land(dock);
+        }
         Message::Palette(palette) => {
             if repaint(dock, palette) {
                 return load_icons(dock);
