@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use sparky_tiling::{Placement, WorkspaceId};
 
-use super::slide::{Offsets, Slide};
+use super::slide::{Slide, gap};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Shown {
@@ -13,10 +13,16 @@ pub struct Shown {
     pub placements: Vec<Placement>,
 }
 
+#[derive(Debug, PartialEq)]
+pub struct Frame<'a> {
+    pub arriving: i32,
+    pub departing: Vec<(i32, &'a [Placement])>,
+}
+
 #[derive(Debug)]
 struct Moving {
     slide: Slide,
-    leaving: Vec<Placement>,
+    groups: Vec<(i32, Vec<Placement>)>,
 }
 
 #[derive(Debug, Default)]
@@ -36,9 +42,20 @@ impl Slides {
         }
     }
 
-    pub fn on(&self, output: &str, now: Instant) -> Option<(Offsets, &[Placement])> {
+    pub fn on(&self, output: &str, now: Instant) -> Option<Frame<'_>> {
         let moving = self.moving.get(output)?;
-        (!moving.slide.done(now)).then(|| (moving.slide.offsets(now), moving.leaving.as_slice()))
+        if moving.slide.done(now) {
+            return None;
+        }
+        let offsets = moving.slide.offsets(now);
+        Some(Frame {
+            arriving: offsets.arriving,
+            departing: moving
+                .groups
+                .iter()
+                .map(|(gap, placements)| (offsets.leaving + gap, placements.as_slice()))
+                .collect(),
+        })
     }
 
     pub fn animating(&self, now: Instant) -> bool {
@@ -50,20 +67,40 @@ impl Slides {
         if before.workspace == current.workspace {
             return None;
         }
-        let stays = |placement: &&Placement| {
-            current
+        let (from, to, width) = (before.workspace, current.workspace, current.width);
+        let gap = gap(from, to, width);
+        let frame = self.on(&current.output, now);
+        let slide = match &frame {
+            Some(frame) => Slide::starting_at(from, to, width, frame.arriving - gap, now),
+            None => Slide::new(from, to, width, now),
+        };
+        let trailing = frame
+            .into_iter()
+            .flat_map(|frame| {
+                let here = frame.arriving;
+                frame
+                    .departing
+                    .into_iter()
+                    .map(move |(offset, placements)| (offset - here, placements.to_vec()))
+            })
+            .filter(|(trail, _)| *trail != -gap);
+        let groups = std::iter::once((0, before.placements.clone()))
+            .chain(trailing)
+            .map(|(gap, placements)| (gap, gone(placements, current)))
+            .filter(|(_, placements)| !placements.is_empty())
+            .collect();
+        Some(Moving { slide, groups })
+    }
+}
+
+fn gone(placements: Vec<Placement>, current: &Shown) -> Vec<Placement> {
+    placements
+        .into_iter()
+        .filter(|placement| {
+            !current
                 .placements
                 .iter()
                 .any(|kept| kept.window == placement.window)
-        };
-        Some(Moving {
-            slide: Slide::new(before.workspace, current.workspace, current.width, now),
-            leaving: before
-                .placements
-                .iter()
-                .filter(|p| !stays(p))
-                .copied()
-                .collect(),
         })
-    }
+        .collect()
 }

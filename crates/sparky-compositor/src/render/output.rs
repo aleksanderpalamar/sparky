@@ -6,7 +6,7 @@ use smithay::wayland::shell::wlr_layer::Layer as ShellLayer;
 use sparky_tiling::Placement;
 use sparky_tiling::workspace_groups::Tabs;
 
-use crate::layout::stacking::{Stratum, covers, strata};
+use crate::layout::stacking::{Stratum, stacked, strata};
 use crate::render::elements::SparkyElement;
 use crate::render::layers::{Layered, layer_elements};
 use crate::render::lock::lock_elements;
@@ -35,10 +35,7 @@ where
     }
     let placements = placements_on(state, &output.name());
     let bars = tabs_on(state, &output.name());
-    let (above, below): (Vec<&Placement>, Vec<&Placement>) = placements
-        .iter()
-        .rev()
-        .partition(|placement| covers(placement));
+    let (above, below) = stacked(&placements);
     let map = layer_map_for_output(output);
     let mut elements = Vec::new();
     for stratum in strata(state.stacking.cover(&output.name())) {

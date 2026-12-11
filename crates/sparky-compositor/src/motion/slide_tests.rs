@@ -65,3 +65,23 @@ fn termina_em_um_quarto_de_segundo() {
     assert!(!slide.done(at(start, 0.9)));
     assert!(slide.done(at(start, 1.0)));
 }
+
+#[test]
+fn pode_comecar_de_uma_posicao_ja_deslocada() {
+    let start = Instant::now();
+    let slide = Slide::starting_at(WorkspaceId(2), WorkspaceId(3), 1000, 1500, start);
+    assert_eq!(
+        slide.offsets(start),
+        Offsets {
+            leaving: 500,
+            arriving: 1500
+        }
+    );
+    assert_eq!(
+        slide.offsets(at(start, 1.0)),
+        Offsets {
+            leaving: -1000,
+            arriving: 0
+        }
+    );
+}

@@ -14,24 +14,37 @@ pub struct Offsets {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Slide {
-    travel: i32,
+    gap: i32,
+    start: i32,
     started: Instant,
 }
 
 impl Slide {
     pub fn new(from: WorkspaceId, to: WorkspaceId, width: i32, started: Instant) -> Self {
-        let travel = match to.0 > from.0 {
-            true => -width,
-            false => width,
-        };
-        Self { travel, started }
+        let gap = gap(from, to, width);
+        Self::starting_at(from, to, width, -gap, started)
+    }
+
+    pub fn starting_at(
+        from: WorkspaceId,
+        to: WorkspaceId,
+        width: i32,
+        start: i32,
+        started: Instant,
+    ) -> Self {
+        Self {
+            gap: gap(from, to, width),
+            start,
+            started,
+        }
     }
 
     pub fn offsets(&self, now: Instant) -> Offsets {
-        let moved = (self.travel as f32 * ease(self.progress(now))).round() as i32;
+        let left = 1.0 - ease(self.progress(now));
+        let arriving = (self.start as f32 * left).round() as i32;
         Offsets {
-            leaving: moved,
-            arriving: moved - self.travel,
+            leaving: arriving + self.gap,
+            arriving,
         }
     }
 
@@ -42,5 +55,12 @@ impl Slide {
     fn progress(&self, now: Instant) -> f32 {
         let elapsed = now.saturating_duration_since(self.started).as_secs_f32();
         (elapsed / DURATION.as_secs_f32()).clamp(0.0, 1.0)
+    }
+}
+
+pub fn gap(from: WorkspaceId, to: WorkspaceId, width: i32) -> i32 {
+    match to.0 > from.0 {
+        true => -width,
+        false => width,
     }
 }

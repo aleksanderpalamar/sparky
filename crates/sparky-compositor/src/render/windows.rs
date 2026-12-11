@@ -7,6 +7,7 @@ use smithay::utils::{Logical, Point, Scale};
 use sparky_tiling::workspace_groups::Tabs;
 use sparky_tiling::{Placement, Rect};
 
+use crate::layout::stacking::stacked;
 use crate::render::border;
 use crate::render::elements::SparkyElement;
 use crate::render::tabs::tab_elements;
@@ -43,17 +44,18 @@ where
     R: Renderer + ImportAll + ImportMem,
     R::TextureId: Clone + Texture + Send + 'static,
 {
-    let slide = state
-        .slides
-        .on(output, Instant::now())
-        .map(|(offsets, leaving)| (offsets, leaving.to_vec()));
-    let arriving = target.shifted(slide.as_ref().map_or(0, |(offsets, _)| offsets.arriving));
+    let (arriving, departing) = match state.slides.on(output, Instant::now()) {
+        Some(frame) => (frame.arriving, owned(frame.departing)),
+        None => (0, Vec::new()),
+    };
+    let arriving = target.shifted(arriving);
     let mut elements = windows(state, renderer, shown.above, shown.bars, &arriving);
     elements.extend(windows(state, renderer, shown.below, shown.bars, &arriving));
-    if let Some((offsets, leaving)) = slide {
-        let leaving: Vec<&Placement> = leaving.iter().collect();
-        let away = target.shifted(offsets.leaving);
-        elements.extend(windows(state, renderer, &leaving, &[], &away));
+    for (offset, placements) in departing {
+        let away = target.shifted(offset);
+        let (above, below) = stacked(&placements);
+        elements.extend(windows(state, renderer, &above, &[], &away));
+        elements.extend(windows(state, renderer, &below, &[], &away));
     }
     elements
 }
@@ -139,4 +141,11 @@ fn relative(frame: Rect, origin: Point<i32, Logical>) -> Rect {
         frame.width,
         frame.height,
     )
+}
+
+fn owned(departing: Vec<(i32, &[Placement])>) -> Vec<(i32, Vec<Placement>)> {
+    departing
+        .into_iter()
+        .map(|(offset, placements)| (offset, placements.to_vec()))
+        .collect()
 }

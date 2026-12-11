@@ -11,8 +11,8 @@ use crate::state::Sparky;
 use crate::windows::traits::traits_of;
 
 pub fn windows(state: &Sparky, output: &Output, origin: Point<i32, Logical>) -> Vec<Pane> {
-    let slide = state.slides.on(&output.name(), Instant::now());
-    let arriving = slide.map_or(0, |(offsets, _)| offsets.arriving);
+    let frame = state.slides.on(&output.name(), Instant::now());
+    let arriving = frame.as_ref().map_or(0, |frame| frame.arriving);
     let mut found: Vec<Pane> = state
         .windows
         .iter()
@@ -20,14 +20,15 @@ pub fn windows(state: &Sparky, output: &Output, origin: Point<i32, Logical>) -> 
         .filter_map(|(_, window)| Some((window, state.space.element_location(window)?)))
         .flat_map(|(window, location)| at(window, location - origin + beside(arriving)))
         .collect();
-    let Some((offsets, leaving)) = slide else {
-        return found;
-    };
-    for placement in leaving {
+    let departing = frame.map(|frame| frame.departing).unwrap_or_default();
+    let placed = departing.into_iter().flat_map(|(offset, placements)| {
+        placements.iter().map(move |placement| (offset, placement))
+    });
+    for (offset, placement) in placed {
         let Some(window) = state.windows.get(placement.window) else {
             continue;
         };
-        let location = state.content_origin(placement) - origin + beside(offsets.leaving);
+        let location = state.content_origin(placement) - origin + beside(offset);
         found.extend(at(window, location));
     }
     found
