@@ -4,6 +4,7 @@ use super::state::Dock;
 use crate::domain::layout::{Visibility, slots};
 use crate::domain::magnify::targets;
 use crate::domain::motion::Ease;
+use crate::domain::presence::{Presence, presence};
 
 const ZOOM_PACE: f32 = 0.06;
 const SLIDE_PACE: f32 = 0.08;
@@ -29,7 +30,33 @@ pub fn aim(dock: &mut Dock) {
 }
 
 pub fn animating(dock: &Dock) -> bool {
-    !dock.slide.settled() || dock.zoom.iter().any(|ease| !ease.settled())
+    !dock.slide.settled() || dock.zoom.iter().any(|ease| !ease.settled()) || !dock.hops.is_empty()
+}
+
+pub fn land(dock: &mut Dock) {
+    let now = dock.clock.unwrap_or_else(Instant::now);
+    let windows = &dock.windows;
+    let apps = &dock.apps;
+    for hop in &mut dock.hops {
+        let shown = apps
+            .iter()
+            .find(|app| app.id == hop.id)
+            .is_some_and(|app| presence(app, windows) != Presence::Closed);
+        if shown {
+            hop.bounce.land(hop.elapsed(now));
+        }
+    }
+}
+
+fn hop(dock: &mut Dock, now: Instant) {
+    dock.hops
+        .retain_mut(|hop| match hop.bounce.lift(hop.elapsed(now)) {
+            Some(lift) => {
+                hop.lift = lift;
+                true
+            }
+            None => false,
+        });
 }
 
 pub fn advance(dock: &mut Dock, now: Instant) {
@@ -41,6 +68,7 @@ pub fn advance(dock: &mut Dock, now: Instant) {
     for ease in &mut dock.zoom {
         ease.step(elapsed, ZOOM_PACE);
     }
+    hop(dock, now);
     dock.clock = animating(dock).then_some(now);
 }
 

@@ -1,25 +1,18 @@
-use smithay::backend::renderer::element::AsRenderElements;
-use smithay::backend::renderer::element::surface::WaylandSurfaceRenderElement;
 use smithay::backend::renderer::{ImportAll, ImportMem, Renderer, Texture};
-use smithay::desktop::{LayerMap, Window, layer_map_for_output};
+use smithay::desktop::layer_map_for_output;
 use smithay::output::Output;
-use smithay::utils::{Logical, Point, Scale};
+use smithay::utils::Scale;
 use smithay::wayland::shell::wlr_layer::Layer as ShellLayer;
+use sparky_tiling::Placement;
 use sparky_tiling::workspace_groups::Tabs;
-use sparky_tiling::{Placement, Rect};
 
-use crate::layout::stacking::{Stratum, covers, strata};
-use crate::render::border;
+use crate::layout::stacking::{Stratum, stacked, strata};
 use crate::render::elements::SparkyElement;
+use crate::render::layers::{Layered, layer_elements};
 use crate::render::lock::lock_elements;
-use crate::render::tabs::tab_elements;
 use crate::render::wallpaper::wallpaper_element;
+use crate::render::windows::{Shown, Target, sliding, surface};
 use crate::state::Sparky;
-
-struct Target {
-    origin: Point<i32, Logical>,
-    scale: Scale<f64>,
-}
 
 pub fn output_elements<R>(
     state: &mut Sparky,
@@ -42,10 +35,7 @@ where
     }
     let placements = placements_on(state, &output.name());
     let bars = tabs_on(state, &output.name());
-    let (above, below): (Vec<&Placement>, Vec<&Placement>) = placements
-        .iter()
-        .rev()
-        .partition(|placement| covers(placement));
+    let (above, below) = stacked(&placements);
     let map = layer_map_for_output(output);
     let mut elements = Vec::new();
     for stratum in strata(state.stacking.cover(&output.name())) {
@@ -61,12 +51,21 @@ where
                 continue;
             }
             Stratum::Windows => {
-                elements.extend(windows(state, renderer, &above, &bars, &target));
-                elements.extend(windows(state, renderer, &below, &bars, &target));
+                let shown = Shown {
+                    above: &above,
+                    below: &below,
+                    bars: &bars,
+                };
+                elements.extend(sliding(state, renderer, &output.name(), shown, &target));
                 continue;
             }
         };
-        elements.extend(layer_elements(&map, renderer, shell, &target));
+        let layered = Layered {
+            map: &map,
+            fades: &state.fades,
+            scale: target.scale,
+        };
+        elements.extend(layer_elements(&layered, renderer, shell));
     }
     elements.extend(wallpaper_element(state, renderer, output, geometry.size));
     elements
@@ -90,99 +89,4 @@ fn tabs_on(state: &Sparky, output: &str) -> Vec<Tabs> {
         .find(|(name, _)| name == output)
         .map(|(_, tabs)| tabs)
         .unwrap_or_default()
-}
-
-fn windows<R>(
-    state: &mut Sparky,
-    renderer: &mut R,
-    placements: &[&Placement],
-    bars: &[Tabs],
-    target: &Target,
-) -> Vec<SparkyElement<R>>
-where
-    R: Renderer + ImportAll + ImportMem,
-    R::TextureId: Clone + Texture + Send + 'static,
-{
-    let mut elements = Vec::new();
-    for placement in placements {
-        let Some(window) = state.windows.get(placement.window).cloned() else {
-            continue;
-        };
-        elements.extend(surface(&state.space, &window, renderer, target));
-        let width = border::border_width(placement, state.border());
-        let frame = relative(placement.frame, target.origin);
-        let color = state.colors.for_focus(placement.focused);
-        let edges = state
-            .frames
-            .elements(placement.window, frame, width, color, target.scale);
-        elements.extend(edges.into_iter().map(SparkyElement::Solid));
-        let bar = bars
-            .iter()
-            .find(|bar| bar.members.get(bar.active) == Some(&placement.window));
-        if let Some(bar) = bar {
-            let area = relative(bar.frame, target.origin);
-            elements.extend(tab_elements(state, renderer, bar, area, target.scale));
-        }
-    }
-    elements
-}
-
-fn surface<R>(
-    space: &smithay::desktop::Space<Window>,
-    window: &Window,
-    renderer: &mut R,
-    target: &Target,
-) -> Vec<SparkyElement<R>>
-where
-    R: Renderer + ImportAll + ImportMem,
-    R::TextureId: Clone + Texture + Send + 'static,
-{
-    let Some(location) = space.element_location(window) else {
-        return Vec::new();
-    };
-    let origin = location - window.geometry().loc - target.origin;
-    window.render_elements(
-        renderer,
-        origin.to_physical_precise_round(target.scale),
-        target.scale,
-        1.0,
-    )
-}
-
-fn layer_elements<R>(
-    map: &LayerMap,
-    renderer: &mut R,
-    layer: ShellLayer,
-    target: &Target,
-) -> Vec<SparkyElement<R>>
-where
-    R: Renderer + ImportAll + ImportMem,
-    R::TextureId: Clone + Texture + Send + 'static,
-{
-    map.layers_on(layer)
-        .rev()
-        .filter_map(|surface| {
-            map.layer_geometry(surface)
-                .map(|geometry| (surface, geometry.loc))
-        })
-        .flat_map(|(surface, location)| {
-            AsRenderElements::<R>::render_elements::<WaylandSurfaceRenderElement<R>>(
-                surface,
-                renderer,
-                location.to_physical_precise_round(target.scale),
-                target.scale,
-                1.0,
-            )
-        })
-        .map(SparkyElement::Surface)
-        .collect()
-}
-
-fn relative(frame: Rect, origin: Point<i32, Logical>) -> Rect {
-    Rect::new(
-        frame.x - origin.x,
-        frame.y - origin.y,
-        frame.width,
-        frame.height,
-    )
 }

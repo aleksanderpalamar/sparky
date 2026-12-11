@@ -1,6 +1,8 @@
 mod animate;
 mod artwork;
 #[cfg(test)]
+mod bounce_tests;
+#[cfg(test)]
 mod closed_tests;
 mod contact;
 #[cfg(test)]
@@ -16,6 +18,7 @@ mod lost;
 pub mod message;
 #[cfg(test)]
 mod opener_tests;
+mod opening;
 mod pointer;
 #[cfg(test)]
 mod pointer_tests;

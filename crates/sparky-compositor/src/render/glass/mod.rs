@@ -13,6 +13,9 @@ mod clip;
 mod clip_tests;
 pub mod compose;
 pub mod element;
+mod fading;
+#[cfg(test)]
+mod fading_tests;
 mod paint;
 pub mod panes;
 mod passes;
@@ -21,3 +24,4 @@ mod requested;
 mod requested_tests;
 pub mod shaders;
 pub mod state;
+mod window_panes;

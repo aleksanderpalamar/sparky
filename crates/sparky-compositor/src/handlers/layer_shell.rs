@@ -5,6 +5,7 @@ use smithay::wayland::shell::wlr_layer::{
     Layer, LayerSurface as WlrLayerSurface, WlrLayerShellHandler, WlrLayerShellState,
 };
 
+use crate::motion::fade::Way;
 use crate::state::Sparky;
 
 impl WlrLayerShellHandler for Sparky {
@@ -27,6 +28,8 @@ impl WlrLayerShellHandler for Sparky {
             surface.send_close();
             return;
         };
+        self.fades
+            .begin(&namespace, Way::In, std::time::Instant::now());
         let mut map = layer_map_for_output(&output);
         if let Err(error) = map.map_layer(&LayerSurface::new(surface, namespace)) {
             tracing::warn!("camada recusada: {error}");
@@ -42,6 +45,7 @@ impl WlrLayerShellHandler for Sparky {
                 .find(|layer| layer.layer_surface() == &surface)
                 .cloned();
             if let Some(layer) = found {
+                self.fades.forget(layer.namespace());
                 map.unmap_layer(&layer);
             }
         }

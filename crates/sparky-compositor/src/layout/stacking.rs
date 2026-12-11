@@ -66,6 +66,13 @@ pub fn covers(placement: &Placement) -> bool {
     placement.layer == Layer::Fullscreen(Fullscreen::Monitor)
 }
 
+pub fn stacked(placements: &[Placement]) -> (Vec<&Placement>, Vec<&Placement>) {
+    placements
+        .iter()
+        .rev()
+        .partition(|placement| covers(placement))
+}
+
 #[cfg(test)]
 #[path = "stacking_tests.rs"]
 mod tests;

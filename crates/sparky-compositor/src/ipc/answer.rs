@@ -36,6 +36,15 @@ impl Sparky {
                 self.needs_render |= self.glass.set(namespace, area);
                 Reply::Done
             }
+            Request::Closing { namespace } => {
+                self.fades.begin(
+                    &namespace,
+                    crate::motion::fade::Way::Out,
+                    std::time::Instant::now(),
+                );
+                self.needs_render = true;
+                Reply::Done
+            }
             Request::Info => Reply::Info {
                 info: self.session_info(),
             },

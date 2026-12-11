@@ -1,5 +1,6 @@
 pub mod editing;
 pub mod keys;
+pub mod leaving;
 pub mod message;
 pub mod navigation;
 pub mod pictures;
@@ -11,6 +12,8 @@ pub mod view;
 mod editing_tests;
 #[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod leaving_tests;
 #[cfg(test)]
 mod menu_tests;
 #[cfg(test)]
@@ -42,7 +45,7 @@ use crate::domain::system::entries;
 pub fn run(mode: Mode) -> Result<(), iced_layershell::Error> {
     match socket_from_env(mode).map(|path| claim(&path)) {
         Some(Ok(Claim::Signalled)) => return Ok(()),
-        Some(Ok(Claim::Owner(instance))) => close_on_request(instance),
+        Some(Ok(Claim::Owner(instance))) => close_on_request(instance, mode.namespace()),
         Some(Err(error)) => {
             eprintln!("sparky-launcher: não deu para controlar a abertura única: {error}")
         }
@@ -76,9 +79,11 @@ pub fn run(mode: Mode) -> Result<(), iced_layershell::Error> {
         .run()
 }
 
-fn close_on_request(instance: Instance) {
+fn close_on_request(instance: Instance, namespace: &'static str) {
     std::thread::spawn(move || {
         if instance.wait().is_ok() {
+            crate::adapters::glass::closing(namespace);
+            std::thread::sleep(crate::app::leaving::LEAVE);
             std::process::exit(0);
         }
     });

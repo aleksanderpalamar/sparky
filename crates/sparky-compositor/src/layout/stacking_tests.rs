@@ -60,3 +60,23 @@ fn saida_da_tela_cheia_descobre_o_monitor() {
     stacking.refresh(&[("A".to_string(), vec![placement(Layer::Tiled)])]);
     assert_eq!(stacking.cover("A"), Cover::Open);
 }
+
+#[test]
+fn empilha_de_frente_para_tras_com_a_tela_cheia_por_cima() {
+    let tiled = Placement {
+        window: WindowId(1),
+        ..placement(Layer::Tiled)
+    };
+    let floating = Placement {
+        window: WindowId(2),
+        ..placement(Layer::Floating)
+    };
+    let full = Placement {
+        window: WindowId(3),
+        ..placement(Layer::Fullscreen(Fullscreen::Monitor))
+    };
+    let all = [tiled, floating, full];
+    let (above, below) = super::stacked(&all);
+    assert_eq!(above, vec![&full]);
+    assert_eq!(below, vec![&floating, &tiled]);
+}

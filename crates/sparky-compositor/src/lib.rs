@@ -18,6 +18,7 @@ pub mod ipc;
 pub mod layout;
 pub mod lock;
 mod logging;
+pub mod motion;
 pub mod popup_grab;
 #[cfg(test)]
 mod popup_grab_tests;

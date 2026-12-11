@@ -1,6 +1,9 @@
 pub mod app;
 #[cfg(test)]
 mod app_tests;
+pub mod bounce;
+#[cfg(test)]
+mod bounce_tests;
 pub mod drag;
 #[cfg(test)]
 mod drag_tests;

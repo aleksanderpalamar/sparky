@@ -63,6 +63,8 @@ pub struct Sparky {
     pub dmabuf_global: Option<DmabufGlobal>,
     pub needs_render: bool,
     pub glass: crate::render::glass::areas::Areas,
+    pub fades: crate::motion::fades::Fades,
+    pub slides: crate::motion::slides::Slides,
     pub stacking: crate::layout::stacking::Stacking,
     pub pointer_stale: bool,
     pub xwm: Option<X11Wm>,
@@ -136,6 +138,8 @@ impl Sparky {
             dmabuf_global: None,
             needs_render: true,
             glass: Default::default(),
+            fades: Default::default(),
+            slides: Default::default(),
             stacking: Default::default(),
             pointer_stale: false,
             xwm: None,
@@ -155,6 +159,8 @@ impl Sparky {
         if std::mem::take(&mut self.pointer_stale) {
             self.refresh_pointer();
         }
+        let now = std::time::Instant::now();
+        self.needs_render |= self.fades.animating(now) || self.slides.animating(now);
         if std::mem::take(&mut self.needs_render) {
             self.image_capture.generation = self.image_capture.generation.wrapping_add(1);
             self.render_pending();
