@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use std::path::PathBuf;
 
-use sparky_config::{Bind, Config, Editor, binds, parse};
+use sparky_config::{Config, Editor, parse};
 use sparky_ipc::OutputInfo;
 use sparky_theme::Skin;
 use sparky_ui::notice::Notice;
@@ -133,16 +133,6 @@ impl Settings {
                 &error.to_string(),
             )),
         }
-    }
-
-    pub fn binds(&self) -> Vec<Bind> {
-        let terminal = self
-            .config
-            .apps
-            .terminal
-            .clone()
-            .unwrap_or_else(|| crate::i18n::text("default-terminal"));
-        binds::merged(&self.config, &terminal)
     }
 
     pub fn inform(&mut self, text: impl Into<String>) {
