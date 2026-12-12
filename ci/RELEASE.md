@@ -63,8 +63,9 @@ uma assinatura. O workflow não instala nem inicia o Sparky.
 
 ## Permissões e novas tentativas
 
-Todos os jobs têm somente `contents: read`, exceto o job final de publicação,
-com `contents: write`. Não é necessário cadastrar um PAT ou segredo adicional:
+Todos os jobs têm somente `contents: read`, com duas exceções: o Quality Gate
+reutilizado também recebe `actions: read`, exigido pelo job Segurança, e o job
+final de publicação tem `contents: write`. Não é necessário cadastrar um PAT ou segredo adicional:
 a publicação usa o `GITHUB_TOKEN` fornecido ao job. As Actions oficiais são
 fixadas por SHA e o checkout não persiste credenciais.
 
