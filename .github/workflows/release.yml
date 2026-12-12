@@ -46,6 +46,9 @@ jobs:
   quality:
     name: Validar código da tag
     needs: version
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/quality-gate.yml
 
   portable:
