@@ -110,7 +110,7 @@ fn encerrar_o_servico_desfaz_o_ajuste_ativo() {
         Authority::Adaptive,
         &consumers,
     ));
-    assert!(conductor.release());
+    assert!(conductor.shutdown());
     assert_eq!(
         affinity(&executor),
         Some(Change::Affinity(vec![0, 1, 2, 3]))

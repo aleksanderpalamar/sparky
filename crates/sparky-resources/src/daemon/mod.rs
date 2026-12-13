@@ -9,6 +9,11 @@ mod forgetting_tests;
 pub mod herald;
 #[cfg(test)]
 mod herald_tests;
+pub mod lifetime;
+#[cfg(test)]
+mod lifetime_support;
+#[cfg(test)]
+mod lifetime_tests;
 #[cfg(test)]
 mod missing_metric_tests;
 pub mod notify;
@@ -30,6 +35,7 @@ pub mod service;
 #[cfg(test)]
 mod service_tests;
 pub mod signals;
+mod spending;
 pub mod worker;
 #[cfg(test)]
 mod worker_tests;

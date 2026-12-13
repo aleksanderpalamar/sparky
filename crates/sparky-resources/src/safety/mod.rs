@@ -11,6 +11,8 @@ mod ledger_tests;
 #[cfg(test)]
 mod restore_tests;
 #[cfg(test)]
+mod stale_tests;
+#[cfg(test)]
 mod transient_tests;
 #[cfg(test)]
 mod unreadable_tests;
