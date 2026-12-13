@@ -9,22 +9,19 @@ use super::herald::Herald;
 use super::notify::notify;
 use super::obs_guide::{Guide, Spawn, allowed};
 use super::service::Service;
+use super::spending::Spending;
 use super::worker::Worker;
-use crate::application::budget::{Usage, assess, cpu_percent, usage};
-use crate::application::footprint::{Footprint, memory_limit};
-use crate::application::{Fault, Link, Observer};
+use crate::application::{Budget, Fault, Footprint, Link, Observer};
 use crate::domain::ServiceState;
-use crate::platform::{DesktopNotifier, LinuxFiles, clock_ticks};
-use crate::ports::{Files, Storage};
+use crate::platform::DesktopNotifier;
+use crate::ports::{Executor, Files, Storage};
 use crate::telemetry::cadence::interval;
 
-const BUDGET_WINDOW: Duration = Duration::from_secs(60);
-
-struct Sampler<F, S, L> {
+struct Sampler<F, S, E, L> {
     started: Instant,
     observer: Observer<F>,
     brain: Brain<S>,
-    orchestra: Orchestra<L>,
+    orchestra: Orchestra<E, L>,
     windows: Windows,
     service: Arc<Mutex<Service>>,
     spending: Spending,
@@ -33,10 +30,10 @@ struct Sampler<F, S, L> {
     guide: Guide<Spawn>,
 }
 
-pub fn sample_forever<F, S, L>(
+pub fn sample_forever<F, S, E, L>(
     observer: Observer<F>,
     brain: Brain<S>,
-    orchestra: Orchestra<L>,
+    orchestra: Orchestra<E, L>,
     windows: Windows,
     service: Arc<Mutex<Service>>,
     forgetting: Arc<Forgetting>,
@@ -44,9 +41,11 @@ pub fn sample_forever<F, S, L>(
 where
     F: Files + Send + 'static,
     S: Storage + Send + 'static,
+    E: Executor + Send + 'static,
     L: Storage + Send + 'static,
 {
     lock(&service).learned(brain.validity());
+    let spending = Spending::start(observer.files());
     let sampler = Sampler {
         started: Instant::now(),
         observer,
@@ -54,7 +53,7 @@ where
         orchestra,
         windows,
         service,
-        spending: Spending::start(),
+        spending,
         herald: Herald::new(DesktopNotifier {
             application: crate::i18n::text("notice-app"),
         }),
@@ -68,7 +67,7 @@ fn lock(service: &Mutex<Service>) -> MutexGuard<'_, Service> {
     service.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl<F: Files, S: Storage, L: Storage> Sampler<F, S, L> {
+impl<F: Files, S: Storage, E: Executor, L: Storage> Sampler<F, S, E, L> {
     fn step(&mut self) -> Duration {
         self.forget_if_asked();
         let current = self.windows.snapshot();
@@ -88,11 +87,18 @@ impl<F: Files, S: Storage, L: Storage> Sampler<F, S, L> {
             self.orchestra.protect(service.protected());
             (service.training(), service.state().authority())
         };
-        self.orchestra
-            .tick(&observation, authority, self.started.elapsed().as_secs());
+        self.orchestra.tick(
+            self.observer.files(),
+            &observation,
+            authority,
+            self.started.elapsed().as_secs(),
+        );
         self.publish();
         let active = self.brain.train(training, self.started.elapsed().as_secs());
-        let pause = settle(lock(&self.service), &mut self.spending, &self.brain, active);
+        let spent = self
+            .spending
+            .check(self.observer.files(), observation.activities.is_sensitive());
+        let pause = settle(lock(&self.service), spent, &self.brain, active);
         notify("WATCHDOG=1");
         pause
     }
@@ -129,14 +135,14 @@ impl<F: Files, S: Storage, L: Storage> Sampler<F, S, L> {
 
 fn settle<S: Storage>(
     mut service: MutexGuard<Service>,
-    spending: &mut Spending,
+    spent: Option<(Budget, Footprint)>,
     brain: &Brain<S>,
     active: bool,
 ) -> Duration {
     service.set_training_active(active);
     service.learned(brain.validity());
     service.progressed(brain.progress());
-    if let Some((budget, footprint)) = spending.check(service.activities().is_sensitive()) {
+    if let Some((budget, footprint)) = spent {
         service.spending(budget);
         service.measured(footprint);
     }
@@ -144,44 +150,5 @@ fn settle<S: Storage>(
     match service.state() {
         ServiceState::Degraded => pause * 2,
         _ => pause,
-    }
-}
-
-struct Spending {
-    since: Instant,
-    usage: Option<Usage>,
-    ticks: f64,
-    limit: Option<u64>,
-}
-
-impl Spending {
-    fn start() -> Self {
-        let ticks = clock_ticks();
-        Self {
-            since: Instant::now(),
-            usage: usage(&LinuxFiles, ticks),
-            ticks,
-            limit: memory_limit(&LinuxFiles),
-        }
-    }
-
-    fn check(&mut self, sensitive: bool) -> Option<(crate::application::Budget, Footprint)> {
-        let elapsed = self.since.elapsed();
-        if elapsed < BUDGET_WINDOW {
-            return None;
-        }
-        let now = usage(&LinuxFiles, self.ticks);
-        let seconds = elapsed.as_secs_f64();
-        let result = self.usage.zip(now).map(|(before, after)| {
-            let footprint = Footprint {
-                cpu_percent: cpu_percent(before, after, seconds),
-                rss_kib: after.rss_kib,
-                limit_kib: self.limit,
-            };
-            (assess(before, after, seconds, sensitive), footprint)
-        });
-        self.since = Instant::now();
-        self.usage = now;
-        result
     }
 }

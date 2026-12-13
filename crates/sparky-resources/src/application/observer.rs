@@ -42,6 +42,10 @@ impl<F: Files> Observer<F> {
         self
     }
 
+    pub fn files(&self) -> &F {
+        self.collector.files()
+    }
+
     pub fn observe(&mut self, now: Instant, windows: Option<Vec<Window>>) -> Observation {
         let sample = self.collector.system();
         let features = features(self.previous_cpu, &sample);

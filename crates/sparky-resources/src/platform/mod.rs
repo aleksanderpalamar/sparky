@@ -22,5 +22,3 @@ pub use files::LinuxFiles;
 pub use notifier::DesktopNotifier;
 pub use storage::DiskStorage;
 pub use syscalls::{LinuxPriority, clock_ticks};
-
-pub type SystemExecutor = LinuxExecutor<LinuxFiles, Option<Pkexec<LinuxFiles>>>;

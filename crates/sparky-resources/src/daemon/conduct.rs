@@ -3,19 +3,18 @@ use std::time::Instant;
 use crate::application::Observation;
 use crate::domain::{Activity, Authority};
 use crate::orchestration::{Conductor, Contention, Moment, guarded, protected};
-use crate::platform::{LinuxFiles, SystemExecutor};
-use crate::ports::Storage;
+use crate::ports::{Executor, Files, Storage};
 use crate::telemetry::consumers::Consumers;
 
-pub struct Orchestra<S> {
-    pub conductor: Conductor<SystemExecutor, S>,
+pub struct Orchestra<E, S> {
+    pub conductor: Conductor<E, S>,
     consumers: Consumers,
     chosen: Vec<String>,
     guarded: Vec<String>,
 }
 
-impl<S: Storage> Orchestra<S> {
-    pub fn new(conductor: Conductor<SystemExecutor, S>) -> Self {
+impl<E: Executor, S: Storage> Orchestra<E, S> {
+    pub fn new(conductor: Conductor<E, S>) -> Self {
         Self {
             conductor,
             consumers: Consumers::default(),
@@ -34,7 +33,13 @@ impl<S: Storage> Orchestra<S> {
         &self.guarded
     }
 
-    pub fn tick(&mut self, observation: &Observation, authority: Authority, seconds: u64) {
+    pub fn tick(
+        &mut self,
+        files: &impl Files,
+        observation: &Observation,
+        authority: Authority,
+        seconds: u64,
+    ) {
         let contention = Contention {
             cpu_stall: observation
                 .sample
@@ -58,7 +63,7 @@ impl<S: Storage> Orchestra<S> {
         let processes = observation.processes.as_deref().unwrap_or_default();
         let consumers = match sensitive && contended {
             true => self.consumers.measure(
-                &LinuxFiles,
+                files,
                 &processes
                     .iter()
                     .map(|process| process.pid)

@@ -8,7 +8,7 @@ use crate::ports::{ExecError, Executor, Storage};
 use crate::safety::{Applied, Failure, Outcome, restore};
 
 impl<E: Executor, S: Storage> Conductor<E, S> {
-    pub fn release(&mut self) -> bool {
+    fn release(&mut self) -> bool {
         let Some(active) = self.active.take() else {
             return true;
         };
