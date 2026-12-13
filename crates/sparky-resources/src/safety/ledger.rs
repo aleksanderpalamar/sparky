@@ -9,10 +9,17 @@ enum Reading {
     Unreadable,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OnDisk {
+    Current,
+    Stale,
+}
+
 pub struct Ledger<S> {
     storage: S,
     entries: Vec<Applied>,
     reading: Reading,
+    disk: OnDisk,
 }
 
 impl<S: Storage> Ledger<S> {
@@ -22,6 +29,7 @@ impl<S: Storage> Ledger<S> {
             storage,
             entries,
             reading,
+            disk: OnDisk::Current,
         }
     }
 
@@ -30,7 +38,9 @@ impl<S: Storage> Ledger<S> {
     }
 
     pub fn pending(&self) -> bool {
-        self.reading == Reading::Unreadable || !self.entries.is_empty()
+        self.reading == Reading::Unreadable
+            || self.disk == OnDisk::Stale
+            || !self.entries.is_empty()
     }
 
     pub fn record(&mut self, applied: Applied) -> std::io::Result<()> {
@@ -55,6 +65,9 @@ impl<S: Storage> Ledger<S> {
     pub fn recover(&mut self, executor: &impl Executor) -> Vec<Outcome> {
         if !self.reread() {
             return vec![Outcome::Unconfirmed];
+        }
+        if !self.pending() {
+            return Vec::new();
         }
         let outcomes: Vec<Outcome> = self
             .entries
@@ -94,10 +107,15 @@ impl<S: Storage> Ledger<S> {
         }
     }
 
-    fn save(&self) -> std::io::Result<()> {
+    fn save(&mut self) -> std::io::Result<()> {
         self.writable()?;
         let bytes = serde_json::to_vec(&self.entries).map_err(std::io::Error::other)?;
-        self.storage.save(NAME, &bytes)
+        let saved = self.storage.save(NAME, &bytes);
+        self.disk = match saved {
+            Ok(()) => OnDisk::Current,
+            Err(_) => OnDisk::Stale,
+        };
+        saved
     }
 }
 
