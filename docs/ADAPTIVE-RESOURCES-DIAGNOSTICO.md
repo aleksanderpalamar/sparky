@@ -468,3 +468,23 @@ candidato do 0.32.0-8 que estava no disco:
 
 Nesta janela, quase toda de uso calmo, a rede empata com a estatística em
 todas as rodadas. QG13 segue inconclusivo.
+
+## Validação do treino em fatias
+
+A avaliação do fim da rodada compara até três modelos: o novo, o candidato
+anterior e o ativo. Ela roda na thread da política e do watchdog, então guarda
+onde parou e confere o prazo a cada amostra. A preparação dos dados é feita uma
+vez, no começo da fatia seguinte ao fim do treino.
+
+Medido em 2026-12-14 em release, com 7.200 amostras sintéticas:
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Fatia com a avaliação (p50) | 226 ms | 40,0 ms |
+| Fatia com a avaliação (máximo) | 259 ms | 40,0 ms |
+| Maior atraso do aprendizado num ciclo | 259 ms | 41,4 ms |
+
+Gravar o histórico ou um modelo em disco levou cerca de 5 ms (p50) e no máximo
+31 ms. Essa gravação é feita depois da fatia e fica fora do prazo de 40 ms.
+
+Reprodução: `cargo run -p sparky-resources --release --example slice_cost <pasta vazia>`.

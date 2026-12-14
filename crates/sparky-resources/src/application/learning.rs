@@ -2,15 +2,15 @@ use std::collections::VecDeque;
 use std::time::Instant;
 
 use super::diagnosis::Tally;
-use super::drill::{Division, divide, practise};
-use super::encoding::{Example, Sample, WINDOW, example_at};
+use super::encoding::{Example, Sample, example_at};
 pub use super::plan::{Plan, shape};
+use super::practice::Practice;
 use super::progress::{Outcome, Progress};
-use super::reference::{Base, bases};
-use super::selection::{Judged, best, judge};
-use super::table::Table;
-use super::validation::{Errors, Holdout};
-use crate::neural::{Adam, Hybrid};
+use super::reference::Base;
+use super::review::{Report, Review, Rivals};
+use super::selection::{Judged, judge};
+use super::validation::Errors;
+use crate::neural::Hybrid;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Verdict {
@@ -20,22 +20,17 @@ pub enum Verdict {
     Rejected(Errors, Outcome),
 }
 
-struct Session {
-    model: Hybrid,
-    adam: Adam,
-    rows: Vec<Sample>,
-    table: Table,
-    lessons: Vec<Example>,
-    cursor: usize,
-    epoch: usize,
-    updates: usize,
+enum Stage {
+    Idle,
+    Practising(Box<Practice>),
+    Reviewing(Box<Review>),
 }
 
 pub struct Learner {
     plan: Plan,
     parameters: usize,
     history: VecDeque<Sample>,
-    session: Option<Session>,
+    stage: Stage,
     incumbent: Option<Hybrid>,
     diagnosis: Option<Tally>,
     updates: usize,
@@ -48,7 +43,7 @@ impl Learner {
             plan,
             parameters,
             history: VecDeque::with_capacity(plan.capacity),
-            session: None,
+            stage: Stage::Idle,
             incumbent: None,
             diagnosis: None,
             updates: 0,
@@ -89,7 +84,7 @@ impl Learner {
             collected: self.history.len(),
             needed: self.plan.minimum,
             window: self.plan.capacity,
-            epoch: self.session.as_ref().map_or(0, |session| session.epoch),
+            epoch: self.epoch(),
             epochs: self.plan.epochs,
             parameters: self.parameters,
             ..Progress::default()
@@ -97,43 +92,67 @@ impl Learner {
     }
 
     pub fn step(&mut self, active: Option<&Hybrid>, deadline: Instant) -> Verdict {
-        if self.session.is_none() && self.history.len() < self.plan.minimum {
-            return Verdict::Waiting;
-        }
-        let plan = self.plan;
-        let session = self
-            .session
-            .get_or_insert_with(|| start(plan, &self.history, self.incumbent.as_ref().or(active)));
-        let Division { split, last } = divide(session.rows.len());
-        while Instant::now() < deadline && session.epoch < plan.epochs {
-            let ends = session.cursor..(session.cursor + plan.batch).min(last);
-            let count = session.table.batch(ends, &mut session.lessons);
-            let lessons = &session.lessons[..count];
-            if practise(&mut session.model, &mut session.adam, lessons, &plan) > 0 {
-                session.updates += 1;
+        self.advance(active, &mut || Instant::now() < deadline)
+    }
+
+    pub fn advance(&mut self, active: Option<&Hybrid>, more: &mut impl FnMut() -> bool) -> Verdict {
+        match std::mem::replace(&mut self.stage, Stage::Idle) {
+            Stage::Idle if self.history.len() < self.plan.minimum => Verdict::Waiting,
+            Stage::Idle => {
+                let origin = self.incumbent.as_ref().or(active);
+                let practice = Practice::start(&self.plan, &self.history, origin);
+                self.practise(Box::new(practice), more)
             }
-            session.cursor += plan.batch;
-            if session.cursor >= last {
-                session.cursor = WINDOW;
-                session.epoch += 1;
+            Stage::Practising(practice) if practice.finished(&self.plan) => {
+                self.updates = practice.updates();
+                self.review(Box::new(practice.into_review()), active, more)
             }
+            Stage::Practising(practice) => self.practise(practice, more),
+            Stage::Reviewing(review) => self.review(review, active, more),
         }
-        if session.epoch < plan.epochs {
+    }
+
+    pub fn is_reviewing(&self) -> bool {
+        matches!(self.stage, Stage::Reviewing(_))
+    }
+
+    fn practise(
+        &mut self,
+        mut practice: Box<Practice>,
+        more: &mut impl FnMut() -> bool,
+    ) -> Verdict {
+        practice.advance(&self.plan, more);
+        self.stage = Stage::Practising(practice);
+        Verdict::Training
+    }
+
+    fn review(
+        &mut self,
+        mut review: Box<Review>,
+        active: Option<&Hybrid>,
+        more: &mut impl FnMut() -> bool,
+    ) -> Verdict {
+        let rivals = Rivals {
+            previous: self.incumbent.as_ref(),
+            active,
+        };
+        if !review.advance(&rivals, more) {
+            self.stage = Stage::Reviewing(review);
             return Verdict::Training;
         }
-        let Some(session) = self.session.take() else {
-            return Verdict::Waiting;
-        };
-        self.updates = session.updates;
-        let previous = self.incumbent.take();
-        let holdout = Holdout::new(&session.rows, split);
-        let (model, diagnosis) = best(previous.clone(), session.model, &holdout);
-        let errors = diagnosis.errors(true);
-        self.diagnosis = Some(diagnosis);
-        match judge(&plan, model, &holdout, active, errors) {
-            Judged::Promoted(model, errors) => Verdict::Promoted(Box::new(model), errors),
+        let report = review.report(&rivals);
+        self.conclude(report)
+    }
+
+    fn conclude(&mut self, report: Report) -> Verdict {
+        let errors = report.diagnosis.errors(true);
+        self.diagnosis = Some(report.diagnosis);
+        match judge(&self.plan, report.model, errors, report.current) {
+            Judged::Promoted(model, errors) => {
+                self.incumbent = None;
+                Verdict::Promoted(Box::new(model), errors)
+            }
             Judged::Rejected(errors, Outcome::NoData, _) => {
-                self.incumbent = previous;
                 Verdict::Rejected(errors, Outcome::NoData)
             }
             Judged::Rejected(errors, outcome, incumbent) => {
@@ -143,13 +162,24 @@ impl Learner {
         }
     }
 
+    fn epoch(&self) -> usize {
+        match &self.stage {
+            Stage::Idle => 0,
+            Stage::Practising(practice) => practice.epoch(),
+            Stage::Reviewing(_) => self.plan.epochs,
+        }
+    }
+
     #[cfg(test)]
     pub fn starting_point(&self) -> Option<&Hybrid> {
-        self.session.as_ref().map(|session| &session.model)
+        match &self.stage {
+            Stage::Practising(practice) => Some(practice.model()),
+            _ => None,
+        }
     }
 
     pub fn cancel(&mut self) {
-        self.session = None;
+        self.stage = Stage::Idle;
         self.incumbent = None;
     }
 
@@ -162,25 +192,4 @@ impl Learner {
 
 pub fn lesson(rows: &[Sample], bases: &[Base], split: usize, end: usize) -> Option<Example> {
     example_at(rows.get(..split)?, bases.get(..split)?, end)
-}
-
-fn start(plan: Plan, history: &VecDeque<Sample>, origin: Option<&Hybrid>) -> Session {
-    let model = origin
-        .cloned()
-        .unwrap_or_else(|| Hybrid::still(shape(&plan), plan.seed));
-    let adam = Adam::new(plan.rate, model.params.len());
-    let rows: Vec<Sample> = history.iter().copied().collect();
-    let bases = bases(&rows);
-    let Division { split, last } = divide(rows.len());
-    let table = Table::build(&rows[..split], &bases[..split], WINDOW..last);
-    Session {
-        model,
-        adam,
-        table,
-        lessons: Vec::with_capacity(plan.batch),
-        rows,
-        cursor: WINDOW,
-        epoch: 0,
-        updates: 0,
-    }
 }
