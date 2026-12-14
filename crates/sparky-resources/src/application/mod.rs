@@ -42,6 +42,7 @@ pub mod observer;
 #[cfg(test)]
 mod observer_tests;
 pub mod plan;
+pub mod practice;
 #[cfg(test)]
 mod preparation_tests;
 pub mod progress;
@@ -54,6 +55,11 @@ pub mod reference;
 #[cfg(test)]
 mod reference_tests;
 pub mod replay;
+pub mod review;
+#[cfg(test)]
+mod review_support;
+#[cfg(test)]
+mod review_tests;
 pub mod selection;
 #[cfg(test)]
 mod selection_tests;

@@ -1,7 +1,7 @@
 use super::diagnosis::Tally;
 use super::plan::Plan;
 use super::progress::{Outcome, outcome};
-use super::validation::{Errors, Holdout};
+use super::validation::Errors;
 use crate::neural::Hybrid;
 
 pub enum Judged {
@@ -9,26 +9,19 @@ pub enum Judged {
     Rejected(Errors, Outcome, Option<Hybrid>),
 }
 
-pub fn best(previous: Option<Hybrid>, fresh: Hybrid, holdout: &Holdout) -> (Hybrid, Tally) {
-    let measured = holdout.tally(Some(&fresh));
-    let Some(previous) = previous else {
-        return (fresh, measured);
-    };
-    let earlier = holdout.tally(Some(&previous));
-    match score(&earlier) <= score(&measured) {
-        true => (previous, earlier),
-        false => (fresh, measured),
+pub enum Choice {
+    Fresh,
+    Previous,
+}
+
+pub fn prefer(fresh: &Tally, previous: Option<&Tally>) -> Choice {
+    match previous.is_some_and(|previous| score(previous) <= score(fresh)) {
+        true => Choice::Previous,
+        false => Choice::Fresh,
     }
 }
 
-pub fn judge(
-    plan: &Plan,
-    model: Hybrid,
-    holdout: &Holdout,
-    active: Option<&Hybrid>,
-    candidate: Errors,
-) -> Judged {
-    let current = active.and_then(|model| holdout.validate(Some(model)).neural);
+pub fn judge(plan: &Plan, model: Hybrid, candidate: Errors, current: Option<f64>) -> Judged {
     let finite = model.params.is_finite();
     match outcome(plan.margin, &candidate, current, finite) {
         Outcome::Promoted => Judged::Promoted(model, candidate),
