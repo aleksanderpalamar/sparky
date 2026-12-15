@@ -24,6 +24,9 @@ pub mod debounce;
 pub mod destination;
 pub mod drop;
 pub mod entry;
+pub mod exec;
+#[cfg(test)]
+mod exec_tests;
 pub mod gallery;
 pub mod grid;
 pub mod history;

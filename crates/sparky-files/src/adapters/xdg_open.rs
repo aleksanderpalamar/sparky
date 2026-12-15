@@ -6,21 +6,21 @@ use std::process::{Command, Stdio};
 use std::thread;
 
 use crate::adapters::app_icons::AppIcons;
-use crate::domain::application::{AppChoices, Remember};
+use crate::adapters::app_launch::{AppLauncher, unavailable};
+use crate::domain::application::{AppChoices, Opening, Remember};
 use crate::ports::Opener;
 
 pub struct XdgOpen;
 
 impl Opener for XdgOpen {
-    fn open(&self, path: &Path) -> io::Result<()> {
-        let mut child = Command::new("xdg-open")
-            .arg(path)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()?;
-        thread::spawn(move || child.wait());
-        Ok(())
+    fn open(&self, path: &Path) -> io::Result<Opening> {
+        let preferred = gio::AppInfo::default_for_type(&content_type(path), false);
+        match preferred.and_then(|app| app.id()) {
+            Some(id) => AppLauncher::from_env()
+                .launch(&id, path)
+                .map(|()| Opening::Started),
+            None => Ok(Opening::NoApplication),
+        }
     }
 
     fn applications(&self, path: &Path) -> AppChoices {
@@ -54,21 +54,15 @@ impl Opener for XdgOpen {
     }
 
     fn open_with(&self, path: &Path, id: &str, remember: Remember) -> io::Result<()> {
-        let app = gio::AppInfo::all()
-            .into_iter()
-            .find(|app| app.id().as_deref() == Some(id))
-            .ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::NotFound,
-                    crate::i18n::text("application-unavailable"),
-                )
-            })?;
         if remember == Remember::Always {
-            app.set_as_default_for_type(&content_type(path))
+            gio::AppInfo::all()
+                .into_iter()
+                .find(|app| app.id().as_deref() == Some(id))
+                .ok_or_else(unavailable)?
+                .set_as_default_for_type(&content_type(path))
                 .map_err(io::Error::other)?;
         }
-        app.launch(&[gio::File::for_path(path)], None::<&gio::AppLaunchContext>)
-            .map_err(io::Error::other)
+        AppLauncher::from_env().launch(id, path)
     }
 
     fn new_window(&self, folder: &Path) -> io::Result<()> {

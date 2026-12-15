@@ -17,6 +17,12 @@ pub enum Remember {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Opening {
+    Started,
+    NoApplication,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Recommended,
     Other,

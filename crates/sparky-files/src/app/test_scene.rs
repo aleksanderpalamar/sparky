@@ -120,6 +120,10 @@ impl Cena {
         self.abertos.1.borrow().clone()
     }
 
+    pub fn sem_aplicativo(&self) {
+        self.abertos.4.set(true);
+    }
+
     pub fn abertos(&self) -> Vec<PathBuf> {
         self.abertos.0.borrow().clone()
     }

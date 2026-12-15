@@ -1,4 +1,7 @@
 pub mod app_icons;
+mod app_launch;
+#[cfg(test)]
+mod app_launch_tests;
 pub mod archive;
 pub mod bookmark_file;
 #[cfg(test)]

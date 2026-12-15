@@ -85,3 +85,25 @@ fn busca_sem_resultado_nao_abre_nada() {
     assert!(cena.files.open_with.is_some());
     assert!(cena.escolhas().is_empty());
 }
+
+#[test]
+fn abrir_arquivo_sem_aplicativo_mostra_a_janela_do_sparky() {
+    let mut cena = Cena::nova();
+    cena.sem_aplicativo();
+    cena.files.listing.select_name("a.txt");
+    cena.nomeada(Named::Enter);
+    assert!(cena.abertos().is_empty());
+    let aberta = cena.files.open_with.as_ref().map(|janela| &janela.path);
+    assert_eq!(aberta, Some(&cena.work().join("a.txt")));
+    cena.nomeada(Named::Enter);
+    assert_eq!(cena.abertos(), vec![cena.work().join("a.txt")]);
+}
+
+#[test]
+fn abrir_arquivo_com_aplicativo_padrao_nao_pergunta() {
+    let mut cena = Cena::nova();
+    cena.files.listing.select_name("a.txt");
+    cena.nomeada(Named::Enter);
+    assert!(cena.files.open_with.is_none());
+    assert_eq!(cena.abertos(), vec![cena.work().join("a.txt")]);
+}

@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::time::SystemTime;
 
-use crate::domain::application::{AppChoices, Remember};
+use crate::domain::application::{AppChoices, Opening, Remember};
 use crate::domain::archive::Extraction;
 use crate::domain::bookmarks::Bookmark;
 use crate::domain::clip::{ClipOffer, Pasted};
@@ -110,7 +110,7 @@ pub trait Disk {
 }
 
 pub trait Opener {
-    fn open(&self, path: &Path) -> io::Result<()>;
+    fn open(&self, path: &Path) -> io::Result<Opening>;
 
     fn applications(&self, path: &Path) -> AppChoices;
 
