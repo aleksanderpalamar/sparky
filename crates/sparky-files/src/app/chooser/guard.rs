@@ -45,6 +45,7 @@ pub fn blocked(message: &Message) -> bool {
             | Message::Hover(_)
             | Message::OpenWithChoice(_)
             | Message::OpenWithConfirm
+            | Message::OpenFile(_)
             | Message::Tab(_)
             | Message::CloseTab(_)
             | Message::FavoriteSelected

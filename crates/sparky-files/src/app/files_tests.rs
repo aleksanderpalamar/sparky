@@ -97,6 +97,8 @@ fn abrir_um_arquivo_chama_o_aplicativo_padrao() {
     let mut cena = Cena::nova();
     cena.tecla("G");
     cena.nomeada(Named::Enter);
+    assert!(cena.abertos().is_empty());
+    cena.nomeada(Named::Enter);
     assert_eq!(cena.abertos(), vec![cena.work().join("a.txt")]);
 }
 

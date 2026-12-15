@@ -13,6 +13,10 @@ use crate::ports::Opener;
 pub struct XdgOpen;
 
 impl Opener for XdgOpen {
+    fn kind(&self, path: &Path) -> String {
+        content_type(path)
+    }
+
     fn open(&self, path: &Path) -> io::Result<Opening> {
         let preferred = gio::AppInfo::default_for_type(&content_type(path), false);
         match preferred.and_then(|app| app.id()) {
@@ -27,7 +31,9 @@ impl Opener for XdgOpen {
         let kind = content_type(path);
         let icons = AppIcons::current();
         let usable = |app: &gio::AppInfo| app.should_show() && can_open_local(app);
-        let mut recommended: Vec<gio::AppInfo> = gio::AppInfo::default_for_type(&kind, false)
+        let preferred = gio::AppInfo::default_for_type(&kind, false).filter(usable);
+        let mut recommended: Vec<gio::AppInfo> = preferred
+            .clone()
             .into_iter()
             .chain(gio::AppInfo::recommended_for_type(&kind))
             .filter(usable)
@@ -42,6 +48,7 @@ impl Opener for XdgOpen {
         others.sort_by_key(|app| app.name().to_lowercase());
         AppChoices {
             kind: gio::content_type_get_description(&kind).to_string(),
+            preferred: preferred.and_then(|app| app.id()).map(|id| id.to_string()),
             recommended: recommended
                 .iter()
                 .filter_map(|app| icons.describe(app))

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime};
 
-pub use crate::app::popups::{ContextMenu, OpenWith};
+pub use crate::app::popups::{ContextMenu, OpenFile, OpenWith};
 use iced::keyboard::Modifiers;
 use iced::{Point, Size};
 use sparky_storage::{Operation, Volume};
@@ -70,6 +70,7 @@ pub struct Files {
     pub context: Option<ContextMenu>,
     pub details: Option<Properties>,
     pub open_with: Option<OpenWith>,
+    pub open_file: Option<OpenFile>,
     pub archive_work: Option<PathBuf>,
     pub emptying: bool,
     pub jobs: Vec<Job>,
@@ -139,6 +140,7 @@ impl Files {
             context: None,
             details: None,
             open_with: None,
+            open_file: None,
             archive_work: None,
             emptying: false,
             jobs: Vec::new(),

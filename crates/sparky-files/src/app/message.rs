@@ -2,6 +2,7 @@ use crate::app::jobs::JobEvent;
 use crate::domain::context::Action;
 use crate::domain::drop::DropTarget;
 use crate::domain::grid::ViewMode;
+use crate::domain::open_habit::Habit;
 use crate::domain::order::SortKey;
 use crate::domain::permissions::Bit;
 use crate::domain::properties::Contents;
@@ -57,6 +58,8 @@ pub enum Message {
     OpenWithQuery(String),
     OpenWithRemember(bool),
     OpenWithConfirm,
+    OpenFile(OpenFileEvent),
+    CopyFolder(PathBuf, crate::ports::chooser::Shown),
     ArchiveCompleted(PathBuf, Result<(), String>),
     ExtractDestination(Vec<PathBuf>, crate::ports::chooser::Shown),
     PreviewReady(PathBuf, Option<SystemTime>, Option<Thumbnail>),
@@ -91,6 +94,14 @@ pub enum Message {
     Checksummed(u64, Result<String, String>),
     TogglePermission(Bit),
     Operations(OperationsEvent),
+}
+
+#[derive(Debug, Clone)]
+pub enum OpenFileEvent {
+    Action(Habit),
+    Application(String),
+    Remember(bool),
+    Confirm,
 }
 
 #[derive(Debug, Clone, Copy)]

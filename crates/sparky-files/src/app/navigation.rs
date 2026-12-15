@@ -5,7 +5,6 @@ use sparky_ui::viewport::Viewport;
 
 use crate::app::message::Message;
 use crate::app::state::{Files, Mode};
-use crate::domain::application::Opening;
 use crate::domain::archive;
 use crate::domain::entry::Kind;
 use crate::domain::listing::Listing;
@@ -140,18 +139,5 @@ impl Files {
         if self.services.disk.stamp(&self.location) != self.stamp {
             self.refresh();
         }
-    }
-
-    pub(super) fn launch(&mut self, path: PathBuf) -> Task<Message> {
-        let name = path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        match self.services.opener.open(&path) {
-            Ok(Opening::NoApplication) => return self.begin_open_with(path),
-            Ok(Opening::Started) => self.inform(format!("Abrindo {name}")),
-            Err(error) => self.fail(format!("{name}: {error}")),
-        }
-        Task::none()
     }
 }

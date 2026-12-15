@@ -26,6 +26,10 @@ fn aplicativo(id: &str, name: &str) -> Application {
 }
 
 impl Opener for Abertos {
+    fn kind(&self, _path: &Path) -> String {
+        "text/plain".to_owned()
+    }
+
     fn open(&self, path: &Path) -> io::Result<Opening> {
         if self.4.get() {
             return Ok(Opening::NoApplication);
@@ -37,6 +41,7 @@ impl Opener for Abertos {
     fn applications(&self, _path: &Path) -> AppChoices {
         AppChoices {
             kind: "Texto".to_owned(),
+            preferred: (!self.4.get()).then(|| "teste.desktop".to_owned()),
             recommended: vec![aplicativo("teste.desktop", "Teste")],
             others: vec![aplicativo("outro.desktop", "Outro Editor")],
         }

@@ -51,6 +51,9 @@ impl Files {
             self.open_with_key(key);
             return Some(Task::none());
         }
+        if self.open_file.is_some() {
+            return Some(self.open_file_key(key));
+        }
         self.gallery.as_ref()?;
         Some(match key.as_ref() {
             Key::Named(Named::ArrowRight) => self.step_gallery(true),

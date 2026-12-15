@@ -14,6 +14,7 @@ use crate::adapters::compositor_drag::CompositorDrag;
 use crate::adapters::disk_trash::DiskTrashes;
 use crate::adapters::finder::TreeFinder;
 use crate::adapters::gio_listing;
+use crate::adapters::habit_file::HabitFile;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::icons::ThemeIcons;
 use crate::adapters::local_disk::LocalDisk;
@@ -105,6 +106,7 @@ pub fn assemble(folder: Option<PathBuf>) -> Files {
         )),
         preferences: Box::new(PreferenceFile::from_env(Section::Manager)),
         sorts: Box::new(SortFile::from_env(Section::Manager)),
+        habits: Box::new(HabitFile::from_env()),
     };
     Files::new(setup, services)
 }

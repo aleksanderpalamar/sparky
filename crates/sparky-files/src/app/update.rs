@@ -58,6 +58,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::OpenWithQuery(query) => files.open_with_query(query),
         Message::OpenWithRemember(always) => files.open_with_remember(always),
         Message::OpenWithConfirm => files.open_with_confirm(),
+        Message::OpenFile(event) => return files.open_file_event(event),
+        Message::CopyFolder(path, shown) => return files.copy_to_folder(path, shown),
         Message::ArchiveCompleted(path, result) => files.archive_completed(path, result),
         Message::ExtractDestination(archives, shown) => {
             return files.extract_destination(archives, shown);

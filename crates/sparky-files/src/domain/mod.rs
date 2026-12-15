@@ -40,6 +40,9 @@ pub mod location_input;
 #[cfg(test)]
 mod location_input_tests;
 pub mod naming;
+pub mod open_habit;
+#[cfg(test)]
+mod open_habit_tests;
 pub mod order;
 pub mod permissions;
 pub mod places;

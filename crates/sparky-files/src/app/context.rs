@@ -57,6 +57,7 @@ pub fn dismiss(files: &mut Files) {
     files.context = None;
     files.details = None;
     files.open_with = None;
+    files.open_file = None;
     files.stop_measure();
 }
 
@@ -64,6 +65,7 @@ pub fn is_open(files: &Files) -> bool {
     files.context.is_some()
         || files.details.is_some()
         || files.open_with.is_some()
+        || files.open_file.is_some()
         || files.operations
 }
 
