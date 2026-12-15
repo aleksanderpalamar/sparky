@@ -1,13 +1,24 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use super::exec::arguments;
+use super::exec::{Fields, arguments};
 
 const ARQUIVO: &str = "/tmp/Peças 1/placa mãe.stl";
 const URI: &str = "file:///tmp/Pe%C3%A7as%201/placa%20m%C3%A3e.stl";
 
 fn montar(exec: &str) -> Option<Vec<OsString>> {
-    arguments(exec, Path::new(ARQUIVO), URI)
+    com_icone(exec, Some("visor"))
+}
+
+fn com_icone(exec: &str, icon: Option<&str>) -> Option<Vec<OsString>> {
+    let fields = Fields {
+        path: Path::new(ARQUIVO),
+        uri: URI,
+        name: "Meu Visor",
+        icon,
+        location: Path::new("/apps/visor.desktop"),
+    };
+    arguments(exec, &fields)
 }
 
 fn textos(lista: &[&str]) -> Option<Vec<OsString>> {
@@ -43,7 +54,7 @@ fn sem_lugar_marcado_o_arquivo_vai_no_fim() {
 #[test]
 fn aspas_e_porcento_seguem_a_especificacao() {
     assert_eq!(
-        montar(r#""/opt/Meu App/app" --zoom=50%% %i --arquivo=%f"#),
+        montar(r#""/opt/Meu App/app" --zoom=50%% --arquivo=%f"#),
         textos(&[
             "/opt/Meu App/app",
             "--zoom=50%",
@@ -60,4 +71,22 @@ fn aspas_e_porcento_seguem_a_especificacao() {
 fn comando_vazio_ou_com_aspas_abertas_e_recusado() {
     assert_eq!(montar("  "), None);
     assert_eq!(montar(r#""app %f"#), None);
+}
+
+#[test]
+fn nome_icone_e_local_da_entrada_entram_no_lugar() {
+    let exec = "visor --caption %c %i --from=%k %f";
+    assert_eq!(
+        montar(exec),
+        textos(&[
+            "visor",
+            "--caption",
+            "Meu Visor",
+            "--icon",
+            "visor",
+            "--from=/apps/visor.desktop",
+            ARQUIVO
+        ])
+    );
+    assert_eq!(com_icone("visor %i %f", None), textos(&["visor", ARQUIVO]));
 }

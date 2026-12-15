@@ -1,12 +1,26 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-pub fn arguments(exec: &str, path: &Path, uri: &str) -> Option<Vec<OsString>> {
+const ICON_FLAG: &str = "--icon";
+
+pub struct Fields<'a> {
+    pub path: &'a Path,
+    pub uri: &'a str,
+    pub name: &'a str,
+    pub icon: Option<&'a str>,
+    pub location: &'a Path,
+}
+
+pub fn arguments(exec: &str, fields: &Fields<'_>) -> Option<Vec<OsString>> {
     let words = words(&unescaped(exec))?;
     let mut given = false;
     let mut arguments: Vec<OsString> = Vec::with_capacity(words.len() + 1);
     for word in &words {
-        let (argument, filled) = expanded(word, path, uri);
+        if word == "%i" {
+            arguments.extend(icon(fields));
+            continue;
+        }
+        let (argument, filled) = expanded(word, fields);
         given |= filled;
         if !argument.is_empty() || word.is_empty() {
             arguments.push(argument);
@@ -16,9 +30,16 @@ pub fn arguments(exec: &str, path: &Path, uri: &str) -> Option<Vec<OsString>> {
         return None;
     }
     if !given {
-        arguments.push(path.into());
+        arguments.push(fields.path.into());
     }
     Some(arguments)
+}
+
+fn icon(fields: &Fields<'_>) -> impl Iterator<Item = OsString> {
+    fields
+        .icon
+        .into_iter()
+        .flat_map(|icon| [ICON_FLAG.into(), icon.into()])
 }
 
 fn unescaped(exec: &str) -> String {
@@ -59,7 +80,7 @@ fn words(exec: &str) -> Option<Vec<String>> {
     (!quoted).then_some(words)
 }
 
-fn expanded(word: &str, path: &Path, uri: &str) -> (OsString, bool) {
+fn expanded(word: &str, fields: &Fields<'_>) -> (OsString, bool) {
     let mut argument = OsString::new();
     let mut filled = false;
     let mut characters = word.chars();
@@ -70,13 +91,15 @@ fn expanded(word: &str, path: &Path, uri: &str) -> (OsString, bool) {
         }
         match characters.next() {
             Some('f' | 'F') => {
-                argument.push(path);
+                argument.push(fields.path);
                 filled = true;
             }
             Some('u' | 'U') => {
-                argument.push(uri);
+                argument.push(fields.uri);
                 filled = true;
             }
+            Some('c') => argument.push(fields.name),
+            Some('k') => argument.push(fields.location),
             Some('%') => argument.push("%"),
             _ => {}
         }

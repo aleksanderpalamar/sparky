@@ -1,4 +1,5 @@
 use gio::prelude::*;
+use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
@@ -6,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 
 use crate::adapters::app_icons::AppIcons;
-use crate::adapters::app_launch::{AppLauncher, unavailable};
+use crate::adapters::app_launch::{AppLauncher, registered};
 use crate::domain::application::{AppChoices, Opening, Remember};
 use crate::ports::Opener;
 
@@ -30,7 +31,10 @@ impl Opener for XdgOpen {
     fn applications(&self, path: &Path) -> AppChoices {
         let kind = content_type(path);
         let icons = AppIcons::current();
-        let usable = |app: &gio::AppInfo| app.should_show() && can_open_local(app);
+        let activatable = AppLauncher::from_env().activatable();
+        let usable = |app: &gio::AppInfo| {
+            app.should_show() && (can_open_local(app) || activated(app, &activatable))
+        };
         let preferred = gio::AppInfo::default_for_type(&kind, false).filter(usable);
         let mut recommended: Vec<gio::AppInfo> = preferred
             .clone()
@@ -62,10 +66,7 @@ impl Opener for XdgOpen {
 
     fn open_with(&self, path: &Path, id: &str, remember: Remember) -> io::Result<()> {
         if remember == Remember::Always {
-            gio::AppInfo::all()
-                .into_iter()
-                .find(|app| app.id().as_deref() == Some(id))
-                .ok_or_else(unavailable)?
+            registered(id)?
                 .set_as_default_for_type(&content_type(path))
                 .map_err(io::Error::other)?;
         }
@@ -116,6 +117,10 @@ fn can_open_local(app: &gio::AppInfo) -> bool {
     app.supports_files() || app.supports_uris()
 }
 
+fn activated(app: &gio::AppInfo, activatable: &BTreeSet<String>) -> bool {
+    app.id().is_some_and(|id| activatable.contains(id.as_str()))
+}
+
 fn content_type(path: &Path) -> String {
     if path.is_dir() {
         return "inode/directory".to_owned();
@@ -133,7 +138,7 @@ fn content_type(path: &Path) -> String {
 }
 
 fn dedup(apps: &mut Vec<gio::AppInfo>) {
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     apps.retain(|app| seen.insert(app.id().map(|id| id.to_string())));
 }
 
