@@ -3,11 +3,10 @@ use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 use sparky_ui::prompt::PROMPT;
 
+use super::icon::{Symbol, icon};
 use super::look::{field, frame, selectable};
 use super::tokens::{CONTROL_WIDTH, GLYPH_WIDTH, alpha, size, space};
 use crate::app::message::Message;
-
-const CHECK: char = '\u{f012c}';
 
 pub fn reading<'a>(skin: Skin, value: impl Into<String>) -> Element<'a, Message> {
     text(value.into())
@@ -51,15 +50,9 @@ pub fn option_row<'a>(
     selected: bool,
     message: Message,
 ) -> Element<'a, Message> {
-    let mark = match selected {
-        true => CHECK,
-        false => ' ',
-    };
+    let mark = selected.then(|| icon(Symbol::Check, size::ICON, skin.accent));
     let line = row![
-        text(mark.to_string())
-            .size(size::ICON)
-            .width(GLYPH_WIDTH)
-            .color(skin.accent),
+        container(mark).width(GLYPH_WIDTH),
         text(label.into()).size(size::BODY).color(skin.foreground),
     ]
     .spacing(space::LG)

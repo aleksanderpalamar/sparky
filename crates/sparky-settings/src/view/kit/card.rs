@@ -3,12 +3,10 @@ use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 
 use super::chrome::separator;
+use super::icon::{Symbol, icon};
 use super::look::border;
 use super::tokens::{alpha, size, space};
 use crate::app::message::Message;
-
-const OPEN: char = '\u{f0143}';
-const CLOSED: char = '\u{f0140}';
 
 pub fn heading<'a>(skin: Skin, title: String, subtitle: String) -> Element<'a, Message> {
     column![
@@ -47,16 +45,17 @@ pub fn group<'a>(skin: Skin, rows: Vec<Element<'a, Message>>) -> Element<'a, Mes
 }
 
 pub fn fold<'a>(skin: Skin, label: String, open: bool, message: Message) -> Element<'a, Message> {
-    let mark = if open { OPEN } else { CLOSED };
+    let mark = match open {
+        true => Symbol::FoldOpen,
+        false => Symbol::FoldClosed,
+    };
     button(
         row![
             text(label)
                 .size(size::BODY)
                 .color(skin.bright_foreground)
                 .width(Length::Fill),
-            text(mark.to_string())
-                .size(size::ICON)
-                .color(skin.dark_foreground),
+            icon(mark, size::ICON, skin.dark_foreground),
         ]
         .align_y(Alignment::Center),
     )
