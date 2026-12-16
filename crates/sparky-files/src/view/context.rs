@@ -51,6 +51,9 @@ pub fn layer<'a>(files: &'a Files, base: Element<'a, Message>) -> Element<'a, Me
     if files.open_with.is_some() {
         return crate::view::open_with::layer(files, base);
     }
+    if files.open_file.is_some() {
+        return crate::view::open_file::layer(files, base);
+    }
     if files.details.is_some() {
         return crate::view::properties::layer(files, base);
     }

@@ -85,3 +85,14 @@ fn busca_sem_resultado_nao_abre_nada() {
     assert!(cena.files.open_with.is_some());
     assert!(cena.escolhas().is_empty());
 }
+
+#[test]
+fn usar_sempre_deixa_de_perguntar_para_o_tipo() {
+    let mut cena = Cena::nova();
+    abrir_janela(&mut cena);
+    cena.mandar(Message::OpenWithRemember(true));
+    cena.mandar(Message::OpenWithConfirm);
+    cena.nomeada(Named::Enter);
+    assert!(cena.files.open_file.is_none());
+    assert_eq!(cena.abertos().len(), 2);
+}

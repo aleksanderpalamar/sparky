@@ -8,6 +8,7 @@ use iced::widget::operation;
 use crate::app::message::Message;
 use crate::app::state::{Files, OpenWith};
 use crate::domain::application::Remember;
+use crate::domain::open_habit::Habit;
 use crate::i18n;
 
 pub const SEARCH: &str = "open-with-search";
@@ -54,10 +55,7 @@ impl Files {
 
     pub fn open_with_remember(&mut self, always: bool) {
         if let Some(window) = self.open_with.as_mut() {
-            window.remember = match always {
-                true => Remember::Always,
-                false => Remember::Once,
-            };
+            window.remember = Remember::when(always);
         }
     }
 
@@ -85,6 +83,10 @@ impl Files {
         let opener = self.services.opener.as_ref();
         if let Err(error) = opener.open_with(&window.path, id, window.remember) {
             self.fail(error);
+            return;
+        }
+        if window.remember == Remember::Always {
+            self.remember_habit(&window.path, Habit::Open);
         }
     }
 

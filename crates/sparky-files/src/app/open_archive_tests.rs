@@ -1,6 +1,6 @@
 use std::fs;
 
-use super::message::Message;
+use super::message::{Message, OpenFileEvent};
 use super::test_scene::Cena;
 use crate::domain::choice::Purpose;
 use crate::ports::chooser::Shown;
@@ -90,6 +90,8 @@ fn arquivo_comum_continua_no_programa_padrao() {
     let mut cena = Cena::nova();
     cena.files.listing.select_name("a.txt");
     abrir_selecionado(&mut cena);
+    assert!(cena.files.open_file.is_some());
+    cena.mandar(Message::OpenFile(OpenFileEvent::Confirm));
     assert_eq!(cena.abertos(), [cena.work().join("a.txt")]);
     assert!(cena.janela.pedidos().is_empty());
 }

@@ -11,13 +11,14 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::time::SystemTime;
 
-use crate::domain::application::{AppChoices, Remember};
+use crate::domain::application::{AppChoices, Opening, Remember};
 use crate::domain::archive::Extraction;
 use crate::domain::bookmarks::Bookmark;
 use crate::domain::clip::{ClipOffer, Pasted};
 use crate::domain::entry::{Entry, Meta};
 use crate::domain::icons::Icons;
 use crate::domain::listing::Hidden;
+use crate::domain::open_habit::Habit;
 use crate::domain::order::{SortDirection, SortKey};
 use crate::domain::preferences::{Change, Preferences};
 use crate::domain::properties::Properties;
@@ -67,6 +68,12 @@ pub trait SortStore {
     ) -> Result<SortMemory, String>;
 }
 
+pub trait HabitStore {
+    fn recall(&self, kind: &str) -> Result<Option<Habit>, String>;
+
+    fn remember(&self, kind: &str, habit: Habit) -> Result<(), String>;
+}
+
 pub trait FileClipboard {
     fn publish(&self, offer: &ClipOffer) -> io::Result<()>;
 
@@ -110,7 +117,9 @@ pub trait Disk {
 }
 
 pub trait Opener {
-    fn open(&self, path: &Path) -> io::Result<()>;
+    fn kind(&self, path: &Path) -> String;
+
+    fn open(&self, path: &Path) -> io::Result<Opening>;
 
     fn applications(&self, path: &Path) -> AppChoices;
 

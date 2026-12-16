@@ -55,6 +55,8 @@ pub struct DesktopEntry {
     pub exec: Option<String>,
     pub try_exec: Option<String>,
     pub startup_wm_class: Option<String>,
+    pub path: Option<String>,
+    pub dbus_activatable: bool,
     pub terminal: bool,
     pub no_display: bool,
     pub hidden: bool,
@@ -87,6 +89,10 @@ impl DesktopEntry {
             exec: value("Exec").map(str::to_owned),
             try_exec: value("TryExec").map(str::to_owned),
             startup_wm_class: value("StartupWMClass").map(str::to_owned),
+            path: value("Path")
+                .filter(|path| !path.is_empty())
+                .map(str::to_owned),
+            dbus_activatable: flag("DBusActivatable"),
             terminal: flag("Terminal"),
             no_display: flag("NoDisplay"),
             hidden: flag("Hidden"),

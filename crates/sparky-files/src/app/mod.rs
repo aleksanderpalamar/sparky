@@ -40,6 +40,9 @@ mod location;
 pub mod message;
 pub mod mode;
 pub mod navigation;
+pub mod open_file;
+#[cfg(test)]
+mod open_file_tests;
 mod open_new;
 pub mod open_with;
 mod paste_content;

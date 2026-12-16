@@ -10,6 +10,8 @@ pub mod icon;
 pub mod job_text;
 pub mod labels;
 pub mod list;
+pub mod open_file;
+mod open_file_style;
 pub mod open_with;
 mod open_with_list;
 pub mod operations;

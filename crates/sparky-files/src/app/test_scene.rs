@@ -15,6 +15,7 @@ use super::test_sources::{
 use crate::adapters::bookmark_file::BookmarkFile;
 use crate::adapters::checksum::Sha256Hasher;
 use crate::adapters::finder::TreeFinder;
+use crate::adapters::habit_file::HabitFile;
 use crate::adapters::home_trash::HomeTrash;
 use crate::adapters::local_disk::LocalDisk;
 use crate::adapters::measure::DiskMeasure;
@@ -120,6 +121,10 @@ impl Cena {
         self.abertos.1.borrow().clone()
     }
 
+    pub fn sem_aplicativo(&self) {
+        self.abertos.4.set(true);
+    }
+
     pub fn abertos(&self) -> Vec<PathBuf> {
         self.abertos.0.borrow().clone()
     }
@@ -166,6 +171,7 @@ fn servicos(
             Section::Manager,
         )),
         sorts: Box::new(SortFile::new(dir.join("state/sparky/files-sort"))),
+        habits: Box::new(HabitFile::new(dir.join("state/sparky/files-open"))),
     }
 }
 

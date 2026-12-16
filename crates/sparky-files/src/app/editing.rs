@@ -100,7 +100,7 @@ impl Files {
         if std::mem::take(&mut self.operations) {
             return;
         }
-        if self.open_with.take().is_some() {
+        if self.open_with.take().is_some() || self.open_file.take().is_some() {
             return;
         }
         if self.details.take().is_some() {

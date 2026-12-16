@@ -128,6 +128,7 @@ impl Files {
         self.details = None;
         self.stop_measure();
         self.open_with = None;
+        self.open_file = None;
         self.gallery = None;
         self.refresh();
         self.resize(self.size);

@@ -44,7 +44,7 @@ impl Files {
             return Task::none();
         };
         match target {
-            SidebarTarget::Local(path) => self.open_local_sidebar_item(path),
+            SidebarTarget::Local(path) => return self.open_local_sidebar_item(path),
             SidebarTarget::Remote {
                 uri,
                 directory: true,
@@ -61,17 +61,17 @@ impl Files {
         Task::none()
     }
 
-    fn open_local_sidebar_item(&mut self, path: PathBuf) {
+    fn open_local_sidebar_item(&mut self, path: PathBuf) -> Task<Message> {
         if !path.exists() {
             self.refresh();
             self.fail(format!("{}: arquivo indisponível", path.display()));
-            return;
+            return Task::none();
         }
         if path.is_dir() {
             self.go(path);
-        } else {
-            self.launch(&path);
+            return Task::none();
         }
+        self.launch(path)
     }
 
     pub fn toggle_favorite(&mut self) {

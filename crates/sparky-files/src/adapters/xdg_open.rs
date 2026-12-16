@@ -1,4 +1,5 @@
 use gio::prelude::*;
+use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
@@ -6,28 +7,37 @@ use std::process::{Command, Stdio};
 use std::thread;
 
 use crate::adapters::app_icons::AppIcons;
-use crate::domain::application::{AppChoices, Remember};
+use crate::adapters::app_launch::{AppLauncher, registered};
+use crate::domain::application::{AppChoices, Opening, Remember};
 use crate::ports::Opener;
 
 pub struct XdgOpen;
 
 impl Opener for XdgOpen {
-    fn open(&self, path: &Path) -> io::Result<()> {
-        let mut child = Command::new("xdg-open")
-            .arg(path)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()?;
-        thread::spawn(move || child.wait());
-        Ok(())
+    fn kind(&self, path: &Path) -> String {
+        content_type(path)
+    }
+
+    fn open(&self, path: &Path) -> io::Result<Opening> {
+        let preferred = gio::AppInfo::default_for_type(&content_type(path), false);
+        match preferred.and_then(|app| app.id()) {
+            Some(id) => AppLauncher::from_env()
+                .launch(&id, path)
+                .map(|()| Opening::Started),
+            None => Ok(Opening::NoApplication),
+        }
     }
 
     fn applications(&self, path: &Path) -> AppChoices {
         let kind = content_type(path);
         let icons = AppIcons::current();
-        let usable = |app: &gio::AppInfo| app.should_show() && can_open_local(app);
-        let mut recommended: Vec<gio::AppInfo> = gio::AppInfo::default_for_type(&kind, false)
+        let activatable = AppLauncher::from_env().activatable();
+        let usable = |app: &gio::AppInfo| {
+            app.should_show() && (can_open_local(app) || activated(app, &activatable))
+        };
+        let preferred = gio::AppInfo::default_for_type(&kind, false).filter(usable);
+        let mut recommended: Vec<gio::AppInfo> = preferred
+            .clone()
             .into_iter()
             .chain(gio::AppInfo::recommended_for_type(&kind))
             .filter(usable)
@@ -42,6 +52,7 @@ impl Opener for XdgOpen {
         others.sort_by_key(|app| app.name().to_lowercase());
         AppChoices {
             kind: gio::content_type_get_description(&kind).to_string(),
+            preferred: preferred.and_then(|app| app.id()).map(|id| id.to_string()),
             recommended: recommended
                 .iter()
                 .filter_map(|app| icons.describe(app))
@@ -54,21 +65,12 @@ impl Opener for XdgOpen {
     }
 
     fn open_with(&self, path: &Path, id: &str, remember: Remember) -> io::Result<()> {
-        let app = gio::AppInfo::all()
-            .into_iter()
-            .find(|app| app.id().as_deref() == Some(id))
-            .ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::NotFound,
-                    crate::i18n::text("application-unavailable"),
-                )
-            })?;
         if remember == Remember::Always {
-            app.set_as_default_for_type(&content_type(path))
+            registered(id)?
+                .set_as_default_for_type(&content_type(path))
                 .map_err(io::Error::other)?;
         }
-        app.launch(&[gio::File::for_path(path)], None::<&gio::AppLaunchContext>)
-            .map_err(io::Error::other)
+        AppLauncher::from_env().launch(id, path)
     }
 
     fn new_window(&self, folder: &Path) -> io::Result<()> {
@@ -115,6 +117,10 @@ fn can_open_local(app: &gio::AppInfo) -> bool {
     app.supports_files() || app.supports_uris()
 }
 
+fn activated(app: &gio::AppInfo, activatable: &BTreeSet<String>) -> bool {
+    app.id().is_some_and(|id| activatable.contains(id.as_str()))
+}
+
 fn content_type(path: &Path) -> String {
     if path.is_dir() {
         return "inode/directory".to_owned();
@@ -132,7 +138,7 @@ fn content_type(path: &Path) -> String {
 }
 
 fn dedup(apps: &mut Vec<gio::AppInfo>) {
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     apps.retain(|app| seen.insert(app.id().map(|id| id.to_string())));
 }
 

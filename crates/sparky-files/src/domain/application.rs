@@ -16,6 +16,21 @@ pub enum Remember {
     Always,
 }
 
+impl Remember {
+    pub fn when(always: bool) -> Self {
+        match always {
+            true => Self::Always,
+            false => Self::Once,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Opening {
+    Started,
+    NoApplication,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Recommended,
@@ -25,6 +40,7 @@ pub enum Section {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AppChoices {
     pub kind: String,
+    pub preferred: Option<String>,
     pub recommended: Vec<Application>,
     pub others: Vec<Application>,
 }
@@ -85,6 +101,7 @@ mod tests {
     fn escolhas() -> AppChoices {
         AppChoices {
             kind: "Documento de texto simples".to_owned(),
+            preferred: None,
             recommended: vec![app("vim.desktop", "Vim")],
             others: vec![
                 app("gedit.desktop", "Editor de Texto"),

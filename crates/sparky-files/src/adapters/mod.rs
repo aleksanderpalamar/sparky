@@ -1,4 +1,7 @@
 pub mod app_icons;
+mod app_launch;
+#[cfg(test)]
+mod app_launch_tests;
 pub mod archive;
 pub mod bookmark_file;
 #[cfg(test)]
@@ -31,6 +34,9 @@ mod finder_tests;
 pub mod gio_listing;
 #[cfg(test)]
 mod gio_listing_tests;
+pub mod habit_file;
+#[cfg(test)]
+mod habit_file_tests;
 pub mod home_trash;
 pub mod icons;
 pub mod local_disk;

@@ -24,6 +24,9 @@ pub mod debounce;
 pub mod destination;
 pub mod drop;
 pub mod entry;
+pub mod exec;
+#[cfg(test)]
+mod exec_tests;
 pub mod gallery;
 pub mod grid;
 pub mod history;
@@ -37,6 +40,9 @@ pub mod location_input;
 #[cfg(test)]
 mod location_input_tests;
 pub mod naming;
+pub mod open_habit;
+#[cfg(test)]
+mod open_habit_tests;
 pub mod order;
 pub mod permissions;
 pub mod places;
