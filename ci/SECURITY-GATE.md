@@ -46,7 +46,7 @@ segurança**. Falha, cancelamento ou ausência de qualquer um deles impedem o me
 
 | Critério | Verificação |
 |---|---|
-| SAST | CodeQL v4.39.6 para Rust, Python e Actions, fixado por commit. Resultados com severidade de segurança 4.0 ou maior, ou nível `error`, reprovam (`python3 -m ci.security sarif`). |
+| SAST | CodeQL v4.39.6 para Rust, Python e Actions, fixado por commit. Relatórios ausentes ou inválidos e resultados com severidade de segurança 4.0 ou maior, ou nível `error`, reprovam (`python3 -m ci.security sarif`). |
 | SCA | cargo-deny 0.22.3 com `deny.toml`: vulnerabilidades e crates retirados reprovam; só o índice do crates.io e o git do Smithay são origens aceitas. |
 | Secret Scanning | gitleaks 8.30.1 em todo o histórico do repositório. |
 | Auditoria das alterações | `python3 -m ci.security audit`: analisa as linhas adicionadas e os arquivos alterados. |
