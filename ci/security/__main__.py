@@ -10,7 +10,7 @@ from ci.security.audit import Finding, audit, gate_intact
 from ci.security.diff import added_lines
 from ci.security.github import GitHub
 from ci.security.rules import Verdict
-from ci.security.sarif import blocking_in
+from ci.security.sarif import ReportError, blocking_in
 
 
 def load_event():
@@ -73,7 +73,11 @@ def run_audit(arguments):
 
 
 def run_sarif(arguments):
-    found = blocking_in(arguments.directory)
+    try:
+        found = blocking_in(arguments.directory, arguments.require)
+    except ReportError as error:
+        print(f"Reprovado: {error}", file=sys.stderr)
+        return 1
     for item in found:
         print(item, file=sys.stderr)
     if found:
@@ -92,6 +96,7 @@ def main():
     audit_command.set_defaults(handler=run_audit)
     sarif_command = commands.add_parser("sarif")
     sarif_command.add_argument("directory")
+    sarif_command.add_argument("--require", nargs="+", default=(), metavar="LANGUAGE")
     sarif_command.set_defaults(handler=run_sarif)
     arguments = parser.parse_args()
     return arguments.handler(arguments)

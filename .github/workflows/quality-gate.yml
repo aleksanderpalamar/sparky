@@ -150,7 +150,7 @@ jobs:
           output: ${{ runner.temp }}/codeql
       - name: Reprovar falhas de segurança do CodeQL
         if: ${{ !cancelled() }}
-        run: python3 -m ci.security sarif "$RUNNER_TEMP/codeql"
+        run: python3 -m ci.security sarif "$RUNNER_TEMP/codeql" --require rust python actions
 
   quality-gate:
     name: Quality Gate
