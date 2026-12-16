@@ -3,6 +3,7 @@ use iced::{Alignment, Element, Length, window};
 use sparky_theme::Skin;
 
 use crate::app::message::Message;
+use crate::app::panel_actions::kind;
 use crate::domain::panel::PanelKind;
 use crate::domain::quota_alert::Alert;
 use crate::domain::reveal::Expansion;
@@ -12,6 +13,7 @@ use crate::ui::agents_icon;
 use crate::ui::drawer::drawer;
 use crate::ui::style::{HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
 use crate::ui::tray_icon::icon;
+use crate::ui::underline::underlined;
 
 pub fn tray<'a>(
     skin: &Skin,
@@ -19,12 +21,18 @@ pub fn tray<'a>(
     window: window::Id,
     progress: f32,
     alert: Alert,
+    open: Option<PanelKind>,
 ) -> Element<'a, Message> {
+    let mark = |panel: Option<PanelKind>| {
+        panel
+            .filter(|panel| open == Some(*panel))
+            .map(|_| skin.accent)
+    };
     let groups = groups(items);
     let pinned = row(groups
         .pinned
         .into_iter()
-        .map(|item| icon_button(skin, item)))
+        .map(|item| underlined(icon_button(skin, item), mark(kind(item.role)))))
     .height(Length::Fill);
     let mut content = row![].height(Length::Fill).align_y(Alignment::Center);
     if !groups.drawer.is_empty() {
@@ -51,7 +59,10 @@ pub fn tray<'a>(
         );
     }
     content
-        .push(agents_button(skin, alert))
+        .push(underlined(
+            agents_button(skin, alert),
+            mark(Some(PanelKind::Agents)),
+        ))
         .push(pinned)
         .padding([0.0, PADDING_X])
         .into()

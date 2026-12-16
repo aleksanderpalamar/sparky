@@ -175,7 +175,6 @@ agents-refresh = Atualizar
 agents-choose = ABRIR AGENTE
 agents-running = Modelo em execução
 agents-ready = Modelo disponível
-agents-open = Abrir
 agents-stop = Parar
 agents-not-installed = Agente não está instalado
 agents-terminal-missing = Sparky Terminal não está instalado

@@ -3,6 +3,7 @@ pub mod alarm;
 pub mod audio;
 pub mod bluetooth;
 pub mod network;
+pub mod outputs;
 pub mod prompts;
 pub mod tray;
 pub mod workspaces;

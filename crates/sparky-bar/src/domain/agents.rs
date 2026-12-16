@@ -1,3 +1,5 @@
+use crate::domain::agent_engine::Engine;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AgentId {
     Claude,
@@ -9,9 +11,19 @@ pub enum AgentId {
 pub struct Agent {
     pub id: AgentId,
     pub name: String,
+    pub engine: Option<Engine>,
     pub tokens_today: Option<u64>,
     pub running: bool,
     pub quotas: Vec<Quota>,
+}
+
+impl Agent {
+    pub fn title(&self) -> String {
+        match &self.engine {
+            Some(engine) => format!("{} ({})", self.name, engine.label()),
+            None => self.name.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +65,7 @@ mod tests {
                 Agent {
                     id: AgentId::Claude,
                     name: "Claude Code".into(),
+                    engine: None,
                     tokens_today: Some(u64::MAX),
                     running: false,
                     quotas: Vec::new(),
@@ -60,6 +73,7 @@ mod tests {
                 Agent {
                     id: AgentId::Codex,
                     name: "Codex".into(),
+                    engine: None,
                     tokens_today: Some(1),
                     running: false,
                     quotas: Vec::new(),
@@ -67,6 +81,7 @@ mod tests {
                 Agent {
                     id: AgentId::Local("qwen".into()),
                     name: "qwen".into(),
+                    engine: None,
                     tokens_today: None,
                     running: true,
                     quotas: Vec::new(),

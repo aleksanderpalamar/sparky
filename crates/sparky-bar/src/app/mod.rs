@@ -11,6 +11,7 @@ pub mod message;
 pub mod native_events;
 pub mod network;
 pub mod notifications;
+pub mod outside;
 pub mod panel_actions;
 mod panel_agents;
 mod panel_audio;
@@ -67,6 +68,7 @@ fn boot() -> Bar {
     let skin = Skin::new(sparky_theme::current_palette());
     let now = chrono::Local::now().naive_local();
     let mut bar = Bar::new(skin, Arc::new(SparkyWorkspaces), now);
+    bar.attach_outputs(Arc::new(crate::ports::outputs::SparkyOutputs));
     bar.pomodoro.attach(
         Arc::new(sparky_pomodoro::settings_file::SettingsFile::from_env()),
         Arc::new(crate::adapters::alarm::SystemAlarm),
@@ -113,3 +115,6 @@ mod panel_keyboard_tests;
 
 #[cfg(test)]
 mod surface_output_tests;
+
+#[cfg(test)]
+mod outside_tests;

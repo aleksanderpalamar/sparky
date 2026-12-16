@@ -1,3 +1,6 @@
+pub mod agent_engine;
+#[cfg(test)]
+mod agent_engine_tests;
 pub mod agents;
 pub mod audio;
 pub mod bell;
@@ -7,6 +10,9 @@ pub mod calendar;
 pub mod clock;
 pub mod indicator;
 pub mod label;
+pub mod monitor;
+#[cfg(test)]
+mod monitor_tests;
 pub mod network;
 pub mod panel;
 pub mod pixmap;

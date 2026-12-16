@@ -6,7 +6,9 @@ use sparky_theme::Skin;
 
 use crate::app::tray_state::TrayState;
 use crate::domain::clock::{self, ClockFormat};
+use crate::domain::monitor::Monitor;
 use crate::domain::slots::{self, Slot};
+use crate::ports::outputs::Outputs;
 use crate::ports::workspaces::Workspaces;
 
 pub struct Bar {
@@ -15,6 +17,7 @@ pub struct Bar {
     pub pomodoro: super::pomodoro::PomodoroState,
     skin: Skin,
     workspaces: Arc<dyn Workspaces>,
+    outputs: Option<Arc<dyn Outputs>>,
     slots: Vec<Slot>,
     clock_format: ClockFormat,
     now: NaiveDateTime,
@@ -29,6 +32,7 @@ impl Bar {
             pomodoro: super::pomodoro::PomodoroState::default(),
             skin,
             workspaces,
+            outputs: None,
             slots: slots::slots(&[]),
             clock_format: ClockFormat::default(),
             now,
@@ -36,6 +40,17 @@ impl Bar {
         };
         bar.refresh_workspaces();
         bar
+    }
+
+    pub fn attach_outputs(&mut self, outputs: Arc<dyn Outputs>) {
+        self.outputs = Some(outputs);
+    }
+
+    pub fn monitors(&self) -> Vec<Monitor> {
+        self.outputs
+            .as_ref()
+            .map(|outputs| outputs.list())
+            .unwrap_or_default()
     }
 
     pub fn skin(&self) -> &Skin {

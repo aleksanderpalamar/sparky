@@ -1,4 +1,5 @@
 use super::client::Client;
+use super::events::layer_shell::Layer;
 use super::fixture::Error;
 use super::surfaces::Bar;
 
@@ -35,5 +36,21 @@ fn barra_do_outro_monitor_segue_acessivel() -> Result<(), Error> {
     assert_eq!(client.pointed(), Some(&second));
     client.send("move 400 5")?;
     assert_eq!(client.pointed(), Some(&client.window));
+    Ok(())
+}
+
+#[test]
+fn print_aberto_recebe_os_cliques_antes_da_area_que_fecha_o_painel() -> Result<(), Error> {
+    let mut client = Client::connect("one")?;
+    client.send("fullscreen")?;
+    let outside = client.layer(&Bar::covering(Layer::Overlay), None)?;
+    client.send("move 400 300")?;
+    assert_eq!(client.pointed(), Some(&outside));
+    let print = client.layer(&Bar::covering(Layer::Overlay), None)?;
+    client.send("move 401 300")?;
+    client.send("press")?;
+    assert_eq!(client.pointed(), Some(&print));
+    client.send("release")?;
+    assert_eq!(client.pointed(), Some(&print));
     Ok(())
 }

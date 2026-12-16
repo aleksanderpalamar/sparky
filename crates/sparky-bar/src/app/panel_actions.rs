@@ -6,6 +6,8 @@ use iced_layershell::reexport::{
 use crate::app::{message::Message, panel_state::OpenPanel, state::Bar, surface, tray_actions};
 use crate::domain::{indicator::Role, panel::PanelKind};
 
+const GAP: i32 = 6;
+
 pub fn kind(role: Role) -> Option<PanelKind> {
     match role {
         Role::Audio => Some(PanelKind::Audio),
@@ -33,7 +35,7 @@ pub fn open(bar: &mut Bar, kind: PanelKind) -> Task<Message> {
             false => Anchor::Top | Anchor::Right,
         },
         exclusive_zone: None,
-        margin: Some((crate::ui::style::HEIGHT as i32 + 6, 10, 0, 0)),
+        margin: Some((GAP, 10, 0, 0)),
         keyboard_interactivity: KeyboardInteractivity::Exclusive,
         output_option: OutputOption::LastOutput,
         events_transparent: false,
@@ -84,7 +86,7 @@ pub fn open(bar: &mut Bar, kind: PanelKind) -> Task<Message> {
         telemetry,
         agents,
         menu,
-        surface::create(settings, window),
+        super::outside::watch(bar).chain(surface::create(settings, window)),
     ])
 }
 
@@ -148,6 +150,7 @@ pub fn close(bar: &mut Bar) -> Task<Message> {
     Task::batch([
         cleanup,
         lease,
+        super::outside::ignore(bar),
         Task::done(Message::RemoveWindow(open.window)),
     ])
 }

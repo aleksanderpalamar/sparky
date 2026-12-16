@@ -1,4 +1,7 @@
 mod binary;
+mod engine;
+#[cfg(test)]
+mod engine_tests;
 mod ollama;
 mod quota_claude;
 mod quota_codex;
@@ -54,6 +57,7 @@ impl AgentControl for SystemAgents {
             snapshot.agents.push(Agent {
                 id: AgentId::Claude,
                 name: "Claude Code".to_owned(),
+                engine: engine::latest(&self.claude_root(), engine::CLAUDE),
                 tokens_today: Some(claude_tokens),
                 running: false,
                 quotas: claude_quota
@@ -65,6 +69,7 @@ impl AgentControl for SystemAgents {
             snapshot.agents.push(Agent {
                 id: AgentId::Codex,
                 name: "Codex".to_owned(),
+                engine: engine::latest(&self.codex_root(), engine::CODEX),
                 tokens_today: Some(codex_tokens),
                 running: false,
                 quotas: codex_quota
@@ -79,6 +84,7 @@ impl AgentControl for SystemAgents {
                     .extend(models.into_iter().map(|model| Agent {
                         id: AgentId::Local(model.name.clone()),
                         name: model.name,
+                        engine: None,
                         tokens_today: None,
                         running: model.running,
                         quotas: Vec::new(),

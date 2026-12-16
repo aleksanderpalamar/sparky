@@ -12,7 +12,7 @@ fn parado_mostra_so_o_icone() {
         Face {
             tint: Tint::Plain,
             label: None,
-            underline: false
+            line: None
         }
     );
 }
@@ -28,7 +28,7 @@ fn foco_rodando_mostra_os_minutos_na_cor_de_destaque() {
         Face {
             tint: Tint::Focus,
             label: Some("18m".to_owned()),
-            underline: true
+            line: Some(Tint::Focus)
         }
     );
 }
@@ -38,7 +38,7 @@ fn pausa_rodando_tem_cor_propria() {
     let face = face(Activity::Running, Phase::LongBreak, Duration::from_secs(45));
     assert_eq!(face.tint, Tint::Break);
     assert_eq!(face.label.as_deref(), Some("45s"));
-    assert!(face.underline);
+    assert_eq!(face.line, Some(Tint::Break));
 }
 
 #[test]
@@ -48,7 +48,7 @@ fn pausado_mostra_o_tempo_apagado_sem_sublinhado() {
         Face {
             tint: Tint::Paused,
             label: Some("10m".to_owned()),
-            underline: false
+            line: None
         }
     );
 }
@@ -72,4 +72,12 @@ fn o_subtitulo_do_painel_segue_o_estado() {
         status(Activity::Paused, Phase::LongBreak),
         "pomodoro-status-paused"
     );
+}
+
+#[test]
+fn painel_aberto_sublinha_sem_trocar_a_cor_de_quem_ja_roda() {
+    let parado = face(Activity::Ready, Phase::Focus, Duration::ZERO);
+    assert_eq!(parado.opened().line, Some(Tint::Focus));
+    let pausa = face(Activity::Running, Phase::ShortBreak, Duration::ZERO);
+    assert_eq!(pausa.opened().line, Some(Tint::Break));
 }

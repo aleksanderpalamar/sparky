@@ -25,19 +25,21 @@ pub fn activate(bar: &mut Bar, address: String) -> Task<Message> {
         return open_menu(bar, address);
     }
     let has_menu = !item.menu.is_empty();
+    let panel = super::panel_actions::close(bar);
     let Some(client) = bar.tray().client() else {
-        return Task::none();
+        return panel;
     };
     let request = TrayRequest::Activate {
         address: address.clone(),
     };
-    Task::perform(
+    let activation = Task::perform(
         async move { client.0.send(request).await.is_ok() },
         move |accepted| match (accepted, has_menu) {
             (false, true) => Message::TrayMenu(address.clone()),
             _ => Message::Ignore,
         },
-    )
+    );
+    Task::batch([panel, activation])
 }
 
 pub fn open_menu(bar: &mut Bar, address: String) -> Task<Message> {

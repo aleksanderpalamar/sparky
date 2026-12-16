@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use iced::widget::{Space, container, mouse_area, row, stack, text};
+use iced::widget::{container, mouse_area, row, text};
 use iced::{Alignment, Color, Element, Length, mouse};
 use sparky_pomodoro::cycle::Phase;
 use sparky_pomodoro::format;
@@ -9,10 +9,10 @@ use sparky_theme::Skin;
 
 use crate::ui::style::{FONT, PADDING_X, TEXT_SIZE};
 use crate::ui::symbol::picture;
+use crate::ui::underline::underlined;
 
 pub const ICON: &str = "sparky-pomodoro-symbolic";
 pub const GLYPH: &str = "󱎫";
-const UNDERLINE: f32 = 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tint {
@@ -26,7 +26,16 @@ pub enum Tint {
 pub struct Face {
     pub tint: Tint,
     pub label: Option<String>,
-    pub underline: bool,
+    pub line: Option<Tint>,
+}
+
+impl Face {
+    pub fn opened(self) -> Self {
+        Self {
+            line: self.line.or(Some(Tint::Focus)),
+            ..self
+        }
+    }
 }
 
 pub fn face(activity: Activity, phase: Phase, left: Duration) -> Face {
@@ -34,21 +43,24 @@ pub fn face(activity: Activity, phase: Phase, left: Duration) -> Face {
         Activity::Ready => Face {
             tint: Tint::Plain,
             label: None,
-            underline: false,
+            line: None,
         },
         Activity::Paused => Face {
             tint: Tint::Paused,
             label: Some(format::short(left)),
-            underline: false,
+            line: None,
         },
-        Activity::Running => Face {
-            tint: match phase.is_break() {
+        Activity::Running => {
+            let tint = match phase.is_break() {
                 true => Tint::Break,
                 false => Tint::Focus,
-            },
-            label: Some(format::short(left)),
-            underline: true,
-        },
+            };
+            Face {
+                tint,
+                label: Some(format::short(left)),
+                line: Some(tint),
+            }
+        }
     }
 }
 
@@ -78,17 +90,8 @@ pub fn applet<'a, M: Clone + 'a>(skin: &Skin, face: Face, on_open: M) -> Element
         .height(Length::Fill)
         .padding([0.0, PADDING_X / 2.0])
         .align_y(Alignment::Center);
-    let marker = container(Space::new().width(Length::Fill).height(UNDERLINE)).style(move |_| {
-        container::Style {
-            background: face.underline.then(|| tint.into()),
-            ..container::Style::default()
-        }
-    });
-    let underline = container(marker)
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .align_y(Alignment::End);
-    mouse_area(stack![body, underline])
+    let mark = face.line.map(|tint| color(skin, tint));
+    mouse_area(underlined(body, mark))
         .on_press(on_open)
         .interaction(mouse::Interaction::Pointer)
         .into()
