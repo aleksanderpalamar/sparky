@@ -2,6 +2,7 @@ use std::sync::Mutex;
 
 use sparky_ipc::{IpcError, WorkspaceInfo};
 
+use crate::ports::outputs::Outputs;
 use crate::ports::workspaces::Workspaces;
 
 #[derive(Default)]
@@ -37,5 +38,13 @@ impl Workspaces for FakeWorkspaces {
             Err(poisoned) => poisoned.into_inner().push(id),
         }
         Ok(())
+    }
+}
+
+pub struct FakeOutputs(pub Vec<String>);
+
+impl Outputs for FakeOutputs {
+    fn names(&self) -> Vec<String> {
+        self.0.clone()
     }
 }

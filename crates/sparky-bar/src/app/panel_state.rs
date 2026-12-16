@@ -56,6 +56,7 @@ pub struct Panels {
     pub agent_launch_error: Option<String>,
     pub input_focus: InputFocus,
     pub open: Option<OpenPanel>,
+    pub outside: Vec<window::Id>,
     pub audio: Audio,
     pub network: Network,
     pub bluetooth: Option<Bluetooth>,

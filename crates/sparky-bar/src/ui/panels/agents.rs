@@ -88,7 +88,7 @@ fn card<'a>(skin: &Skin, agent: &'a Agent) -> Element<'a, Message> {
         _ => i18n::text("unavailable"),
     };
     let label = column![
-        text(agent.name.clone()).size(14).color(skin.foreground),
+        text(agent.title()).size(14).color(skin.foreground),
         text(detail).size(11).color(skin.dark_foreground),
     ]
     .spacing(4)

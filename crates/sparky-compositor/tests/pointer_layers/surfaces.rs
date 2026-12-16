@@ -29,6 +29,16 @@ impl Bar {
         }
     }
 
+    pub fn covering(layer: layer_shell::Layer) -> Self {
+        Self {
+            layer,
+            anchor: layer_surface::Anchor::all(),
+            size: (0, 0),
+            exclusive: -1,
+            input: None,
+        }
+    }
+
     pub fn overlay(input: (i32, i32, i32, i32)) -> Self {
         Self {
             layer: layer_shell::Layer::Overlay,

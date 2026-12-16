@@ -1,3 +1,6 @@
+pub mod agent_engine;
+#[cfg(test)]
+mod agent_engine_tests;
 pub mod agents;
 pub mod audio;
 pub mod bell;

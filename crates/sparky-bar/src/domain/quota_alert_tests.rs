@@ -13,6 +13,7 @@ fn agent(id: AgentId, quotas: Vec<Quota>) -> Agent {
     Agent {
         id,
         name: String::new(),
+        engine: None,
         tokens_today: None,
         running: false,
         quotas,

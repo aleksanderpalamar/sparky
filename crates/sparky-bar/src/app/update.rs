@@ -33,7 +33,10 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
         Message::AgentsLaunched(result) => return super::panel_agents::launched(bar, result),
         Message::AgentsStop(model) => return super::panel_agents::stop(bar, model),
         Message::AgentsStopped(result) => return super::panel_agents::stopped(bar, result),
-        Message::FocusWorkspace(id) => report(bar.focus(id)),
+        Message::FocusWorkspace(id) => {
+            report(bar.focus(id));
+            return super::panel_actions::close(bar);
+        }
         Message::ToggleClock => bar.toggle_clock(),
         Message::Pomodoro(action) => bar.pomodoro.apply(action, std::time::Instant::now()),
         Message::Notifications(event) => return super::notifications::event(bar, event),

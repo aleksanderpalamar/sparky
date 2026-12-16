@@ -41,6 +41,7 @@ fn painel_abre_com_coleta_e_selector_fecha_ao_sair() {
         agents: vec![Agent {
             id: AgentId::Claude,
             name: "Claude Code".into(),
+            engine: None,
             tokens_today: Some(10),
             running: false,
             quotas: Vec::new(),
