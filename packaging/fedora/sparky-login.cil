@@ -1,0 +1,1 @@
+(filecon "/usr/bin/sparky-login" file (system_u object_r xdm_exec_t ((s0) (s0))))

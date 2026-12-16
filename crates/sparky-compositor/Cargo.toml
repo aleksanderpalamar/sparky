@@ -155,7 +155,8 @@ assets = [
 
 [package.metadata.generate-rpm]
 name = "sparky"
-post_install_script = "systemd-sysusers sparky-login.conf || :; systemd-tmpfiles --create sparky-login.conf || :; systemctl daemon-reload >/dev/null 2>&1 || :"
+post_install_script = "../../packaging/fedora/postinst"
+post_uninstall_script = "../../packaging/fedora/postrm"
 summary = "Ambiente de desktop Wayland em Rust feito para o teclado"
 license = "GPL-3.0-or-later"
 auto-req = "disabled"
@@ -195,6 +196,7 @@ assets = [
     { source = "../../data/login/sparky-login.tmpfiles", dest = "/usr/lib/tmpfiles.d/sparky-login.conf", mode = "644" },
     { source = "../../data/login/sparky-login-greeter.pam", dest = "/etc/pam.d/sparky-login-greeter", mode = "644", config = "noreplace" },
     { source = "../../packaging/pam/fedora/sparky-login", dest = "/etc/pam.d/sparky-login", mode = "644", config = "noreplace" },
+    { source = "../../packaging/fedora/sparky-login.cil", dest = "/usr/share/selinux/packages/sparky-login.cil", mode = "644" },
     { source = "../../packaging/pam/fedora/sparky-lock", dest = "/etc/pam.d/sparky-lock", mode = "644", config = "noreplace" },
     { source = "../../data/portals/sparky-portals.conf", dest = "/usr/share/xdg-desktop-portal/sparky-portals.conf", mode = "644" },
     { source = "../../data/portals/sparky-wlr.conf", dest = "/etc/xdg/xdg-desktop-portal-wlr/sparky", mode = "644", config = "noreplace" },
@@ -232,6 +234,8 @@ assets = [
 ]
 
 [package.metadata.generate-rpm.requires]
+policycoreutils = "*"
+libselinux-utils = "*"
 curl = "*"
 pam = "*"
 pulseaudio-libs = "*"
@@ -288,6 +292,8 @@ yaru-icon-theme = "*"
 [package.metadata.generate-rpm.variants.wallpapers]
 name = "sparky-wallpapers"
 summary = "Papéis de parede dos temas do sparky"
+post_install_script = ":"
+post_uninstall_script = ":"
 assets = [
     { source = "../../data/wallpapers/*/*", dest = "/usr/share/sparky/wallpapers/", mode = "644" },
 ]

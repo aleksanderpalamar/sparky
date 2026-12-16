@@ -1,0 +1,8 @@
+systemd-sysusers sparky-login.conf || :
+systemd-tmpfiles --create sparky-login.conf || :
+systemctl daemon-reload >/dev/null 2>&1 || :
+semodule -n -i /usr/share/selinux/packages/sparky-login.cil || :
+if selinuxenabled; then
+    load_policy || :
+    restorecon /usr/bin/sparky-login || :
+fi
