@@ -10,9 +10,8 @@ use crate::app::message::Message;
 use crate::app::state::Settings;
 use crate::domain::performance::tag;
 use crate::view::kit::card::heading;
+use crate::view::kit::icon::{Symbol, icon};
 use crate::view::kit::tokens::{size, space};
-
-const DOT: char = '\u{f0765}';
 
 pub fn view(settings: &Settings) -> Element<'_, Message> {
     let skin = settings.context.skin;
@@ -61,7 +60,7 @@ fn service(settings: &Settings) -> Element<'_, Message> {
         }
     };
     row![
-        text(DOT.to_string()).size(size::SMALL).color(color),
+        icon(Symbol::Dot, size::SMALL, color),
         text(label).size(size::SMALL).color(color),
     ]
     .spacing(space::MD)

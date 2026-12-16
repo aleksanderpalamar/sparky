@@ -3,6 +3,7 @@ use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 
 use super::controls::centered;
+use super::icon::{Symbol, icon};
 use super::look::{selectable, surface};
 use super::tokens::{GLYPH_WIDTH, SIDEBAR_WIDTH, size, space};
 use crate::app::message::Message;
@@ -25,10 +26,7 @@ pub fn sidebar<'a>(skin: Skin, current: Section) -> Element<'a, Message> {
 
 fn item<'a>(skin: Skin, section: Section, selected: bool) -> Element<'a, Message> {
     let line = row![
-        text(glyph(section).to_string())
-            .size(size::ICON)
-            .width(GLYPH_WIDTH)
-            .color(skin.foreground),
+        container(icon(symbol(section), size::ICON, skin.foreground)).width(GLYPH_WIDTH),
         text(section.label())
             .size(size::BODY)
             .color(skin.foreground),
@@ -44,22 +42,22 @@ fn item<'a>(skin: Skin, section: Section, selected: bool) -> Element<'a, Message
         .into()
 }
 
-pub const fn glyph(section: Section) -> char {
+pub const fn symbol(section: Section) -> Symbol {
     match section {
-        Section::Appearance => '\u{f0614}',
-        Section::Apps => '\u{f003b}',
-        Section::Autostart => '\u{f14de}',
-        Section::Shortcuts => '\u{f09f9}',
-        Section::Monitors => '\u{f0379}',
-        Section::Power => '\u{f0425}',
-        Section::DateTime => '\u{f0150}',
-        Section::Region => '\u{f05ca}',
-        Section::Users => '\u{f000f}',
-        Section::Media => '\u{f0553}',
-        Section::Themes => '\u{f03d8}',
-        Section::Network => '\u{f0317}',
-        Section::Performance => '\u{f04c5}',
-        Section::Dock => '\u{f10a9}',
-        Section::About => '\u{f02fd}',
+        Section::Appearance => Symbol::Appearance,
+        Section::Apps => Symbol::Applications,
+        Section::Autostart => Symbol::Startup,
+        Section::Shortcuts => Symbol::Keyboard,
+        Section::Monitors => Symbol::Display,
+        Section::Power => Symbol::Power,
+        Section::DateTime => Symbol::Clock,
+        Section::Region => Symbol::Region,
+        Section::Users => Symbol::Users,
+        Section::Media => Symbol::RemovableMedia,
+        Section::Themes => Symbol::Themes,
+        Section::Network => Symbol::Network,
+        Section::Performance => Symbol::Performance,
+        Section::Dock => Symbol::Dock,
+        Section::About => Symbol::About,
     }
 }

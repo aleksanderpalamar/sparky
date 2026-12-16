@@ -2,6 +2,7 @@ mod apps;
 mod bar;
 mod files;
 mod folders;
+mod settings;
 mod sidebar;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,6 +62,7 @@ pub fn all() -> Vec<Icon> {
         files::ICONS,
         sidebar::ICONS,
         bar::ICONS,
+        settings::ICONS,
     ]
     .concat()
 }

@@ -2,18 +2,16 @@ use iced::widget::{Space, container, row, text};
 use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 
+use super::icon::{Symbol, icon};
 use super::look::surface;
 use super::tokens::{alpha, size, space};
 use crate::app::message::Message;
 
-const COG: char = '\u{f08bb}';
 pub const FOOTER_HEIGHT: f32 = 24.0;
 
 pub fn header<'a>(skin: Skin) -> Element<'a, Message> {
     let line = row![
-        text(COG.to_string())
-            .size(size::ICON_LARGE)
-            .color(skin.accent),
+        icon(Symbol::Settings, size::ICON_LARGE, skin.accent),
         text(crate::i18n::text("title"))
             .size(size::HEADING)
             .color(skin.bright_foreground),
