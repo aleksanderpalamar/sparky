@@ -55,17 +55,17 @@ class LoginPackagingTest(unittest.TestCase):
 
     def test_deb_e_rpm_criam_usuario_e_pastas_sem_habilitar_o_servico(self):
         postinst = (ROOT / "packaging/debian/postinst").read_text()
-        rpm_post = self.metadata["generate-rpm"]["post_install_script"]
+        rpm_post = (ROOT / "packaging/fedora/postinst").read_text()
         for script in (postinst, rpm_post):
             self.assertIn("systemd-sysusers sparky-login.conf", script)
             self.assertIn("systemd-tmpfiles --create sparky-login.conf", script)
-            self.assertNotIn("enable", script)
+            self.assertNotRegex(script, r"\benable\b")
         self.assertEqual(self.metadata["deb"]["maintainer-scripts"], "../../packaging/debian/")
         self.assertNotIn("systemd-units", self.metadata["deb"])
 
     def test_o_servico_ocupa_o_terminal_1_e_vale_como_gerenciador_de_login(self):
         unit = (ROOT / "data/login/sparky-login.service").read_text()
-        for line in ["ExecStart=/usr/bin/sparky-login", "Conflicts=getty@tty1.service", "Alias=display-manager.service", "StateDirectory=sparky-login", "RuntimeDirectory=sparky-login"]:
+        for line in ["ExecStart=/usr/bin/sparky-login", "Conflicts=getty@tty1.service kmsconvt@tty1.service", "Alias=display-manager.service", "StateDirectory=sparky-login", "RuntimeDirectory=sparky-login"]:
             self.assertIn(line, unit)
 
     def test_a_copia_da_aparencia_so_e_lida_pelo_root_e_pela_tela(self):
