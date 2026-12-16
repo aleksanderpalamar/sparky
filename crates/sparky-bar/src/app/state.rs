@@ -6,6 +6,7 @@ use sparky_theme::Skin;
 
 use crate::app::tray_state::TrayState;
 use crate::domain::clock::{self, ClockFormat};
+use crate::domain::monitor::Monitor;
 use crate::domain::slots::{self, Slot};
 use crate::ports::outputs::Outputs;
 use crate::ports::workspaces::Workspaces;
@@ -45,10 +46,10 @@ impl Bar {
         self.outputs = Some(outputs);
     }
 
-    pub fn output_names(&self) -> Vec<String> {
+    pub fn monitors(&self) -> Vec<Monitor> {
         self.outputs
             .as_ref()
-            .map(|outputs| outputs.names())
+            .map(|outputs| outputs.list())
             .unwrap_or_default()
     }
 

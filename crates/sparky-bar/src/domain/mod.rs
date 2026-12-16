@@ -10,6 +10,9 @@ pub mod calendar;
 pub mod clock;
 pub mod indicator;
 pub mod label;
+pub mod monitor;
+#[cfg(test)]
+mod monitor_tests;
 pub mod network;
 pub mod panel;
 pub mod pixmap;

@@ -5,26 +5,30 @@ use iced_layershell::reexport::{
 };
 
 use crate::app::{message::Message, state::Bar, surface};
+use crate::domain::monitor::Strip;
 use crate::ui::style::HEIGHT;
 
 pub const NAMESPACE: &str = "sparky-bar-outside";
 
 pub fn watch(bar: &mut Bar) -> Task<Message> {
-    let names = bar.output_names();
-    let outputs = match names.is_empty() {
-        true => vec![OutputOption::Active],
-        false => names.into_iter().map(OutputOption::OutputName).collect(),
+    let monitors = bar.monitors();
+    let found = match monitors.is_empty() {
+        true => vec![settings(OutputOption::Active, Strip::Shown)],
+        false => monitors
+            .into_iter()
+            .map(|monitor| settings(OutputOption::OutputName(monitor.name), monitor.strip))
+            .collect(),
     };
-    let areas: Vec<_> = outputs
+    let areas: Vec<_> = found
         .into_iter()
-        .map(|output| (window::Id::unique(), settings(output)))
+        .map(|settings| (window::Id::unique(), settings))
         .collect();
     bar.panels.outside = areas.iter().map(|(window, _)| *window).collect();
-    Task::batch(
-        areas
-            .into_iter()
-            .map(|(window, settings)| surface::create(settings, window)),
-    )
+    areas
+        .into_iter()
+        .fold(Task::none(), |created, (window, settings)| {
+            created.chain(surface::create(settings, window))
+        })
 }
 
 pub fn ignore(bar: &mut Bar) -> Task<Message> {
@@ -44,13 +48,17 @@ pub fn view<'a>() -> Element<'a, Message> {
         .into()
 }
 
-fn settings(output: OutputOption) -> NewLayerShellSettings {
+fn settings(output: OutputOption, strip: Strip) -> NewLayerShellSettings {
+    let top = match strip {
+        Strip::Shown => HEIGHT as i32,
+        Strip::Hidden => 0,
+    };
     NewLayerShellSettings {
         size: None,
-        layer: Layer::Top,
+        layer: Layer::Overlay,
         anchor: Anchor::Top | Anchor::Bottom | Anchor::Left | Anchor::Right,
         exclusive_zone: Some(-1),
-        margin: Some((HEIGHT as i32, 0, 0, 0)),
+        margin: Some((top, 0, 0, 0)),
         keyboard_interactivity: KeyboardInteractivity::None,
         output_option: output,
         events_transparent: false,

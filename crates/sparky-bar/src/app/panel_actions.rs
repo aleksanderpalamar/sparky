@@ -86,8 +86,7 @@ pub fn open(bar: &mut Bar, kind: PanelKind) -> Task<Message> {
         telemetry,
         agents,
         menu,
-        surface::create(settings, window),
-        super::outside::watch(bar),
+        super::outside::watch(bar).chain(surface::create(settings, window)),
     ])
 }
 

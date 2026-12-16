@@ -11,6 +11,7 @@ use super::outside::{self, NAMESPACE};
 use super::tray_test_support::{bar, messages, removes};
 use super::update::update;
 use super::view;
+use crate::domain::monitor::{Monitor, Strip};
 use crate::domain::panel::PanelKind;
 use crate::ports::fake::FakeOutputs;
 use crate::ui::center_test_support::exercise;
@@ -39,7 +40,13 @@ async fn todo_painel_abre_a_seis_pixels_da_barra() {
     for kind in PAINEIS {
         let mut bar = bar();
         let output = messages(update(&mut bar, Message::Panel(kind)));
-        let margem = superficies(&output).first().and_then(|(_, s)| s.margin);
+        let criadas = superficies(&output);
+        let nomes: Vec<_> = criadas
+            .iter()
+            .filter_map(|(_, s)| s.namespace.as_deref())
+            .collect();
+        assert_eq!(nomes, [NAMESPACE, "sparky-quick-panel"], "{kind:?}");
+        let margem = criadas.last().and_then(|(_, s)| s.margin);
         assert_eq!(margem, Some((6, 10, 0, 0)), "{kind:?}");
     }
 }
@@ -58,8 +65,8 @@ async fn trocar_de_area_pela_barra_fecha_o_painel() {
 async fn cada_monitor_recebe_uma_area_que_fecha_o_painel() {
     let mut bar = bar();
     bar.attach_outputs(Arc::new(FakeOutputs(vec![
-        "DP-1".to_owned(),
-        "HDMI-A-1".to_owned(),
+        monitor("DP-1", Strip::Shown),
+        monitor("HDMI-A-1", Strip::Hidden),
     ])));
     let output = messages(update(&mut bar, Message::Panel(PanelKind::Audio)));
     let areas = superficies(&output)
@@ -74,6 +81,11 @@ async fn cada_monitor_recebe_uma_area_que_fecha_o_painel() {
         })
         .collect();
     assert_eq!(saidas, ["DP-1", "HDMI-A-1"]);
+    let topos: Vec<_> = areas
+        .iter()
+        .filter_map(|(_, settings)| settings.margin.map(|margin| margin.0))
+        .collect();
+    assert_eq!(topos, [26, 0]);
     let janelas: Vec<_> = areas.iter().map(|(id, _)| *id).collect();
     assert_eq!(bar.panels.outside, janelas);
     let output = messages(update(&mut bar, Message::ClosePanel));
@@ -82,7 +94,7 @@ async fn cada_monitor_recebe_uma_area_que_fecha_o_painel() {
 }
 
 #[tokio::test]
-async fn a_area_de_fora_fica_abaixo_do_print_e_nao_pega_o_teclado() {
+async fn a_area_de_fora_cobre_a_tela_cheia_e_nao_pega_o_teclado() {
     let mut bar = bar();
     let output = messages(update(&mut bar, Message::Panel(PanelKind::Agents)));
     let area = superficies(&output)
@@ -92,7 +104,7 @@ async fn a_area_de_fora_fica_abaixo_do_print_e_nao_pega_o_teclado() {
     let Some(area) = area else {
         panic!("deveria criar a área de fora")
     };
-    assert!(matches!(area.layer, Layer::Top));
+    assert!(matches!(area.layer, Layer::Overlay));
     assert_eq!(area.keyboard_interactivity, KeyboardInteractivity::None);
     assert_eq!(area.margin, Some((26, 0, 0, 0)));
 }
@@ -127,6 +139,13 @@ async fn trocar_de_painel_deixa_uma_area_so() {
     assert!(antigas.iter().all(|janela| removes(&output, *janela)));
     assert_eq!(bar.panels.outside.len(), 1);
     assert_ne!(bar.panels.outside, antigas);
+}
+
+fn monitor(name: &str, strip: Strip) -> Monitor {
+    Monitor {
+        name: name.to_owned(),
+        strip,
+    }
 }
 
 fn clique(tela: iced::Element<'_, Message>, tamanho: Size, botao: mouse::Button) -> bool {

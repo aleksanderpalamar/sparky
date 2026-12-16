@@ -2,6 +2,7 @@ use std::sync::Mutex;
 
 use sparky_ipc::{IpcError, WorkspaceInfo};
 
+use crate::domain::monitor::Monitor;
 use crate::ports::outputs::Outputs;
 use crate::ports::workspaces::Workspaces;
 
@@ -41,10 +42,10 @@ impl Workspaces for FakeWorkspaces {
     }
 }
 
-pub struct FakeOutputs(pub Vec<String>);
+pub struct FakeOutputs(pub Vec<Monitor>);
 
 impl Outputs for FakeOutputs {
-    fn names(&self) -> Vec<String> {
+    fn list(&self) -> Vec<Monitor> {
         self.0.clone()
     }
 }
