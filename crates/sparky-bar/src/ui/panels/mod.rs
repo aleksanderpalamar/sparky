@@ -1,4 +1,6 @@
 mod agents;
+#[cfg(test)]
+mod agents_tests;
 mod audio;
 mod bluetooth;
 mod bluetooth_rows;
@@ -79,8 +81,16 @@ pub fn view<'a>(
 }
 
 pub fn action<'a>(skin: &Skin, label: impl Into<String>, message: Message) -> Element<'a, Message> {
+    action_with(skin, text(label.into()).size(12), message)
+}
+
+fn action_with<'a>(
+    skin: &Skin,
+    content: impl Into<Element<'a, Message>>,
+    message: Message,
+) -> Element<'a, Message> {
     let skin = *skin;
-    button(text(label.into()).size(12))
+    button(content)
         .padding([6, 8])
         .on_press(message)
         .style(move |_, status| {

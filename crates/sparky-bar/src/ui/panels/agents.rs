@@ -1,12 +1,16 @@
-use iced::widget::{column, progress_bar, row, rule, text};
+use iced::widget::{column, container, progress_bar, row, rule, text};
 use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 
-use super::action;
+use super::{action, action_with};
 use crate::app::{message::Message, panel_state::Panels};
 use crate::domain::agents::{Agent, AgentId, Period, Quota};
 use crate::domain::quota_alert::alert;
+use crate::ui::{style::ICON_SIZE, symbol::picture};
 use crate::{i18n, ui};
+
+const TERMINAL: &str = "sparky-terminal-symbolic";
+const TERMINAL_GLYPH: &str = "󰆍";
 
 pub fn view<'a>(skin: &Skin, panels: &'a Panels) -> Element<'a, Message> {
     let summary = i18n::with(
@@ -93,11 +97,7 @@ fn card<'a>(skin: &Skin, agent: &'a Agent) -> Element<'a, Message> {
     ]
     .spacing(4)
     .width(Length::Fill);
-    let open = action(
-        skin,
-        i18n::text("agents-open"),
-        Message::AgentsLaunch(agent.id.clone()),
-    );
+    let open = open_button(skin, agent.id.clone());
     let mut controls = row![open].spacing(6).align_y(Alignment::Center);
     if let (AgentId::Local(name), true) = (&agent.id, agent.running) {
         controls = controls.push(action(
@@ -111,6 +111,13 @@ fn card<'a>(skin: &Skin, agent: &'a Agent) -> Element<'a, Message> {
         content = content.push(quota_row(skin, quota));
     }
     content.into()
+}
+
+pub(super) fn open_button<'a>(skin: &Skin, id: AgentId) -> Element<'a, Message> {
+    let picture = container(picture(TERMINAL, skin.foreground, TERMINAL_GLYPH))
+        .center_x(ICON_SIZE)
+        .center_y(ICON_SIZE);
+    action_with(skin, picture, Message::AgentsLaunch(id))
 }
 
 fn quota_row<'a>(skin: &Skin, quota: &Quota) -> Element<'a, Message> {
