@@ -17,6 +17,7 @@ pub mod disk_trash;
 #[cfg(test)]
 mod disk_trash_tests;
 pub mod extract;
+mod extract_output;
 mod extract_pace;
 #[cfg(test)]
 mod extract_password_tests;
@@ -77,6 +78,9 @@ pub mod watch;
 #[cfg(test)]
 mod watch_tests;
 pub mod xdg_open;
+#[cfg(test)]
+mod zip_collision_tests;
+mod zip_encryption;
 
 #[cfg(test)]
 mod home_trash_tests;

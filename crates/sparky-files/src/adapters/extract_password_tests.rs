@@ -9,9 +9,13 @@ use crate::domain::archive::Extraction;
 use crate::domain::transfer::Pace;
 
 fn trancado(dir: &Path) -> std::path::PathBuf {
+    trancado_com(dir, "segredo.txt")
+}
+
+fn trancado_com(dir: &Path, nome: &str) -> std::path::PathBuf {
     let origem = dir.join("origem");
     assert!(fs::create_dir(&origem).is_ok());
-    assert!(fs::write(origem.join("segredo.txt"), "oi").is_ok());
+    assert!(fs::write(origem.join(nome), "oi").is_ok());
     let arquivo = dir.join("trancado.zip");
     let feito = Command::new("bsdtar")
         .args(["--format", "zip", "--options", "zip:encryption=zipcrypt"])
@@ -19,7 +23,7 @@ fn trancado(dir: &Path) -> std::path::PathBuf {
         .arg(&arquivo)
         .arg("-C")
         .arg(&origem)
-        .arg("segredo.txt")
+        .arg(nome)
         .status();
     assert!(feito.is_ok_and(|status| status.success()));
     arquivo
@@ -47,6 +51,42 @@ fn zip_com_senha_pede_a_senha_e_recusa_a_errada_sem_deixar_restos() {
             .as_deref(),
         Some("oi")
     );
+}
+
+#[test]
+fn nome_parecido_com_erro_de_leitura_extrai_com_a_senha_certa() {
+    for nome in [
+        "relatorio: ZIP bad CRC: b.txt",
+        "relatorio: ZIP decompression failed (1).txt",
+        "relatorio: ZIP uncompressed data is b.txt",
+        "relatorio: ZIP compressed data is wrong size (1).txt",
+    ] {
+        let dir = pasta();
+        let arquivo = trancado_com(dir.path(), nome);
+        let destino = dir.path().join("destino");
+        assert!(fs::create_dir(&destino).is_ok());
+        let certa = extract(&arquivo, &destino, Some("certa"), &mut |_| Pace::Go);
+        assert_eq!(certa.ok(), Some(Extraction::Done(destino.join(nome))));
+    }
+}
+
+#[test]
+fn nome_parecido_com_senha_recusada_extrai_com_a_senha_certa() {
+    for nome in [
+        "relatorio: Incorrect passphrase.txt",
+        "relatorio: Passphrase required for this entry.txt",
+        "relatorio: Too many incorrect passphrases.txt",
+        "relatório: Incorrect passphrase.txt",
+    ] {
+        let dir = pasta();
+        let arquivo = trancado_com(dir.path(), nome);
+        let destino = dir.path().join("destino");
+        assert!(fs::create_dir(&destino).is_ok());
+        let errada = extract(&arquivo, &destino, Some("errada"), &mut |_| Pace::Go);
+        assert_eq!(errada.ok(), Some(Extraction::Locked));
+        let certa = extract(&arquivo, &destino, Some("certa"), &mut |_| Pace::Go);
+        assert_eq!(certa.ok(), Some(Extraction::Done(destino.join(nome))));
+    }
 }
 
 #[test]
