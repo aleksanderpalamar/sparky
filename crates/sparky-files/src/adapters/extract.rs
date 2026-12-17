@@ -1,17 +1,17 @@
 use std::fs::{self, Permissions};
-use std::io::{self, BufRead, BufReader};
+use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStderr, Command, Stdio};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
-use std::thread;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
 
 use rustix::process::{Pid, kill_process};
 use tempfile::TempDir;
 
+use crate::adapters::extract_output::{Outcome, read_lines};
 use crate::adapters::extract_pace::{Run, settle, steer};
-use crate::adapters::passphrase::{locked, refused};
+use crate::adapters::passphrase::{Reading, locked, refused, unreadable};
 use crate::adapters::staged::rename_noreplace;
 use crate::domain::archive::{Extraction, Placement, extractable, placement};
 use crate::domain::naming::free_name;
@@ -23,7 +23,7 @@ pub(super) const POLL: Duration = Duration::from_millis(100);
 const NO_PASSPHRASE: &str = "\u{1}sparky-files-sem-senha";
 
 enum Followed {
-    Finished(Option<String>),
+    Finished(Outcome),
     Locked,
     Cancelled,
 }
@@ -59,14 +59,19 @@ pub fn extract(
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()?;
-    let complaint = match follow(archive, &mut child, &mut progress, advance)? {
-        Followed::Finished(complaint) => complaint,
+    let outcome = match follow(&mut child, &mut progress, advance)? {
+        Followed::Finished(outcome) => outcome,
         Followed::Locked => return Ok(abandon(&mut child, Extraction::Locked)),
         Followed::Cancelled => return Ok(abandon(&mut child, Extraction::Cancelled)),
     };
     if !child.wait()?.success() {
+        if refused(outcome.reading, archive) {
+            return Ok(Extraction::Locked);
+        }
         return Err(io::Error::other(
-            complaint.unwrap_or_else(|| i18n::text("extract-failed")),
+            outcome
+                .complaint
+                .unwrap_or_else(|| i18n::text("extract-failed")),
         ));
     }
     if !settle(advance, progress) {
@@ -105,32 +110,34 @@ fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
 }
 
 fn follow(
-    archive: &Path,
     child: &mut Child,
     progress: &mut Progress,
     advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Followed> {
     let Some(stderr) = child.stderr.take() else {
-        return Ok(Followed::Finished(None));
+        return Ok(Followed::Finished(Outcome::default()));
     };
     let lines = read_lines(stderr);
-    let mut complaint = None;
+    let mut outcome = Outcome::default();
     let mut run = Run::Running;
     loop {
         match lines.recv_timeout(POLL) {
             Ok(line) => {
                 let line = line?;
-                if refused(&line, archive) {
+                if locked(&line) {
                     return Ok(Followed::Locked);
                 }
                 if !line.starts_with("x ") {
-                    complaint = Some(line);
+                    outcome.complaint = Some(line);
                     continue;
+                }
+                if unreadable(&line) {
+                    outcome.reading = Reading::Suspect;
                 }
                 progress.items_done += 1;
             }
             Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => return Ok(Followed::Finished(complaint)),
+            Err(RecvTimeoutError::Disconnected) => return Ok(Followed::Finished(outcome)),
         }
         let pace = advance(*progress);
         if pace == Pace::Stop {
@@ -142,18 +149,6 @@ fn follow(
         }
         run = next;
     }
-}
-
-fn read_lines(stderr: ChildStderr) -> Receiver<io::Result<String>> {
-    let (sender, lines) = mpsc::channel();
-    thread::spawn(move || {
-        for line in BufReader::new(stderr).lines() {
-            if sender.send(line).is_err() {
-                return;
-            }
-        }
-    });
-    lines
 }
 
 fn place(staging: TempDir, into: &Path, stem: &str) -> io::Result<PathBuf> {

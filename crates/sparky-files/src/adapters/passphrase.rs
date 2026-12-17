@@ -14,15 +14,22 @@ const UNREADABLE_ERRORS: [&str; 4] = [
     ": ZIP compressed data is wrong size (",
 ];
 
-pub(super) fn refused(message: &str, archive: &Path) -> bool {
-    locked(message) || (unreadable(message) && encrypted(archive).unwrap_or(false))
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum Reading {
+    #[default]
+    Clean,
+    Suspect,
+}
+
+pub(super) fn refused(reading: Reading, archive: &Path) -> bool {
+    reading == Reading::Suspect && encrypted(archive).unwrap_or(false)
 }
 
 pub(super) fn locked(message: &str) -> bool {
     mentions(message, &PASSPHRASE_ERRORS)
 }
 
-fn unreadable(message: &str) -> bool {
+pub(super) fn unreadable(message: &str) -> bool {
     mentions(message, &UNREADABLE_ERRORS)
 }
 

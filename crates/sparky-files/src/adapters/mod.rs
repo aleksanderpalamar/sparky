@@ -17,6 +17,7 @@ pub mod disk_trash;
 #[cfg(test)]
 mod disk_trash_tests;
 pub mod extract;
+mod extract_output;
 mod extract_pace;
 #[cfg(test)]
 mod extract_password_tests;
