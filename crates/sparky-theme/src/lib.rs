@@ -27,6 +27,8 @@ mod names_tests;
 mod skin_glass_tests;
 #[cfg(test)]
 mod terminal_tests;
+#[cfg(test)]
+mod vice_tests;
 
 pub const FONT_FAMILY: &str = "JetBrainsMono Nerd Font";
 
