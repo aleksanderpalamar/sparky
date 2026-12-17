@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs::{self, Permissions};
 use std::io;
 use std::os::unix::fs::PermissionsExt;
@@ -20,6 +21,7 @@ use crate::i18n;
 
 const TOOL: &str = "bsdtar";
 pub(super) const POLL: Duration = Duration::from_millis(100);
+const ENTRY: &str = "x ";
 const NO_PASSPHRASE: &str = "\u{1}sparky-files-sem-senha";
 
 enum Followed {
@@ -35,11 +37,11 @@ pub fn extract(
     advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Extraction> {
     let passphrase = passphrase.unwrap_or(NO_PASSPHRASE);
-    let Some(total) = count(archive, passphrase)? else {
+    let Some(names) = list(archive, passphrase)? else {
         return Ok(Extraction::Locked);
     };
     let mut progress = Progress {
-        items_total: total,
+        items_total: names.len(),
         ..Progress::default()
     };
     if !settle(advance, progress) {
@@ -59,7 +61,12 @@ pub fn extract(
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()?;
-    let outcome = match follow(&mut child, &mut progress, advance)? {
+    let outcome = match follow(
+        &mut child,
+        &names.into_iter().collect(),
+        &mut progress,
+        advance,
+    )? {
         Followed::Finished(outcome) => outcome,
         Followed::Locked => return Ok(abandon(&mut child, Extraction::Locked)),
         Followed::Cancelled => return Ok(abandon(&mut child, Extraction::Cancelled)),
@@ -86,7 +93,7 @@ fn abandon(child: &mut Child, ending: Extraction) -> Extraction {
     ending
 }
 
-fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
+fn list(archive: &Path, passphrase: &str) -> io::Result<Option<Vec<String>>> {
     let listed = Command::new(TOOL)
         .arg("-tf")
         .arg(archive)
@@ -100,17 +107,19 @@ fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
         }
         return Err(io::Error::other(i18n::text("extract-failed")));
     }
+    let names = String::from_utf8_lossy(&listed.stdout);
     Ok(Some(
-        listed
-            .stdout
-            .split(|byte| *byte == b'\n')
-            .filter(|line| !line.is_empty())
-            .count(),
+        names
+            .lines()
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned)
+            .collect(),
     ))
 }
 
 fn follow(
     child: &mut Child,
+    names: &HashSet<String>,
     progress: &mut Progress,
     advance: &mut dyn FnMut(Progress) -> Pace,
 ) -> io::Result<Followed> {
@@ -124,14 +133,17 @@ fn follow(
         match lines.recv_timeout(POLL) {
             Ok(line) => {
                 let line = line?;
-                if locked(&line) {
+                let listed = line
+                    .strip_prefix(ENTRY)
+                    .is_some_and(|name| names.contains(name));
+                if !listed && locked(&line) {
                     return Ok(Followed::Locked);
                 }
-                if !line.starts_with("x ") {
+                if !line.starts_with(ENTRY) {
                     outcome.complaint = Some(line);
                     continue;
                 }
-                if unreadable(&line) {
+                if !listed && unreadable(&line) {
                     outcome.reading = Reading::Suspect;
                 }
                 progress.items_done += 1;
