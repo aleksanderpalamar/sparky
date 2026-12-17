@@ -77,6 +77,9 @@ pub mod watch;
 #[cfg(test)]
 mod watch_tests;
 pub mod xdg_open;
+#[cfg(test)]
+mod zip_collision_tests;
+mod zip_encryption;
 
 #[cfg(test)]
 mod home_trash_tests;

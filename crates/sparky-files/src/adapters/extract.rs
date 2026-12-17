@@ -11,7 +11,7 @@ use rustix::process::{Pid, kill_process};
 use tempfile::TempDir;
 
 use crate::adapters::extract_pace::{Run, settle, steer};
-use crate::adapters::passphrase::locked;
+use crate::adapters::passphrase::{locked, refused};
 use crate::adapters::staged::rename_noreplace;
 use crate::domain::archive::{Extraction, Placement, extractable, placement};
 use crate::domain::naming::free_name;
@@ -59,7 +59,7 @@ pub fn extract(
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()?;
-    let complaint = match follow(&mut child, &mut progress, advance)? {
+    let complaint = match follow(archive, &mut child, &mut progress, advance)? {
         Followed::Finished(complaint) => complaint,
         Followed::Locked => return Ok(abandon(&mut child, Extraction::Locked)),
         Followed::Cancelled => return Ok(abandon(&mut child, Extraction::Cancelled)),
@@ -105,6 +105,7 @@ fn count(archive: &Path, passphrase: &str) -> io::Result<Option<usize>> {
 }
 
 fn follow(
+    archive: &Path,
     child: &mut Child,
     progress: &mut Progress,
     advance: &mut dyn FnMut(Progress) -> Pace,
@@ -119,7 +120,7 @@ fn follow(
         match lines.recv_timeout(POLL) {
             Ok(line) => {
                 let line = line?;
-                if locked(&line) {
+                if refused(&line, archive) {
                     return Ok(Followed::Locked);
                 }
                 if !line.starts_with("x ") {
