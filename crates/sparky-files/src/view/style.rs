@@ -17,6 +17,7 @@ pub const SIZE_WIDTH: f32 = 90.0;
 pub const DATE_WIDTH: f32 = 140.0;
 pub const GRID_ICON: f32 = 56.0;
 pub const LIST_ICON: f32 = 22.0;
+pub const SCROLLBAR_WIDTH: f32 = 10.0;
 const CHROME: f32 = HEADER_HEIGHT + ROW_HEIGHT + STATUS_HEIGHT;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -48,7 +49,7 @@ pub fn layout_for(mode: ViewMode, size: Size, metrics: Metrics) -> Layout {
     if mode == ViewMode::List {
         return Layout::new(1, rows_for(size.height, metrics.row_height));
     }
-    let width = (size.width - SIDEBAR_WIDTH - PADDING * 2.0).max(1.0);
+    let width = grid_width(size);
     let height = (size.height - HEADER_HEIGHT - STATUS_HEIGHT - PADDING * 2.0).max(1.0);
     Layout::new(
         ((width + SPACING) / (metrics.tile_width + SPACING)).floor() as usize,
@@ -75,7 +76,7 @@ pub fn cells_for(
             0.0,
         ),
         ViewMode::Grid => {
-            let width = (size.width - SIDEBAR_WIDTH - PADDING * 2.0).max(1.0);
+            let width = grid_width(size);
             let gaps = SPACING * layout.columns.saturating_sub(1) as f32;
             let cells = Cells {
                 columns: layout.columns,
@@ -87,6 +88,10 @@ pub fn cells_for(
             (cells, PADDING)
         }
     }
+}
+
+fn grid_width(size: Size) -> f32 {
+    (size.width - SIDEBAR_WIDTH - SCROLLBAR_WIDTH - PADDING * 2.0).max(1.0)
 }
 
 pub fn dialog(skin: Skin, fill: Color) -> container::Style {

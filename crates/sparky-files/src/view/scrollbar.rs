@@ -4,20 +4,21 @@ use iced::{Background, Element, Length, Theme, border};
 use crate::app::message::Message;
 use crate::app::state::Files;
 use crate::domain::scrollbar::{Grip, Leap};
-
-const WIDTH: f32 = 10.0;
+use crate::view::style::SCROLLBAR_WIDTH;
 
 pub fn with_bar<'a>(files: &Files, body: Element<'a, Message>) -> Element<'a, Message> {
-    iced::widget::row![body, bar(files)]
+    let both = iced::widget::row![body, bar(files)]
         .width(Length::Fill)
-        .height(Length::Fill)
+        .height(Length::Fill);
+    mouse_area(both)
+        .on_scroll(crate::view::wheel::message)
         .into()
 }
 
 fn bar<'a>(files: &Files) -> Element<'a, Message> {
     let track = files.bar_track();
     let Some(thumb) = files.bar_span().thumb(track) else {
-        return Space::new().into();
+        return Space::new().width(SCROLLBAR_WIDTH).into();
     };
     let held = files.grip != Grip::Idle;
     let after = (track - thumb.offset - thumb.length).max(0.0);
@@ -29,7 +30,7 @@ fn bar<'a>(files: &Files) -> Element<'a, Message> {
         mouse_area(gap(after)).on_press(Message::BarLeap(Leap::Down)),
     ];
     container(rail)
-        .width(WIDTH)
+        .width(SCROLLBAR_WIDTH)
         .height(track)
         .style(|theme: &Theme| paint(theme.extended_palette().background.weak.color.into()))
         .into()

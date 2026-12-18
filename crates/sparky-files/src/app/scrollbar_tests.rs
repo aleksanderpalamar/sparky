@@ -102,3 +102,19 @@ fn rodinha_do_mouse_desce_a_lista() {
     }
     assert_eq!(cena.files.viewport.top(), 3);
 }
+
+#[test]
+fn selecao_por_arraste_usa_a_largura_da_grade_sem_a_barra() {
+    use crate::domain::grid::ViewMode;
+    use crate::view::style::{SCROLLBAR_WIDTH, cells_for, layout_for, metrics};
+    use sparky_ui::style::{PADDING, SIDEBAR_WIDTH, SPACING};
+    let cena = pasta_cheia();
+    let tamanho = cena.files.size;
+    let medidas = metrics(cena.files.zooms);
+    let grade = layout_for(ViewMode::Grid, tamanho, medidas);
+    let (celulas, _) = cells_for(ViewMode::Grid, tamanho, medidas, grade, 0);
+    let ocupada = celulas.width * grade.columns as f32 + SPACING * (grade.columns - 1) as f32;
+    let desenhada = tamanho.width - SIDEBAR_WIDTH - SCROLLBAR_WIDTH - PADDING * 2.0;
+    assert!((ocupada - desenhada).abs() < 0.01);
+    assert!(grade.columns as f32 * (medidas.tile_width + SPACING) - SPACING <= desenhada);
+}

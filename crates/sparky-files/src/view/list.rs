@@ -34,7 +34,6 @@ pub fn list(files: &Files) -> Element<'_, Message> {
     };
     let content = container(body).width(Length::Fill).height(Length::Fill);
     let area = mouse_area(with_band(files, content.into()))
-        .on_scroll(crate::view::wheel::message)
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);

@@ -49,7 +49,6 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
         .height(Length::Fill)
         .padding(PADDING);
     let area = mouse_area(with_band(files, content.into()))
-        .on_scroll(crate::view::wheel::message)
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);
