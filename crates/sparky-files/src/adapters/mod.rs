@@ -74,6 +74,8 @@ pub mod transfer;
 mod transfer_tests;
 mod trash_files;
 pub mod tree;
+#[cfg(test)]
+mod tree_tests;
 pub mod watch;
 #[cfg(test)]
 mod watch_tests;
