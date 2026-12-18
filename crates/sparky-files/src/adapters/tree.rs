@@ -67,7 +67,17 @@ fn copy_file(
             return Err(io::ErrorKind::Interrupted.into());
         }
     }
-    output.set_permissions(metadata.permissions())
+    permissions_kept(output.set_permissions(metadata.permissions()))
+}
+
+pub(super) fn permissions_kept(result: io::Result<()>) -> io::Result<()> {
+    match result
+        .as_ref()
+        .map_err(|error| error.raw_os_error().map(Errno::from_raw_os_error))
+    {
+        Err(Some(Errno::OPNOTSUPP | Errno::NOSYS | Errno::PERM)) => Ok(()),
+        _ => result,
+    }
 }
 
 fn chunk(input: &mut File, output: &mut File, buffer: &mut Vec<u8>) -> io::Result<u64> {
