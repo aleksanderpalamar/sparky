@@ -16,7 +16,6 @@ use crate::view::style::metrics;
 use sparky_ui::style::{Highlight, PADDING, SPACING, TEXT_SIZE};
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
-    let tile_height = metrics(files.zooms).tile_height;
     let range = files
         .layout
         .range(files.viewport.top(), files.listing.len());
@@ -50,7 +49,7 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
         .height(Length::Fill)
         .padding(PADDING);
     let area = mouse_area(with_band(files, content.into()))
-        .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
+        .on_scroll(crate::view::wheel::message)
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);

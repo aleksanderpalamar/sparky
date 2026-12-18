@@ -20,7 +20,6 @@ use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
 use sparky_ui::style::{Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
 
 pub fn list(files: &Files) -> Element<'_, Message> {
-    let row_height = metrics(files.zooms).row_height;
     let range = files.viewport.range(files.listing.len());
     let rows = range.filter_map(|index| {
         let entry = files.listing.get(index)?;
@@ -35,7 +34,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
     };
     let content = container(body).width(Length::Fill).height(Length::Fill);
     let area = mouse_area(with_band(files, content.into()))
-        .on_scroll(move |delta| crate::view::wheel::message(delta, row_height))
+        .on_scroll(crate::view::wheel::message)
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);

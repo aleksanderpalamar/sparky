@@ -69,6 +69,7 @@ pub mod transfer;
 pub mod trash_info;
 pub mod typing;
 pub mod undo;
+pub mod wheel;
 
 #[cfg(test)]
 mod thumbnail_tests;
@@ -96,3 +97,5 @@ mod listing_tests;
 mod order_tests;
 #[cfg(test)]
 mod scrollbar_tests;
+#[cfg(test)]
+mod wheel_tests;

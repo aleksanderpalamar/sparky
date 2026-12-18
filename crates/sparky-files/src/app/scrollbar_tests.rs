@@ -72,3 +72,33 @@ fn pasta_pequena_nao_mostra_barra() {
     let cena = Cena::nova();
     assert_eq!(cena.files.bar_span().thumb(cena.files.bar_track()), None);
 }
+
+#[test]
+fn rodinha_do_mouse_desce_a_grade_tres_linhas_por_giro() {
+    use iced::mouse::ScrollDelta;
+    let mut cena = pasta_cheia();
+    let giro = ScrollDelta::Pixels { x: 0.0, y: -15.0 };
+    cena.mandar(crate::view::wheel::message(giro));
+    assert_eq!(cena.files.viewport.top(), 3);
+    cena.mandar(crate::view::wheel::message(giro));
+    assert_eq!(cena.files.viewport.top(), 6);
+    cena.mandar(crate::view::wheel::message(ScrollDelta::Pixels {
+        x: 0.0,
+        y: 15.0,
+    }));
+    assert_eq!(cena.files.viewport.top(), 3);
+}
+
+#[test]
+fn rodinha_do_mouse_desce_a_lista() {
+    use iced::mouse::ScrollDelta;
+    let mut cena = pasta_cheia();
+    cena.mandar(Message::Key(Key::Character("2".into()), Modifiers::CTRL));
+    for _ in 0..6 {
+        cena.mandar(crate::view::wheel::message(ScrollDelta::Pixels {
+            x: 0.0,
+            y: -2.5,
+        }));
+    }
+    assert_eq!(cena.files.viewport.top(), 3);
+}

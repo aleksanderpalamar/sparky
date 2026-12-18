@@ -28,7 +28,7 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
     match message {
         Message::Palette(palette) => files.skin = sparky_theme::Skin::new(palette),
         Message::Scrolled(lines) => files.scrolled(lines),
-        Message::Wheel(lines, toward) => files.wheel(lines, toward),
+        Message::Wheel(rows, toward) => files.wheel(rows, toward),
         Message::Pointer(point) => return files.pointer_at(point),
         Message::Released => return files.release_all(),
         Message::AreaMoved(point) => files.area_moved(point),

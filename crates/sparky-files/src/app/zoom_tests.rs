@@ -53,14 +53,14 @@ fn zoom_vale_para_todas_as_abas() {
 fn ctrl_e_roda_do_mouse_ampliam_e_reduzem_sem_rolar() {
     let mut cena = Cena::nova();
     cena.mandar(Message::Modifiers(Modifiers::CTRL));
-    cena.mandar(Message::Wheel(-3, Toward::Up));
+    cena.mandar(Message::Wheel(-3.0, Toward::Up));
     assert_eq!(cena.files.zooms.grid, 125);
-    cena.mandar(Message::Wheel(3, Toward::Down));
-    cena.mandar(Message::Wheel(3, Toward::Down));
+    cena.mandar(Message::Wheel(3.0, Toward::Down));
+    cena.mandar(Message::Wheel(3.0, Toward::Down));
     assert_eq!(cena.files.zooms.grid, 75);
     assert_eq!(cena.files.viewport.top(), 0);
     cena.mandar(Message::Modifiers(Modifiers::empty()));
-    cena.mandar(Message::Wheel(3, Toward::Down));
+    cena.mandar(Message::Wheel(3.0, Toward::Down));
     assert_eq!(cena.files.zooms.grid, 75);
 }
 
@@ -68,10 +68,10 @@ fn ctrl_e_roda_do_mouse_ampliam_e_reduzem_sem_rolar() {
 fn ctrl_e_movimento_pequeno_do_touchpad_tambem_amplia() {
     let mut cena = Cena::nova();
     cena.mandar(Message::Modifiers(Modifiers::CTRL));
-    cena.mandar(Message::Wheel(0, Toward::Up));
-    cena.mandar(Message::Wheel(0, Toward::Up));
+    cena.mandar(Message::Wheel(0.0, Toward::Up));
+    cena.mandar(Message::Wheel(0.0, Toward::Up));
     assert_eq!(cena.files.zooms.grid, 150);
-    cena.mandar(Message::Wheel(0, Toward::Still));
+    cena.mandar(Message::Wheel(0.0, Toward::Still));
     assert_eq!(cena.files.zooms.grid, 150);
 }
 

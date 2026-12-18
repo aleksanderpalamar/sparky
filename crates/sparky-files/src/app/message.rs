@@ -34,7 +34,7 @@ pub enum Message {
     Clicked(usize),
     Activated(usize),
     Scrolled(isize),
-    Wheel(isize, Toward),
+    Wheel(f32, Toward),
     Pointer(Point),
     AreaMoved(Point),
     BandPress,
