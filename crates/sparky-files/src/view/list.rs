@@ -14,6 +14,7 @@ use crate::i18n;
 use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
 use crate::view::labels::{self, Tone};
+use crate::view::scrollbar::with_bar;
 use crate::view::selection_style;
 use crate::view::style::{DATE_WIDTH, ROW_HEIGHT, SIZE_WIDTH, metrics};
 use sparky_ui::style::{Highlight, PADDING, SMALL_TEXT, SPACING, TEXT_SIZE};
@@ -38,7 +39,7 @@ pub fn list(files: &Files) -> Element<'_, Message> {
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
         .on_right_press(Message::ContextBackground);
-    column![titles(files), area]
+    column![titles(files), with_bar(files, area.into())]
         .width(Length::Fill)
         .height(Length::Fill)
         .into()

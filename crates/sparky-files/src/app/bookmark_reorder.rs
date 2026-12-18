@@ -34,6 +34,7 @@ impl Files {
         {
             self.bookmarks.reorder = Reorder::Dragging { index, over: None };
         }
+        self.drag_bar(point.y);
         self.pointer_moved(point)
     }
 
@@ -63,6 +64,7 @@ impl Files {
 
     pub fn release_all(&mut self) -> Task<Message> {
         self.band_release();
+        self.let_go_of_bar();
         match std::mem::take(&mut self.bookmarks.reorder) {
             Reorder::Idle => return self.released(),
             Reorder::Pressed { index, .. } => self.open_bookmark(index),

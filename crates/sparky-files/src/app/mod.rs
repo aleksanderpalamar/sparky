@@ -56,6 +56,7 @@ mod recent;
 mod removal;
 mod reveal;
 mod run_command;
+pub mod scrollbar;
 pub mod search;
 mod search_scope;
 mod services;

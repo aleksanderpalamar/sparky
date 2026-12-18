@@ -7,16 +7,16 @@ use crate::app::message::Message;
 use crate::app::run_command::run;
 use crate::app::state::{Files, Mode};
 use crate::app::volumes;
+use crate::domain::scrollbar::Grip;
 
 pub fn update(files: &mut Files, message: Message) -> Task<Message> {
-    let pointer = matches!(
-        message,
-        Message::Pointer(_)
-            | Message::AreaMoved(_)
-            | Message::Hover(_)
-            | Message::Unhover(_)
-            | Message::Modifiers(_)
-    );
+    let pointer = match message {
+        Message::Pointer(_) => files.grip == Grip::Idle,
+        Message::AreaMoved(_) | Message::Hover(_) | Message::Unhover(_) | Message::Modifiers(_) => {
+            true
+        }
+        _ => false,
+    };
     let task = dispatch(files, message);
     if pointer {
         return task;
@@ -33,6 +33,8 @@ fn dispatch(files: &mut Files, message: Message) -> Task<Message> {
         Message::Released => return files.release_all(),
         Message::AreaMoved(point) => files.area_moved(point),
         Message::BandPress => files.band_press(),
+        Message::BarGrab => files.grab_bar(),
+        Message::BarLeap(leap) => files.leap(leap),
         Message::Hover(target) => files.hovered(target),
         Message::Unhover(target) => files.unhovered(target),
         Message::Modifiers(modifiers) => files.hold_keys(modifiers),

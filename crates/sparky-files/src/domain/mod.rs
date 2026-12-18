@@ -51,6 +51,7 @@ pub mod properties;
 pub mod relocation;
 #[cfg(test)]
 mod relocation_tests;
+pub mod scrollbar;
 pub mod search;
 pub mod sidebar_location;
 pub mod size;
@@ -93,3 +94,5 @@ mod listing_range_tests;
 mod listing_tests;
 #[cfg(test)]
 mod order_tests;
+#[cfg(test)]
+mod scrollbar_tests;

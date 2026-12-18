@@ -34,6 +34,7 @@ use crate::domain::order::Folders;
 use crate::domain::places::Place;
 use crate::domain::preferences::{Click, Recents};
 use crate::domain::properties::Properties;
+use crate::domain::scrollbar::Grip;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::sort_memory::SortMemory;
 use crate::domain::tabs::Tabs;
@@ -67,6 +68,7 @@ pub struct Files {
     pub input: String,
     pub clip: Option<Clip>,
     pub pointer: Point,
+    pub grip: Grip,
     pub context: Option<ContextMenu>,
     pub details: Option<Properties>,
     pub open_with: Option<OpenWith>,
@@ -137,6 +139,7 @@ impl Files {
             input: String::new(),
             clip: None,
             pointer: Point::ORIGIN,
+            grip: Grip::Idle,
             context: None,
             details: None,
             open_with: None,
