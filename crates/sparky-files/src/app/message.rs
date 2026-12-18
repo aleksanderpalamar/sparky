@@ -6,6 +6,7 @@ use crate::domain::open_habit::Habit;
 use crate::domain::order::SortKey;
 use crate::domain::permissions::Bit;
 use crate::domain::properties::Contents;
+use crate::domain::scrollbar::Leap;
 use crate::domain::search::SearchEvent;
 use crate::domain::sidebar_location::{SidebarItem, SidebarLocation};
 use crate::domain::thumbnail::Thumbnail;
@@ -33,10 +34,12 @@ pub enum Message {
     Clicked(usize),
     Activated(usize),
     Scrolled(isize),
-    Wheel(isize, Toward),
+    Wheel(f32, Toward),
     Pointer(Point),
     AreaMoved(Point),
     BandPress,
+    BarGrab,
+    BarLeap(Leap),
     Released,
     BookmarkPressed(usize),
     Hover(DropTarget),

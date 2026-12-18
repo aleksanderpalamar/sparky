@@ -51,6 +51,7 @@ pub mod properties;
 pub mod relocation;
 #[cfg(test)]
 mod relocation_tests;
+pub mod scrollbar;
 pub mod search;
 pub mod sidebar_location;
 pub mod size;
@@ -68,6 +69,7 @@ pub mod transfer;
 pub mod trash_info;
 pub mod typing;
 pub mod undo;
+pub mod wheel;
 
 #[cfg(test)]
 mod thumbnail_tests;
@@ -93,3 +95,7 @@ mod listing_range_tests;
 mod listing_tests;
 #[cfg(test)]
 mod order_tests;
+#[cfg(test)]
+mod scrollbar_tests;
+#[cfg(test)]
+mod wheel_tests;

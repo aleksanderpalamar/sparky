@@ -31,12 +31,15 @@ impl Files {
             .scroll(lines, self.layout.row_count(self.listing.len()));
     }
 
-    pub fn wheel(&mut self, lines: isize, toward: Toward) {
+    pub fn wheel(&mut self, rows: f32, toward: Toward) {
         match (self.keys.control(), toward) {
             (true, Toward::Up) => self.zoom(ZoomStep::In),
             (true, Toward::Down) => self.zoom(ZoomStep::Out),
             (true, Toward::Still) => {}
-            (false, _) => self.scrolled(lines),
+            (false, _) => {
+                let lines = self.wheel_carry.take(rows);
+                self.scrolled(lines);
+            }
         }
     }
 

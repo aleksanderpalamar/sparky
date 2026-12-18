@@ -10,12 +10,12 @@ use crate::domain::preferences::Click;
 use crate::i18n;
 use crate::view::band::with_band;
 use crate::view::icon::entry_icon;
+use crate::view::scrollbar::with_bar;
 use crate::view::selection_style;
 use crate::view::style::metrics;
 use sparky_ui::style::{Highlight, PADDING, SPACING, TEXT_SIZE};
 
 pub fn grid(files: &Files) -> Element<'_, Message> {
-    let tile_height = metrics(files.zooms).tile_height;
     let range = files
         .layout
         .range(files.viewport.top(), files.listing.len());
@@ -48,12 +48,11 @@ pub fn grid(files: &Files) -> Element<'_, Message> {
         .width(Length::Fill)
         .height(Length::Fill)
         .padding(PADDING);
-    mouse_area(with_band(files, content.into()))
-        .on_scroll(move |delta| crate::view::wheel::message(delta, tile_height + SPACING))
+    let area = mouse_area(with_band(files, content.into()))
         .on_move(Message::AreaMoved)
         .on_press(Message::BandPress)
-        .on_right_press(Message::ContextBackground)
-        .into()
+        .on_right_press(Message::ContextBackground);
+    with_bar(files, area.into())
 }
 
 fn tile<'a>(files: &'a Files, entry: &'a Entry, index: usize) -> Element<'a, Message> {

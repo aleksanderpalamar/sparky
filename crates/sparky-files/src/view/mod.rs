@@ -16,6 +16,7 @@ pub mod open_with;
 mod open_with_list;
 pub mod operations;
 pub mod properties;
+pub mod scrollbar;
 pub mod search_status;
 pub mod selection_style;
 pub mod sidebar;
