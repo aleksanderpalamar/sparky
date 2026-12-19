@@ -61,6 +61,7 @@ fn listed(client: &mut Client) -> Result<Vec<Seen>, IpcError> {
         Reply::Windows { windows } => Ok(windows
             .into_iter()
             .map(|info| Seen {
+                id: info.id,
                 app_id: info.app_id,
                 focused: info.focused,
                 visible: info.visible,

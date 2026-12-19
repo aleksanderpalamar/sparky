@@ -13,6 +13,7 @@ smithay::backend::renderer::element::render_elements! {
     Plain=SparkyElement<GlesRenderer>,
     Converted=ConvertedSurface,
     Glass=GlassElement,
+    Genie=crate::render::genie::GenieElement,
 }
 
 struct Target {

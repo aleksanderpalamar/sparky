@@ -21,6 +21,7 @@ fn ready() -> Dock {
 
 fn opened() -> Vec<Seen> {
     vec![Seen {
+        id: 1,
         app_id: "firefox".to_owned(),
         focused: true,
         visible: true,

@@ -126,6 +126,7 @@ fn o_dock_anuncia_o_fundo_ao_abrir_e_area_vazia_ao_se_esconder_sem_repetir() {
     };
     let _ = update(&mut dock, Message::Preferences(oculto));
     let janela = Seen {
+        id: 1,
         app_id: "firefox".to_owned(),
         focused: false,
         visible: true,

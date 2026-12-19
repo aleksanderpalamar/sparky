@@ -65,6 +65,7 @@ pub struct Sparky {
     pub glass: crate::render::glass::areas::Areas,
     pub fades: crate::motion::fades::Fades,
     pub slides: crate::motion::slides::Slides,
+    pub genies: crate::motion::genies::Genies,
     pub stacking: crate::layout::stacking::Stacking,
     pub pointer_stale: bool,
     pub xwm: Option<X11Wm>,
@@ -140,6 +141,7 @@ impl Sparky {
             glass: Default::default(),
             fades: Default::default(),
             slides: Default::default(),
+            genies: Default::default(),
             stacking: Default::default(),
             pointer_stale: false,
             xwm: None,
@@ -160,7 +162,8 @@ impl Sparky {
             self.refresh_pointer();
         }
         let now = std::time::Instant::now();
-        self.needs_render |= self.fades.animating(now) || self.slides.animating(now);
+        self.needs_render |=
+            self.fades.animating(now) || self.slides.animating(now) || self.genies.animating(now);
         if std::mem::take(&mut self.needs_render) {
             self.image_capture.generation = self.image_capture.generation.wrapping_add(1);
             self.render_pending();

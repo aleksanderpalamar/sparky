@@ -16,6 +16,7 @@ fn catalog() -> Vec<crate::domain::app::App> {
 
 fn window(visible: bool) -> Seen {
     Seen {
+        id: 1,
         app_id: "firefox".to_owned(),
         focused: false,
         visible,

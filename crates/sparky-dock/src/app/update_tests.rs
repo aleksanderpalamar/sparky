@@ -110,6 +110,7 @@ fn clicar_abre_o_aplicativo_instalado_e_ignora_o_ausente() {
 fn o_dock_mostra_so_os_fixados_instalados_com_o_estado_das_janelas() {
     let mut dock = dock(&Memory::default(), &Started::default(), catalog());
     let seen = crate::domain::presence::Seen {
+        id: 1,
         app_id: "sparky-files".to_owned(),
         focused: true,
         visible: true,

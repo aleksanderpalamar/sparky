@@ -1,4 +1,4 @@
-use sparky_ipc::GlassArea;
+use sparky_ipc::{GlassArea, GlassRect, Toggle};
 
 use crate::domain::app::Launch;
 
@@ -17,4 +17,8 @@ pub trait GlassBoard {
 
 pub trait Painter: Send + Sync {
     fn paint(&self) -> Result<(), String>;
+}
+
+pub trait Toggler {
+    fn toggle(&self, windows: Vec<u64>, icon: GlassRect) -> Result<Toggle, String>;
 }

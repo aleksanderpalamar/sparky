@@ -45,6 +45,13 @@ impl Sparky {
                 self.needs_render = true;
                 Reply::Done
             }
+            Request::Toggle {
+                windows,
+                namespace,
+                icon,
+            } => Reply::Toggled {
+                outcome: self.toggle(&windows, &namespace, icon),
+            },
             Request::Info => Reply::Info {
                 info: self.session_info(),
             },
