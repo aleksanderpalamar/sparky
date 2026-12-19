@@ -96,3 +96,25 @@ fn focar_janela_minimizada_nao_a_torna_a_janela_focada() {
     desktop.focus_window(WindowId(2));
     assert_eq!(desktop.focused_window(), Some(WindowId(1)));
 }
+
+#[test]
+fn janela_em_tela_cheia_ou_maximizada_volta_no_mesmo_estado() {
+    for modo in [
+        crate::workspace::Fullscreen::Monitor,
+        crate::workspace::Fullscreen::Maximized,
+    ] {
+        let mut desktop = desktop_com(&[1, 2]);
+        desktop.focus_window(WindowId(2));
+        desktop.toggle_fullscreen(modo);
+        desktop.minimize(WindowId(2));
+        desktop.restore(WindowId(2));
+        let camada = desktop
+            .arrange()
+            .remove(0)
+            .1
+            .into_iter()
+            .find(|placement| placement.window == WindowId(2))
+            .map(|placement| placement.layer);
+        assert_eq!(camada, Some(Layer::Fullscreen(modo)));
+    }
+}

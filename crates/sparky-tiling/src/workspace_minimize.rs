@@ -1,11 +1,12 @@
 use crate::geometry::Rect;
 use crate::ids::WindowId;
-use crate::workspace::Workspace;
+use crate::workspace::{Fullscreen, Workspace};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Shelved {
     window: WindowId,
     floating: Option<Rect>,
+    fullscreen: Option<Fullscreen>,
 }
 
 impl Workspace {
@@ -18,8 +19,16 @@ impl Workspace {
             .iter()
             .find(|(known, _)| *known == window)
             .map(|(_, frame)| *frame);
+        let fullscreen = self
+            .fullscreen
+            .filter(|(known, _)| *known == window)
+            .map(|(_, mode)| mode);
         self.remove(window);
-        self.minimized.push(Shelved { window, floating });
+        self.minimized.push(Shelved {
+            window,
+            floating,
+            fullscreen,
+        });
         true
     }
 
@@ -35,6 +44,9 @@ impl Workspace {
         match shelved.floating {
             Some(frame) => self.add_floating(window, frame),
             None => self.add_tiled(window, area),
+        }
+        if let Some(mode) = shelved.fullscreen {
+            self.fullscreen = Some((window, mode));
         }
         self.focus(window);
         true

@@ -1,4 +1,6 @@
 mod element;
+#[cfg(test)]
+mod running_tests;
 mod shader;
 mod snapshot;
 
@@ -13,6 +15,7 @@ use smithay::wayland::shell::wlr_layer::Layer;
 
 pub use self::element::GenieElement;
 use crate::motion::genie::{Genie, shape};
+use crate::motion::genies::Genies;
 use crate::render::hdr::colorize::ColorElement;
 use crate::state::Sparky;
 
@@ -22,7 +25,7 @@ pub fn insert(
     output: &Output,
     composed: &mut Vec<ColorElement>,
 ) {
-    let running = state.genies.active(Instant::now());
+    let running = running(state.lock.is_locked(), &state.genies, Instant::now());
     if running.is_empty() {
         return;
     }
@@ -43,6 +46,13 @@ pub fn insert(
             continue;
         };
         composed.insert(at.min(composed.len()), ColorElement::Genie(element));
+    }
+}
+
+fn running(locked: bool, genies: &Genies, now: Instant) -> Vec<(Genie, f32)> {
+    match locked {
+        true => Vec::new(),
+        false => genies.active(now),
     }
 }
 
