@@ -76,6 +76,7 @@ fn paineis_e_formularios_renderizam_sem_servidor_grafico_nos_temas_claro_e_escur
             PanelKind::Bluetooth,
             PanelKind::Agents,
             PanelKind::Pomodoro,
+            PanelKind::Power,
         ] {
             let pixels = render(skin, &ready(), kind);
             assert!(pixels.chunks_exact(4).all(|pixel| pixel[3] == 255));

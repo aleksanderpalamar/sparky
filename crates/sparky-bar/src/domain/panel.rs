@@ -6,6 +6,7 @@ pub enum PanelKind {
     Bluetooth,
     Agents,
     Pomodoro,
+    Power,
 }
 
 impl PanelKind {
@@ -17,6 +18,7 @@ impl PanelKind {
             Self::Bluetooth => (420, 380),
             Self::Agents => (420, 460),
             Self::Pomodoro => (440, 600),
+            Self::Power => (280, 200),
         }
     }
 

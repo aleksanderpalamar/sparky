@@ -16,6 +16,7 @@ mod monitor_tests;
 pub mod network;
 pub mod panel;
 pub mod pixmap;
+pub mod power;
 pub mod prompt;
 pub mod quota_alert;
 pub mod reveal;
@@ -40,6 +41,8 @@ mod tray_layout_tests;
 
 #[cfg(test)]
 mod panel_domain_tests;
+#[cfg(test)]
+mod power_tests;
 
 #[cfg(test)]
 mod bluetooth_devices_tests;

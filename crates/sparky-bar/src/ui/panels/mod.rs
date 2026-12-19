@@ -12,6 +12,7 @@ mod network_metrics;
 mod parts;
 mod pomodoro;
 mod pomodoro_settings;
+mod power;
 mod style;
 
 use iced::widget::{button, column, container, rule, scrollable, text};
@@ -36,6 +37,7 @@ pub fn view<'a>(
         PanelKind::Bluetooth => bluetooth::view(skin, panels),
         PanelKind::Agents => agents::view(skin, panels),
         PanelKind::Pomodoro => pomodoro::view(skin, pomodoro),
+        PanelKind::Power => power::view(skin),
     };
     let body = forms::prompt(skin, panels).unwrap_or(normal);
     let body = match kind {

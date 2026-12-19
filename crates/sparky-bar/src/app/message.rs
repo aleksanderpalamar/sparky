@@ -20,6 +20,7 @@ pub enum Message {
     FocusWorkspace(u32),
     ToggleClock,
     Pomodoro(super::pomodoro::Action),
+    Power(sparky_ipc::SessionAction),
     Notifications(sparky_notifications::client::Event),
     NotificationCommand(sparky_notifications::client::Command),
     NotificationFinished(u64, Result<(), String>),

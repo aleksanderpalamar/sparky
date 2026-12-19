@@ -9,6 +9,7 @@ use crate::domain::clock::{self, ClockFormat};
 use crate::domain::monitor::Monitor;
 use crate::domain::slots::{self, Slot};
 use crate::ports::outputs::Outputs;
+use crate::ports::session::Session;
 use crate::ports::workspaces::Workspaces;
 
 pub struct Bar {
@@ -18,6 +19,7 @@ pub struct Bar {
     skin: Skin,
     workspaces: Arc<dyn Workspaces>,
     outputs: Option<Arc<dyn Outputs>>,
+    session: Option<Arc<dyn Session>>,
     slots: Vec<Slot>,
     clock_format: ClockFormat,
     now: NaiveDateTime,
@@ -33,6 +35,7 @@ impl Bar {
             skin,
             workspaces,
             outputs: None,
+            session: None,
             slots: slots::slots(&[]),
             clock_format: ClockFormat::default(),
             now,
@@ -44,6 +47,17 @@ impl Bar {
 
     pub fn attach_outputs(&mut self, outputs: Arc<dyn Outputs>) {
         self.outputs = Some(outputs);
+    }
+
+    pub fn attach_session(&mut self, session: Arc<dyn Session>) {
+        self.session = Some(session);
+    }
+
+    pub fn leave(&self, action: sparky_ipc::SessionAction) -> Result<(), IpcError> {
+        match &self.session {
+            Some(session) => session.ask(action),
+            None => Err(IpcError::Unavailable),
+        }
     }
 
     pub fn monitors(&self) -> Vec<Monitor> {

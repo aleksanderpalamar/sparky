@@ -38,6 +38,7 @@ pub fn update(bar: &mut Bar, message: Message) -> Task<Message> {
             return super::panel_actions::close(bar);
         }
         Message::ToggleClock => bar.toggle_clock(),
+        Message::Power(action) => return super::power::choose(bar, action),
         Message::Pomodoro(action) => bar.pomodoro.apply(action, std::time::Instant::now()),
         Message::Notifications(event) => return super::notifications::event(bar, event),
         Message::NotificationCommand(command) => {

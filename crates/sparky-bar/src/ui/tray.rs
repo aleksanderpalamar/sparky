@@ -5,6 +5,7 @@ use sparky_theme::Skin;
 use crate::app::message::Message;
 use crate::app::panel_actions::kind;
 use crate::domain::panel::PanelKind;
+use crate::domain::power;
 use crate::domain::quota_alert::Alert;
 use crate::domain::reveal::Expansion;
 use crate::domain::tray::TrayItem;
@@ -12,6 +13,7 @@ use crate::domain::tray_layout::groups;
 use crate::ui::agents_icon;
 use crate::ui::drawer::drawer;
 use crate::ui::style::{HOVER_ALPHA, PADDING_X, SLOT_WIDTH, TEXT_SIZE};
+use crate::ui::symbol::picture;
 use crate::ui::tray_icon::icon;
 use crate::ui::underline::underlined;
 
@@ -29,11 +31,17 @@ pub fn tray<'a>(
             .map(|_| skin.accent)
     };
     let groups = groups(items);
-    let pinned = row(groups
+    let roles: Vec<_> = groups.pinned.iter().map(|item| item.role).collect();
+    let mut pinned: Vec<Element<'a, Message>> = groups
         .pinned
         .into_iter()
-        .map(|item| underlined(icon_button(skin, item), mark(kind(item.role)))))
-    .height(Length::Fill);
+        .map(|item| underlined(icon_button(skin, item), mark(kind(item.role))))
+        .collect();
+    pinned.insert(
+        power::slot(&roles),
+        underlined(power_button(skin), mark(Some(PanelKind::Power))),
+    );
+    let pinned = row(pinned).height(Length::Fill);
     let mut content = row![].height(Length::Fill).align_y(Alignment::Center);
     if !groups.drawer.is_empty() {
         let extent = groups.drawer.len() as f32 * SLOT_WIDTH;
@@ -69,8 +77,22 @@ pub fn tray<'a>(
 }
 
 fn agents_button<'a>(skin: &Skin, alert: Alert) -> Element<'a, Message> {
+    let icon = agents_icon::view(agents_icon::tint(skin, alert), 18.0);
+    slot_button(skin, icon, PanelKind::Agents)
+}
+
+fn power_button<'a>(skin: &Skin) -> Element<'a, Message> {
+    let icon = picture(power::ICON, skin.foreground, power::GLYPH);
+    slot_button(skin, icon, PanelKind::Power)
+}
+
+fn slot_button<'a>(
+    skin: &Skin,
+    icon: Element<'a, Message>,
+    panel: PanelKind,
+) -> Element<'a, Message> {
     let skin = *skin;
-    let icon = container(agents_icon::view(agents_icon::tint(&skin, alert), 18.0))
+    let icon = container(icon)
         .width(Length::Fill)
         .height(Length::Fill)
         .center(Length::Fill);
@@ -78,7 +100,7 @@ fn agents_button<'a>(skin: &Skin, alert: Alert) -> Element<'a, Message> {
         .width(SLOT_WIDTH)
         .height(Length::Fill)
         .padding(0)
-        .on_press(Message::Panel(PanelKind::Agents))
+        .on_press(Message::Panel(panel))
         .style(move |_, status| {
             let hovered = matches!(status, button::Status::Hovered | button::Status::Pressed);
             button::Style {
