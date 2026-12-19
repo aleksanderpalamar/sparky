@@ -2,6 +2,7 @@ use super::app::App;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Seen {
+    pub id: u64,
     pub app_id: String,
     pub focused: bool,
     pub visible: bool,

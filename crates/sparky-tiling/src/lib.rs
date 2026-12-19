@@ -1,5 +1,6 @@
 pub mod desktop;
 mod desktop_groups;
+mod desktop_minimize;
 mod desktop_scratchpad;
 mod desktop_windows;
 mod desktop_workspaces;
@@ -14,10 +15,14 @@ pub mod ids;
 pub mod neighbor;
 mod node;
 pub mod workspace;
+mod workspace_floating;
 pub mod workspace_groups;
+mod workspace_minimize;
 
 #[cfg(test)]
 mod desktop_group_tests;
+#[cfg(test)]
+mod desktop_minimize_tests;
 #[cfg(test)]
 mod desktop_scratchpad_tests;
 #[cfg(test)]

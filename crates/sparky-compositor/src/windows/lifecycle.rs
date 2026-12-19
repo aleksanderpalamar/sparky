@@ -10,6 +10,7 @@ impl Sparky {
         }
         self.frames.forget(id);
         self.tab_paint.forget(id);
+        self.genies.forget(id);
         self.desktop.remove_window(id);
         self.relayout();
     }

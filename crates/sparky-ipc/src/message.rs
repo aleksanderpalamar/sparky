@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::glass::GlassArea;
+use crate::glass::{GlassArea, GlassRect};
 use crate::info::SessionInfo;
+use crate::minimize::Toggle;
 use crate::output::OutputInfo;
 use crate::window::WindowInfo;
 
@@ -9,19 +10,40 @@ use crate::window::WindowInfo;
 #[serde(tag = "request", rename_all = "snake_case")]
 pub enum Request {
     Workspaces,
-    FocusWorkspace { id: u32 },
+    FocusWorkspace {
+        id: u32,
+    },
     Subscribe,
     ReloadConfig,
-    Capture { area: CaptureArea, path: String },
+    Capture {
+        area: CaptureArea,
+        path: String,
+    },
     Outputs,
-    Session { action: SessionAction },
-    Idle { hold: IdleHold },
+    Session {
+        action: SessionAction,
+    },
+    Idle {
+        hold: IdleHold,
+    },
     Info,
-    Drag { uris: Vec<String> },
+    Drag {
+        uris: Vec<String>,
+    },
     Windows,
     WatchWindows,
-    Glass { namespace: String, area: GlassArea },
-    Closing { namespace: String },
+    Glass {
+        namespace: String,
+        area: GlassArea,
+    },
+    Closing {
+        namespace: String,
+    },
+    Toggle {
+        windows: Vec<u64>,
+        namespace: String,
+        icon: GlassRect,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -83,6 +105,7 @@ pub enum Reply {
     Windows { windows: Vec<WindowInfo> },
     Event { event: Event },
     Error { message: String },
+    Toggled { outcome: Toggle },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

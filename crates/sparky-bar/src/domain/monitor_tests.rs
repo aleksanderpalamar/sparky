@@ -14,12 +14,14 @@ fn area(id: u32, monitor: &str) -> WorkspaceInfo {
 
 fn janela(workspace: u32, fullscreen: bool) -> WindowInfo {
     WindowInfo {
+        id: 1,
         app_id: "jogo".to_owned(),
         pid: None,
         workspace: Some(workspace),
         visible: true,
         focused: false,
         fullscreen,
+        minimized: false,
     }
 }
 

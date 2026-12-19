@@ -3,6 +3,7 @@ pub mod colors;
 pub mod cursor;
 pub mod elements;
 pub mod frames;
+pub mod genie;
 pub mod glass;
 pub mod hdr;
 pub mod layers;

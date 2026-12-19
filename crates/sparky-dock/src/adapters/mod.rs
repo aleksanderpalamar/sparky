@@ -14,4 +14,5 @@ mod preferences_tests;
 pub mod start;
 #[cfg(test)]
 mod start_tests;
+pub mod toggler;
 pub mod windows;

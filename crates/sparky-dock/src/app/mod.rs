@@ -30,6 +30,8 @@ mod surface;
 pub mod surfaces;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod toggle_tests;
 pub mod update;
 #[cfg(test)]
 mod update_tests;
@@ -77,6 +79,8 @@ fn boot() -> (Dock, Task<Message>) {
         Box::new(IpcBoard::start()),
         std::sync::Arc::new(crate::adapters::painter::IconsProgram),
     );
+    let mut dock = dock;
+    dock.attach_toggler(Box::new(crate::adapters::toggler::SparkyToggler));
     (
         dock,
         Task::batch([update::load_catalog(), update::measure()]),

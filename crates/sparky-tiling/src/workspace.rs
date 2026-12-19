@@ -4,9 +4,14 @@ use crate::gaps::Gaps;
 use crate::geometry::Rect;
 use crate::groups::Groups;
 use crate::ids::WindowId;
+use crate::workspace_minimize::Shelved;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize), serde(rename_all = "lowercase"))]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum Fullscreen {
     Monitor,
     Maximized,
@@ -40,15 +45,19 @@ pub struct Workspace {
     pub(crate) fullscreen: Option<(WindowId, Fullscreen)>,
     pub(crate) focus: FocusHistory,
     pub(crate) groups: Groups,
+    pub(crate) minimized: Vec<Shelved>,
 }
 
 impl Workspace {
     pub fn is_empty(&self) -> bool {
-        self.tiled.is_empty() && self.floating.is_empty()
+        self.tiled.is_empty() && self.floating.is_empty() && self.minimized.is_empty()
     }
 
     pub fn contains(&self, window: WindowId) -> bool {
-        self.tiled.contains(window) || self.is_floating(window) || self.groups.of(window).is_some()
+        self.tiled.contains(window)
+            || self.is_floating(window)
+            || self.groups.of(window).is_some()
+            || self.is_minimized(window)
     }
 
     pub fn is_floating(&self, window: WindowId) -> bool {
@@ -58,7 +67,14 @@ impl Workspace {
     pub fn windows(&self) -> Vec<WindowId> {
         let floating = self.floating.iter().map(|(window, _)| *window);
         let hidden = self.hidden_members();
-        self.tiled.windows().into_iter().chain(hidden).chain(floating).collect()
+        let minimized = self.minimized_windows();
+        self.tiled
+            .windows()
+            .into_iter()
+            .chain(hidden)
+            .chain(floating)
+            .chain(minimized)
+            .collect()
     }
 
     pub fn focused(&self) -> Option<WindowId> {
@@ -67,13 +83,15 @@ impl Workspace {
 
     pub fn focus(&mut self, window: WindowId) {
         self.show_member(window);
-        if self.contains(window) {
+        if self.contains(window) && !self.is_minimized(window) {
             self.focus.touch(window);
         }
     }
 
     pub fn add_tiled(&mut self, window: WindowId, area: Rect) {
-        let target = self.focused().filter(|focused| self.tiled.contains(*focused));
+        let target = self
+            .focused()
+            .filter(|focused| self.tiled.contains(*focused));
         if let Some(leaf) = target.filter(|leaf| self.groups.of(*leaf).is_some()) {
             self.join(leaf, window);
             return;
@@ -97,7 +115,8 @@ impl Workspace {
             self.fullscreen = None;
         }
         self.focus.forget(window);
-        tiled || before != self.floating.len()
+        let shelved = self.forget_minimized(window);
+        tiled || shelved || before != self.floating.len()
     }
 
     pub fn toggle_floating(&mut self, window: WindowId, area: Rect, size: (i32, i32)) {
@@ -141,19 +160,6 @@ impl Workspace {
         }
     }
 
-    pub fn set_floating_frame(&mut self, window: WindowId, frame: Rect) {
-        if let Some((_, current)) = self.floating.iter_mut().find(|(known, _)| *known == window) {
-            *current = frame;
-        }
-    }
-
-    pub fn translate_floating(&mut self, dx: i32, dy: i32) {
-        for (_, frame) in &mut self.floating {
-            frame.x += dx;
-            frame.y += dy;
-        }
-    }
-
     pub fn arrange(&self, screen: Screen, gaps: Gaps) -> Vec<Placement> {
         let focused = self.focused();
         let place = |window: WindowId, frame: Rect, layer: Layer| Placement {
@@ -166,8 +172,17 @@ impl Workspace {
             .tiled
             .layout(screen.area)
             .into_iter()
-            .map(|(window, tile)| place(window, self.framed(window, gaps.apply(tile, screen.area)), Layer::Tiled));
-        let floating = self.floating.iter().map(|(window, frame)| place(*window, *frame, Layer::Floating));
+            .map(|(window, tile)| {
+                place(
+                    window,
+                    self.framed(window, gaps.apply(tile, screen.area)),
+                    Layer::Tiled,
+                )
+            });
+        let floating = self
+            .floating
+            .iter()
+            .map(|(window, frame)| place(*window, *frame, Layer::Floating));
         let mut placements: Vec<Placement> = tiled.chain(floating).collect();
         if let Some((window, mode)) = self.fullscreen {
             placements.retain(|placement| placement.window != window);

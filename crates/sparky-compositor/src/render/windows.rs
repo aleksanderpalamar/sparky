@@ -72,7 +72,11 @@ where
     R::TextureId: Clone + Texture + Send + 'static,
 {
     let mut elements = Vec::new();
+    let now = Instant::now();
     for placement in placements {
+        if state.genies.hides(placement.window, now) {
+            continue;
+        }
         let Some(window) = state.windows.get(placement.window).cloned() else {
             continue;
         };

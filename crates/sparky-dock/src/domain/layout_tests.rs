@@ -115,3 +115,18 @@ fn o_quadro_tem_folga_para_a_ampliacao_dos_dois_lados() {
     let ampliado = [1.06, 1.39, 1.6, 1.39, 1.06, 1.0];
     assert!(dock.tray_left(&ampliado, frame.size.0 as f32) >= 0.0);
 }
+
+#[test]
+fn o_quadro_do_icone_fica_na_coluna_do_app_e_na_altura_da_bandeja() {
+    let dock = layout(64);
+    let surface = (600, dock.frame(3, false).size.1);
+    let centro = dock.app_centers(3, 600.0)[1];
+    let Some([x, y, largura, altura]) = dock.app_box(3, 1, surface) else {
+        panic!("sem quadro");
+    };
+    assert_eq!((largura, altura), (64, 64));
+    assert_eq!(x, (centro - 32.0).round() as i32);
+    let topo = surface.1 as f32 - super::layout::LIFT - dock.height() + 13.0;
+    assert_eq!(y, topo.round() as i32);
+    assert_eq!(dock.app_box(3, 3, surface), None);
+}

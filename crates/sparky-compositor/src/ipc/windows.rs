@@ -27,6 +27,7 @@ impl Sparky {
             .map(|(id, window)| {
                 let placement = placed.iter().find(|placement| placement.window == id);
                 WindowInfo {
+                    id: id.0,
                     app_id: traits_of(window).app_id,
                     pid: self.pid_of(window),
                     workspace: self.desktop.workspace_of(id).map(|workspace| workspace.0),
@@ -35,6 +36,7 @@ impl Sparky {
                     fullscreen: placement.is_some_and(|placement| {
                         placement.layer == Layer::Fullscreen(Fullscreen::Monitor)
                     }),
+                    minimized: self.desktop.is_minimized(id),
                 }
             })
             .collect()

@@ -48,6 +48,7 @@ pub struct Dock {
     pub displaced: bool,
     store: Box<dyn PinnedStore>,
     pub(super) starter: Box<dyn Starter>,
+    pub(super) toggler: Option<Box<dyn crate::ports::Toggler>>,
     board: Box<dyn GlassBoard>,
     pub painter: std::sync::Arc<dyn Painter>,
     pub launcher: String,
@@ -87,10 +88,15 @@ impl Dock {
             displaced: false,
             store,
             starter,
+            toggler: None,
             board,
             painter,
             launcher: sparky_config::Apps::default().launcher,
         }
+    }
+
+    pub fn attach_toggler(&mut self, toggler: Box<dyn crate::ports::Toggler>) {
+        self.toggler = Some(toggler);
     }
 
     pub fn layout(&self) -> Layout {

@@ -106,6 +106,18 @@ impl Layout {
             .collect()
     }
 
+    pub fn app_box(&self, pinned: usize, index: usize, surface: (u32, u32)) -> Option<[i32; 4]> {
+        let center = *self.app_centers(pinned, surface.0 as f32).get(index)?;
+        let top = surface.1 as f32 - LIFT - self.height() + INSET_Y + OUTLINE;
+        let side = self.slot.round() as i32;
+        Some([
+            (center - self.slot / 2.0).round() as i32,
+            top.round() as i32,
+            side,
+            side,
+        ])
+    }
+
     pub fn offset(&self, index: usize) -> f32 {
         INSET_X + OUTLINE + index as f32 * (self.slot + GAP)
     }

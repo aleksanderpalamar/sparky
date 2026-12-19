@@ -26,14 +26,25 @@ pub fn compose(
         .collect();
     let anchored = anchors(elements.iter().map(Element::id), wanted);
     let mut composed = colorize(state, renderer, elements);
+    glaze(renderer, output, anchored, &mut composed);
+    crate::render::genie::insert(state, renderer, output, &mut composed);
+    composed
+}
+
+fn glaze(
+    renderer: &mut GlesRenderer,
+    output: &Output,
+    anchored: Vec<(usize, Pane)>,
+    composed: &mut Vec<ColorElement>,
+) {
     if anchored.is_empty() {
-        return composed;
+        return;
     }
     let shaders = match Shaders::get(renderer) {
         Ok(shaders) => shaders,
         Err(error) => {
             tracing::warn!("frosted glass sem shaders: {error}");
-            return composed;
+            return;
         }
     };
     let scale = output.current_scale().fractional_scale();
@@ -42,7 +53,6 @@ pub fn compose(
             composed.insert(index + 1, ColorElement::Glass(glass));
         }
     }
-    composed
 }
 
 fn glass(pane: &Pane, shaders: Shaders, scale: f64) -> Option<GlassElement> {

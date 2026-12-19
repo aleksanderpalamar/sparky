@@ -4,6 +4,7 @@ use super::visibility::{Moment, visibility};
 
 fn window(visible: bool) -> Seen {
     Seen {
+        id: 1,
         app_id: "firefox".to_owned(),
         focused: false,
         visible,

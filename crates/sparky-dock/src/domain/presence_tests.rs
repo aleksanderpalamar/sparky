@@ -4,6 +4,7 @@ use super::support::app;
 
 fn seen(app_id: &str, focused: bool) -> Seen {
     Seen {
+        id: 1,
         app_id: app_id.to_owned(),
         focused,
         visible: true,
