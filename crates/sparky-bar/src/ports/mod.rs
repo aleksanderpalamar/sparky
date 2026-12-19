@@ -5,6 +5,7 @@ pub mod bluetooth;
 pub mod network;
 pub mod outputs;
 pub mod prompts;
+pub mod session;
 pub mod tray;
 pub mod workspaces;
 

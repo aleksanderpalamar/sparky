@@ -49,3 +49,27 @@ impl Outputs for FakeOutputs {
         self.0.clone()
     }
 }
+
+#[derive(Default)]
+pub struct FakeSession {
+    asked: Mutex<Vec<sparky_ipc::SessionAction>>,
+}
+
+impl FakeSession {
+    pub fn asked(&self) -> Vec<sparky_ipc::SessionAction> {
+        match self.asked.lock() {
+            Ok(asked) => asked.clone(),
+            Err(poisoned) => poisoned.into_inner().clone(),
+        }
+    }
+}
+
+impl crate::ports::session::Session for FakeSession {
+    fn ask(&self, action: sparky_ipc::SessionAction) -> Result<(), IpcError> {
+        match self.asked.lock() {
+            Ok(mut asked) => asked.push(action),
+            Err(poisoned) => poisoned.into_inner().push(action),
+        }
+        Ok(())
+    }
+}

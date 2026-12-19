@@ -21,6 +21,9 @@ pub mod panel_update;
 pub mod pomodoro;
 #[cfg(test)]
 mod pomodoro_tests;
+mod power;
+#[cfg(test)]
+mod power_tests;
 pub mod state;
 pub mod subscription;
 pub mod surface;
@@ -69,6 +72,7 @@ fn boot() -> Bar {
     let now = chrono::Local::now().naive_local();
     let mut bar = Bar::new(skin, Arc::new(SparkyWorkspaces), now);
     bar.attach_outputs(Arc::new(crate::ports::outputs::SparkyOutputs));
+    bar.attach_session(Arc::new(crate::ports::session::SparkySession));
     bar.pomodoro.attach(
         Arc::new(sparky_pomodoro::settings_file::SettingsFile::from_env()),
         Arc::new(crate::adapters::alarm::SystemAlarm),
