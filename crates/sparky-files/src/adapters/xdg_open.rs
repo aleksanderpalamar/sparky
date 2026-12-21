@@ -73,6 +73,10 @@ impl Opener for XdgOpen {
         AppLauncher::from_env().launch(id, path)
     }
 
+    fn run(&self, program: &Path) -> io::Result<()> {
+        crate::adapters::executable::run(program)
+    }
+
     fn new_window(&self, folder: &Path) -> io::Result<()> {
         let mut child = Command::new(std::env::current_exe()?)
             .arg(folder)

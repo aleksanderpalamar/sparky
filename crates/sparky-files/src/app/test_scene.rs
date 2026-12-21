@@ -133,6 +133,10 @@ impl Cena {
         self.abertos.3.borrow().clone()
     }
 
+    pub fn executados(&self) -> Vec<PathBuf> {
+        self.abertos.5.borrow().clone()
+    }
+
     pub fn janelas(&self) -> Vec<PathBuf> {
         self.abertos.2.borrow().clone()
     }

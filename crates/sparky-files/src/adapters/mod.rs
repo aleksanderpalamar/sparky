@@ -16,6 +16,9 @@ pub mod compositor_drag;
 pub mod disk_trash;
 #[cfg(test)]
 mod disk_trash_tests;
+pub mod executable;
+#[cfg(test)]
+mod executable_tests;
 pub mod extract;
 mod extract_output;
 mod extract_pace;

@@ -15,6 +15,7 @@ pub struct Abertos(
     pub Rc<RefCell<Vec<PathBuf>>>,
     pub Rc<RefCell<Vec<PathBuf>>>,
     pub Rc<Cell<bool>>,
+    pub Rc<RefCell<Vec<PathBuf>>>,
 );
 
 fn aplicativo(id: &str, name: &str) -> Application {
@@ -65,6 +66,11 @@ impl Opener for Abertos {
 
     fn open_terminal(&self, folder: &Path) -> io::Result<()> {
         self.3.borrow_mut().push(folder.to_path_buf());
+        Ok(())
+    }
+
+    fn run(&self, program: &Path) -> io::Result<()> {
+        self.5.borrow_mut().push(program.to_path_buf());
         Ok(())
     }
 }

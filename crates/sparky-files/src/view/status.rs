@@ -53,7 +53,9 @@ pub fn status(files: &Files) -> Element<'_, Message> {
             i18n::text("passphrase"),
             i18n::text("passphrase-keys"),
         ),
-        Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) => browsing(files),
+        Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) | Mode::ConfirmRunAppImage(_) => {
+            browsing(files)
+        }
         Mode::Conflict(pending) => text(conflict(pending))
             .size(TEXT_SIZE)
             .color(skin.urgent)

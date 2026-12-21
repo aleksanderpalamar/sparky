@@ -44,6 +44,15 @@ fn prompt(mode: &Mode) -> Option<Prompt> {
             warning: i18n::counted("empty-trash-warning", *count),
             action: i18n::text("empty"),
         }),
+        Mode::ConfirmRunAppImage(path) => Some(Prompt {
+            title: i18n::with(
+                "run-appimage-question",
+                "name",
+                shown(&path.to_string_lossy()),
+            ),
+            warning: i18n::text("run-appimage-warning"),
+            action: i18n::text("run-appimage"),
+        }),
         _ => None,
     }
 }
@@ -112,6 +121,17 @@ mod tests {
             Some("3 itens serão apagados permanentemente")
         );
         assert!(prompt(&Mode::Browse).is_none());
+    }
+
+    #[test]
+    fn executar_appimage_pergunta_pelo_nome_e_avisa_do_risco() {
+        let modo = Mode::ConfirmRunAppImage("/apps/Tool.AppImage".into());
+        let Some(pergunta) = prompt(&modo) else {
+            panic!("sem diálogo para executar o AppImage");
+        };
+        assert_eq!(pergunta.title, "Executar “Tool.AppImage”?");
+        assert_eq!(pergunta.action, "Executar");
+        assert!(pergunta.warning.contains("confia"));
     }
 
     #[test]

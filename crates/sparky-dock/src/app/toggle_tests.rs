@@ -55,6 +55,7 @@ fn preparado(answer: Result<Toggle, String>, janelas: Vec<Seen>) -> (Dock, Start
 fn janela(id: u64, app_id: &str) -> Seen {
     Seen {
         id,
+        origin: sparky_xdg::origin::Origin::Native,
         app_id: app_id.to_owned(),
         focused: false,
         visible: true,

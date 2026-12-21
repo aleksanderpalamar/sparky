@@ -23,5 +23,6 @@ pub enum Mode {
     BookmarkLabel(PathBuf),
     ConfirmDelete(Vec<String>),
     ConfirmEmptyTrash(usize),
+    ConfirmRunAppImage(PathBuf),
     Conflict(Pending),
 }

@@ -1,6 +1,10 @@
+use std::path::Path;
+
 use sparky_xdg::desktop_entry::DesktopEntry;
+use sparky_xdg::origin::Origin;
 
 use super::exec::{Fields, arguments};
+use super::presence::Seen;
 
 const DESKTOP: &str = "sparky";
 const SUFFIX: &str = ".desktop";
@@ -43,6 +47,21 @@ impl App {
             },
             window_class: entry.startup_wm_class.clone(),
         })
+    }
+
+    pub fn claims(&self, seen: &Seen) -> bool {
+        match &seen.origin {
+            Origin::Flatpak(id) if self.id.eq_ignore_ascii_case(id) => true,
+            Origin::AppImage(found) if self.runs(&found.image) => true,
+            _ => self.owns(&seen.app_id),
+        }
+    }
+
+    pub fn runs(&self, image: &Path) -> bool {
+        self.launch
+            .arguments
+            .first()
+            .is_some_and(|program| Path::new(program) == image)
     }
 
     pub fn owns(&self, app_id: &str) -> bool {

@@ -151,7 +151,9 @@ fn key_pressed(files: &mut Files, key: &Key, modifiers: Modifiers) -> Task<Messa
         Mode::Filter => keys::filtering(key),
         Mode::Search => None,
         Mode::Location(_) => keys::locating(key, modifiers),
-        Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) => return files.confirm(key),
+        Mode::ConfirmDelete(_) | Mode::ConfirmEmptyTrash(_) | Mode::ConfirmRunAppImage(_) => {
+            return files.confirm(key);
+        }
         Mode::Conflict(_) => {
             return keys::conflict(key, modifiers)
                 .map_or_else(Task::none, |decision| files.resolve_conflict(decision));

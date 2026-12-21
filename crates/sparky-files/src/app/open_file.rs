@@ -4,9 +4,11 @@ use iced::Task;
 use iced::keyboard::Key;
 use iced::keyboard::key::Named;
 
+use crate::app::keys::Answer;
 use crate::app::message::{Message, OpenFileEvent};
 use crate::app::popups::OpenFile;
-use crate::app::state::Files;
+use crate::app::state::{Files, Mode};
+use crate::domain::appimage::is_appimage;
 use crate::domain::application::{Opening, Remember};
 use crate::domain::clip::Clip;
 use crate::domain::open_habit::Habit;
@@ -15,6 +17,10 @@ use crate::ports::chooser::Shown;
 
 impl Files {
     pub(super) fn launch(&mut self, path: PathBuf) -> Task<Message> {
+        if is_appimage(&path) {
+            self.mode = Mode::ConfirmRunAppImage(path);
+            return Task::none();
+        }
         let kind = self.services.opener.kind(&path);
         match self.services.habits.recall(&kind) {
             Ok(Some(Habit::Open)) => self.open_directly(path),
@@ -130,6 +136,19 @@ impl Files {
         match action {
             Habit::Open => Task::none(),
             Habit::Save => self.ask_copy_folder(path),
+        }
+    }
+
+    pub(super) fn answer_run(&mut self, answer: Answer) {
+        let Mode::ConfirmRunAppImage(path) = std::mem::replace(&mut self.mode, Mode::Browse) else {
+            return;
+        };
+        if answer == Answer::No {
+            return;
+        }
+        match self.services.opener.run(&path) {
+            Ok(()) => self.inform(opening(&path)),
+            Err(error) => self.fail(format!("{}: {error}", named(&path))),
         }
     }
 
