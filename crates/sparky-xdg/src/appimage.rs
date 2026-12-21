@@ -48,7 +48,11 @@ fn rewritten(line: &str, main: bool, path: &str, icon: Option<&Path>) -> Option<
     };
     match (key.trim(), main, icon) {
         ("TryExec", true, _) => None,
-        ("Exec", _, _) => Some(format!("Exec=\"{path}\"{}", arguments(value))),
+        ("Exec", _, _) => Some(format!(
+            "Exec=\"{}\"{}",
+            path.replace('%', "%%"),
+            arguments(value)
+        )),
         ("Icon", true, Some(icon)) => Some(format!("Icon={}", icon.display())),
         _ => Some(line.to_owned()),
     }

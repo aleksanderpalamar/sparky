@@ -70,3 +70,23 @@ fn arquivo_que_nao_e_aplicativo_e_recusado() {
     let link = "[Desktop Entry]\nName=Site\nType=Link\nURL=https://x\n";
     assert_eq!(rewrite(link, Path::new("/a/b.AppImage"), None), None);
 }
+
+#[test]
+fn porcentagem_no_caminho_vira_literal_no_exec() {
+    let image = Path::new("/home/eu/100%/Tool.AppImage");
+    let text = rewrite(ORIGINAL, image, None).unwrap_or_default();
+    let entry = DesktopEntry::parse(&text);
+    let entry = entry.as_ref();
+    assert_eq!(
+        entry.and_then(|entry| entry.exec.as_deref()),
+        Some("\"/home/eu/100%%/Tool.AppImage\" %F")
+    );
+    assert_eq!(
+        entry.and_then(|entry| entry.try_exec.as_deref()),
+        Some("/home/eu/100%/Tool.AppImage")
+    );
+    assert_eq!(
+        crate::desktop_entry::command_of("\"/home/eu/100%%/Tool.AppImage\" %F"),
+        "\"/home/eu/100%/Tool.AppImage\""
+    );
+}
