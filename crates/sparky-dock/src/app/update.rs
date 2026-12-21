@@ -22,7 +22,7 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
         Message::Catalog(apps) => {
             dock.apps = apps;
             dock.catalogued = true;
-            return load_icons(dock);
+            return Task::batch([load_icons(dock), adopt::adopt(dock)]);
         }
         Message::Icons(icons) => dock.icons = icons,
         Message::Windows(windows) => {

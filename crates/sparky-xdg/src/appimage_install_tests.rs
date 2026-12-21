@@ -64,3 +64,20 @@ fn sem_montagem_nada_e_escrito() {
     };
     assert_eq!(integrate(&imagem, raiz.path()).ok().flatten(), None);
 }
+
+#[test]
+fn atualiza_o_atalho_quando_o_appimage_muda_de_pasta() {
+    let raiz = tempfile::tempdir().expect("pasta temporária");
+    let dados = raiz.path().join("dados");
+    let antiga = montado(raiz.path());
+    assert!(integrate(&antiga, &dados).ok().flatten().is_some());
+    let movida = Mounted {
+        image: raiz.path().join("Apps/Tool-1.0.AppImage"),
+        mount: antiga.mount.clone(),
+    };
+    let escrito = integrate(&movida, &dados).ok().flatten();
+    let atalho = dados.join("applications/sparky-appimage-tool-1-0.desktop");
+    assert_eq!(escrito.as_deref(), Some(atalho.as_path()));
+    let texto = fs::read_to_string(&atalho).unwrap_or_default();
+    assert!(texto.contains(&format!("TryExec={}", movida.image.display())));
+}

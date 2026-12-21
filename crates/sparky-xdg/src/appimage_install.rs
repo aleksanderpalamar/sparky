@@ -15,7 +15,7 @@ pub fn integrate(found: &Mounted, data_home: &Path) -> io::Result<Option<PathBuf
         return Ok(None);
     };
     let target = data_home.join("applications").join(desktop_name(&slug));
-    if target.exists() {
+    if points_to(&target, &found.image) {
         return Ok(None);
     }
     let Some(original) = bundled_entry(mount)? else {
@@ -27,6 +27,15 @@ pub fn integrate(found: &Mounted, data_home: &Path) -> io::Result<Option<PathBuf
     };
     write_atomically(&target, &text)?;
     Ok(Some(target))
+}
+
+fn points_to(target: &Path, image: &Path) -> bool {
+    let Ok(text) = fs::read_to_string(target) else {
+        return false;
+    };
+    DesktopEntry::parse(&text)
+        .and_then(|entry| entry.try_exec)
+        .is_some_and(|path| Path::new(&path) == image)
 }
 
 pub fn data_home() -> Option<PathBuf> {

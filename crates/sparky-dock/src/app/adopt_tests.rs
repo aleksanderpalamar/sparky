@@ -44,3 +44,23 @@ fn antes_de_ler_os_atalhos_nada_e_integrado() {
     dock.catalogued = true;
     assert_eq!(fresh_strays(&mut dock).len(), 1);
 }
+
+#[test]
+fn janela_que_chegou_antes_dos_atalhos_e_integrada_quando_eles_chegam() {
+    let memory = Memory::default();
+    let mut dock = dock(&memory, &Started::default(), Vec::new());
+    dock.catalogued = false;
+    let _ = super::update::update(
+        &mut dock,
+        super::message::Message::Windows(vec![creality()]),
+    );
+    assert!(dock.tried.is_empty());
+    let _ = super::update::update(
+        &mut dock,
+        super::message::Message::Catalog(vec![app("firefox", "Firefox")]),
+    );
+    assert!(
+        dock.tried
+            .contains(&PathBuf::from("/apps/Creality.AppImage"))
+    );
+}
