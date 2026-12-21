@@ -3,6 +3,7 @@ use std::process::{Child, Command, Stdio};
 use std::{io, ptr, thread};
 
 use crate::apps::detected_terminal;
+use crate::session::data_dirs::session_data_dirs;
 use crate::session::environment::Environment;
 use crate::state::Sparky;
 
@@ -13,6 +14,7 @@ impl Sparky {
             x_display: self.x_display,
             ipc_socket: self.ipc_path(),
             terminal: detected_terminal(self.config.apps.terminal.as_deref()),
+            data_dirs: session_data_dirs(),
         }
     }
 

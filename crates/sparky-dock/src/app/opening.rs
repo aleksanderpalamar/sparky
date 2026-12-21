@@ -38,7 +38,7 @@ impl Dock {
         let windows = self
             .windows
             .iter()
-            .filter(|seen| app.owns(&seen.app_id))
+            .filter(|seen| app.claims(seen))
             .map(|seen| seen.id)
             .collect();
         match toggler.toggle(windows, self.icon_of(&app.id)) {

@@ -33,6 +33,7 @@ impl Files {
         match self.mode {
             Mode::ConfirmDelete(_) => self.answer_delete(answer),
             Mode::ConfirmEmptyTrash(_) => return self.answer_empty_trash(answer),
+            Mode::ConfirmRunAppImage(_) => self.answer_run(answer),
             _ => {}
         }
         Task::none()

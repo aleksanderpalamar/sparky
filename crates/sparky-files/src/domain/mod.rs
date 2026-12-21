@@ -1,3 +1,6 @@
+pub mod appimage;
+#[cfg(test)]
+mod appimage_tests;
 pub mod application;
 pub mod archive;
 pub mod band;

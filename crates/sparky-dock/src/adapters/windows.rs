@@ -6,6 +6,8 @@ use iced::futures::channel::mpsc::{UnboundedSender, unbounded};
 use iced::futures::{SinkExt, Stream, StreamExt};
 use sparky_ipc::{Client, IpcError, Reply, Request, socket};
 
+use sparky_xdg::origin::of_process;
+
 use crate::domain::presence::Seen;
 
 const RECONNECT: Duration = Duration::from_secs(2);
@@ -62,6 +64,7 @@ fn listed(client: &mut Client) -> Result<Vec<Seen>, IpcError> {
             .into_iter()
             .map(|info| Seen {
                 id: info.id,
+                origin: info.pid.map(of_process).unwrap_or_default(),
                 app_id: info.app_id,
                 focused: info.focused,
                 visible: info.visible,

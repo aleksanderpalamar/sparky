@@ -1,6 +1,7 @@
 pub mod autostart;
 pub mod autostart_files;
 pub mod components;
+pub mod data_dirs;
 pub mod departure;
 pub mod environment;
 pub mod leaving;
@@ -10,6 +11,8 @@ mod systemd;
 
 #[cfg(test)]
 mod autostart_tests;
+#[cfg(test)]
+mod data_dirs_tests;
 #[cfg(test)]
 mod departure_tests;
 

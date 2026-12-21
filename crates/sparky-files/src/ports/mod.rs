@@ -130,6 +130,8 @@ pub trait Opener {
     fn new_window(&self, folder: &Path) -> io::Result<()>;
 
     fn open_terminal(&self, folder: &Path) -> io::Result<()>;
+
+    fn run(&self, program: &Path) -> io::Result<()>;
 }
 
 pub trait Archiver: Send + Sync {

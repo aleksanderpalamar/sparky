@@ -50,6 +50,7 @@ optdepends=(
   'gvfs-mtp: acessar smartphones Android por MTP no gerenciador de arquivos'
   'foot: terminal'
   'flatpak: fonte principal de aplicativos da Loja Sparky (Flathub)'
+  'fuse2: executar aplicativos AppImage'
   'kitty: terminal'
   'vulkan-icd-loader: renderização por Vulkan nos aplicativos'
   'ttf-jetbrains-mono-nerd: fonte da barra, das abas e dos aplicativos'

@@ -255,6 +255,9 @@ delete-question-one = Permanently delete “{ $name }”?
 delete-question-many = Permanently delete { $count } selected items?
 delete-warning = Permanently deleted items can not be restored
 delete = Delete
+run-appimage-question = Run “{ $name }”?
+run-appimage-warning = The AppImage runs with your permissions. Only run files from people you trust
+run-appimage = Run
 empty-trash-question = Empty the Trash?
 empty-trash-warning = { $count ->
     [one] 1 item will be permanently deleted

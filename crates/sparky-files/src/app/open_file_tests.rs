@@ -3,6 +3,7 @@ use std::fs;
 use iced::keyboard::key::Named;
 
 use super::message::{Message, OpenFileEvent};
+use super::mode::Mode;
 use super::test_scene::Cena;
 use crate::domain::application::Remember;
 use crate::domain::open_habit::Habit;
@@ -137,4 +138,40 @@ fn escolher_um_app_volta_de_salvar_para_abrir() {
     );
     let acao = cena.files.open_file.as_ref().map(|janela| janela.action);
     assert_eq!(acao, Some(Habit::Open));
+}
+
+fn com_appimage() -> Cena {
+    let mut cena = Cena::nova();
+    assert!(fs::write(cena.work().join("Tool.AppImage"), "elf").is_ok());
+    cena.files.refresh();
+    cena.files.listing.select_name("Tool.AppImage");
+    cena.nomeada(Named::Enter);
+    cena
+}
+
+#[test]
+fn abrir_um_appimage_pergunta_se_deve_executar() {
+    let cena = com_appimage();
+    assert_eq!(
+        cena.files.mode,
+        Mode::ConfirmRunAppImage(cena.work().join("Tool.AppImage"))
+    );
+    assert!(cena.files.open_file.is_none());
+    assert!(cena.executados().is_empty());
+}
+
+#[test]
+fn confirmar_executa_o_appimage() {
+    let mut cena = com_appimage();
+    cena.concluir(Message::DialogConfirm);
+    assert_eq!(cena.executados(), vec![cena.work().join("Tool.AppImage")]);
+    assert_eq!(cena.files.mode, Mode::Browse);
+}
+
+#[test]
+fn cancelar_nao_executa_nada() {
+    let mut cena = com_appimage();
+    cena.concluir(Message::DialogCancel);
+    assert!(cena.executados().is_empty());
+    assert_eq!(cena.files.mode, Mode::Browse);
 }

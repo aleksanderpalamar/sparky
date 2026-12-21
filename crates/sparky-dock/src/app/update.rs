@@ -5,7 +5,7 @@ use super::artwork::{load_icons, repaint_icons};
 use super::contact::Contact;
 use super::message::Message;
 use super::state::{Dock, OpenPicker};
-use super::{animate, lost, pointer, surface, surfaces};
+use super::{adopt, animate, lost, pointer, surface, surfaces};
 use crate::adapters::{catalog, outputs};
 use crate::domain::picker::Picker;
 
@@ -28,6 +28,7 @@ fn handle(dock: &mut Dock, message: Message) -> Task<Message> {
         Message::Windows(windows) => {
             dock.windows = windows;
             animate::land(dock);
+            return adopt::adopt(dock);
         }
         Message::Palette(palette) => {
             if repaint(dock, palette) {

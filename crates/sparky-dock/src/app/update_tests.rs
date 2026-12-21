@@ -111,6 +111,7 @@ fn o_dock_mostra_so_os_fixados_instalados_com_o_estado_das_janelas() {
     let mut dock = dock(&Memory::default(), &Started::default(), catalog());
     let seen = crate::domain::presence::Seen {
         id: 1,
+        origin: sparky_xdg::origin::Origin::Native,
         app_id: "sparky-files".to_owned(),
         focused: true,
         visible: true,

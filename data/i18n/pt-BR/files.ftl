@@ -255,6 +255,9 @@ delete-question-one = Excluir permanentemente “{ $name }”?
 delete-question-many = Excluir permanentemente { $count } itens selecionados?
 delete-warning = Itens excluídos permanentemente não podem ser restaurados
 delete = Excluir
+run-appimage-question = Executar “{ $name }”?
+run-appimage-warning = O AppImage roda com as suas permissões. Execute só arquivos de quem você confia
+run-appimage = Executar
 empty-trash-question = Esvaziar a lixeira?
 empty-trash-warning = { $count ->
     [one] 1 item será apagado permanentemente

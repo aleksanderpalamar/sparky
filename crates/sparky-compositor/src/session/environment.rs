@@ -8,6 +8,7 @@ pub struct Environment {
     pub x_display: Option<u32>,
     pub ipc_socket: Option<PathBuf>,
     pub terminal: String,
+    pub data_dirs: String,
 }
 
 impl Environment {
@@ -19,6 +20,7 @@ impl Environment {
             pair("XDG_SESSION_TYPE", "wayland"),
             pair("TERMINAL", self.terminal.as_str()),
             pair("GTK_USE_PORTAL", "1"),
+            pair("XDG_DATA_DIRS", self.data_dirs.as_str()),
         ];
         if let Some(number) = self.x_display {
             variables.push(pair("DISPLAY", format!(":{number}")));
@@ -55,6 +57,7 @@ mod tests {
             x_display: Some(0),
             ipc_socket: Some(PathBuf::from("/run/user/1000/sparky-wayland-1.sock")),
             terminal: "foot".to_owned(),
+            data_dirs: "/var/lib/flatpak/exports/share:/usr/share".to_owned(),
         }
     }
 
@@ -70,6 +73,10 @@ mod tests {
         )));
         assert!(variables.contains(&("TERMINAL".to_owned(), "foot".to_owned())));
         assert!(variables.contains(&("GTK_USE_PORTAL".to_owned(), "1".to_owned())));
+        assert!(variables.contains(&(
+            "XDG_DATA_DIRS".to_owned(),
+            "/var/lib/flatpak/exports/share:/usr/share".to_owned()
+        )));
     }
 
     #[test]

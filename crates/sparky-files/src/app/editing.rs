@@ -84,6 +84,7 @@ impl Files {
             Mode::Compress(paths) => return self.start_archive(paths, &input),
             Mode::ConfirmDelete(names) => self.mode = Mode::ConfirmDelete(names),
             Mode::ConfirmEmptyTrash(count) => self.mode = Mode::ConfirmEmptyTrash(count),
+            Mode::ConfirmRunAppImage(path) => self.mode = Mode::ConfirmRunAppImage(path),
             Mode::Conflict(pending) => self.mode = Mode::Conflict(pending),
             Mode::Browse | Mode::Filter => {}
         }
@@ -133,6 +134,7 @@ impl Files {
             | Mode::BookmarkLabel(_)
             | Mode::ConfirmDelete(_)
             | Mode::ConfirmEmptyTrash(_)
+            | Mode::ConfirmRunAppImage(_)
             | Mode::Conflict(_) => {}
         }
         self.input.clear();

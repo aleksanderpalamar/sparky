@@ -22,6 +22,7 @@ fn ready() -> Dock {
 fn opened() -> Vec<Seen> {
     vec![Seen {
         id: 1,
+        origin: sparky_xdg::origin::Origin::Native,
         app_id: "firefox".to_owned(),
         focused: true,
         visible: true,

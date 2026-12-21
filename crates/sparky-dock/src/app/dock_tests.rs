@@ -17,6 +17,7 @@ fn catalog() -> Vec<crate::domain::app::App> {
 fn window(visible: bool) -> Seen {
     Seen {
         id: 1,
+        origin: sparky_xdg::origin::Origin::Native,
         app_id: "firefox".to_owned(),
         focused: false,
         visible,
