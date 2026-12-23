@@ -4,7 +4,6 @@ use sparky_theme::Skin;
 
 use crate::adapters::commands::RealCommands;
 use crate::adapters::config_file::ConfigFile;
-use crate::adapters::resources::ResourcesSocket;
 use crate::adapters::sparky_ipc::SparkyIpc;
 use crate::adapters::system;
 use crate::adapters::theme_files::ThemeFiles;
@@ -17,7 +16,6 @@ pub fn boot() -> Settings {
         compositor: Box::new(SparkyIpc),
         commands: Box::new(RealCommands),
         themes: Box::new(ThemeFiles::from_env()),
-        resources: Box::new(ResourcesSocket),
     };
     let context = Context {
         home: std::env::var("HOME").map(PathBuf::from).unwrap_or_default(),

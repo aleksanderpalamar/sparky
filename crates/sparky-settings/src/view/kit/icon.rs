@@ -23,7 +23,6 @@ pub enum Symbol {
     RemovableMedia,
     Themes,
     Network,
-    Performance,
     Dock,
     About,
     Check,
@@ -33,7 +32,7 @@ pub enum Symbol {
 }
 
 impl Symbol {
-    pub const ALL: [Symbol; 20] = [
+    pub const ALL: [Symbol; 19] = [
         Symbol::Settings,
         Symbol::Appearance,
         Symbol::Applications,
@@ -47,7 +46,6 @@ impl Symbol {
         Symbol::RemovableMedia,
         Symbol::Themes,
         Symbol::Network,
-        Symbol::Performance,
         Symbol::Dock,
         Symbol::About,
         Symbol::Check,
@@ -71,7 +69,6 @@ impl Symbol {
             Symbol::RemovableMedia => "drive-removable-media-symbolic",
             Symbol::Themes => "sparky-themes-symbolic",
             Symbol::Network => "network-wired-symbolic",
-            Symbol::Performance => "sparky-performance-symbolic",
             Symbol::Dock => "sparky-dock-symbolic",
             Symbol::About => "sparky-about-symbolic",
             Symbol::Check => "sparky-check-symbolic",

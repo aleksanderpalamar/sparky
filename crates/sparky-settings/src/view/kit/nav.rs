@@ -56,7 +56,6 @@ pub const fn symbol(section: Section) -> Symbol {
         Section::Media => Symbol::RemovableMedia,
         Section::Themes => Symbol::Themes,
         Section::Network => Symbol::Network,
-        Section::Performance => Symbol::Performance,
         Section::Dock => Symbol::Dock,
         Section::About => Symbol::About,
     }
