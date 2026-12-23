@@ -2,6 +2,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 pub const DESKTOP: &str = "sparky";
+const QT_THEME: &str = "qt6ct";
 
 pub struct Environment {
     pub wayland_display: OsString,
@@ -9,6 +10,7 @@ pub struct Environment {
     pub ipc_socket: Option<PathBuf>,
     pub terminal: String,
     pub data_dirs: String,
+    pub qt_theme: String,
 }
 
 impl Environment {
@@ -21,6 +23,7 @@ impl Environment {
             pair("TERMINAL", self.terminal.as_str()),
             pair("GTK_USE_PORTAL", "1"),
             pair("XDG_DATA_DIRS", self.data_dirs.as_str()),
+            pair("QT_QPA_PLATFORMTHEME", self.qt_theme.as_str()),
         ];
         if let Some(number) = self.x_display {
             variables.push(pair("DISPLAY", format!(":{number}")));
@@ -42,13 +45,19 @@ pub fn activation_arguments(variables: &[(String, String)]) -> Vec<String> {
         .collect()
 }
 
+pub fn qt_platform_theme(chosen: Option<String>) -> String {
+    chosen
+        .filter(|theme| !theme.trim().is_empty())
+        .unwrap_or_else(|| QT_THEME.to_owned())
+}
+
 fn pair(key: &str, value: impl Into<String>) -> (String, String) {
     (key.to_owned(), value.into())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Environment, activation_arguments};
+    use super::{Environment, activation_arguments, qt_platform_theme};
     use std::path::PathBuf;
 
     fn completo() -> Environment {
@@ -58,7 +67,21 @@ mod tests {
             ipc_socket: Some(PathBuf::from("/run/user/1000/sparky-wayland-1.sock")),
             terminal: "foot".to_owned(),
             data_dirs: "/var/lib/flatpak/exports/share:/usr/share".to_owned(),
+            qt_theme: qt_platform_theme(None),
         }
+    }
+
+    #[test]
+    fn apps_qt_usam_o_qt6ct_com_o_tema_do_sparky() {
+        let variables = completo().variables();
+        assert!(variables.contains(&("QT_QPA_PLATFORMTHEME".to_owned(), "qt6ct".to_owned())));
+    }
+
+    #[test]
+    fn a_escolha_do_usuario_para_o_tema_do_qt_e_mantida() {
+        assert_eq!(qt_platform_theme(Some("kde".to_owned())), "kde");
+        assert_eq!(qt_platform_theme(Some(" ".to_owned())), "qt6ct");
+        assert_eq!(qt_platform_theme(None), "qt6ct");
     }
 
     #[test]

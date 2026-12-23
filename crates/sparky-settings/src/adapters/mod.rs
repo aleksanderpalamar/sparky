@@ -1,5 +1,6 @@
 pub mod commands;
 pub mod config_file;
+pub mod gtk_settings;
 pub mod hardware;
 pub mod sparky_ipc;
 #[cfg(test)]

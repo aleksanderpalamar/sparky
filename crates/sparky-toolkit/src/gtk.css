@@ -1,0 +1,109 @@
+@define-color sparky_background {background};
+@define-color sparky_raised {raised};
+@define-color sparky_foreground {foreground};
+@define-color sparky_dim {dim};
+@define-color sparky_accent {accent};
+@define-color sparky_selection {selection};
+@define-color sparky_muted {muted};
+@define-color sparky_urgent {urgent};
+
+@define-color theme_bg_color @sparky_raised;
+@define-color theme_fg_color @sparky_foreground;
+@define-color theme_base_color @sparky_background;
+@define-color theme_text_color @sparky_foreground;
+@define-color theme_selected_bg_color @sparky_selection;
+@define-color theme_selected_fg_color @sparky_foreground;
+@define-color borders @sparky_muted;
+@define-color window_bg_color @sparky_raised;
+@define-color window_fg_color @sparky_foreground;
+@define-color view_bg_color @sparky_background;
+@define-color view_fg_color @sparky_foreground;
+@define-color headerbar_bg_color @sparky_background;
+@define-color headerbar_fg_color @sparky_foreground;
+@define-color dialog_bg_color @sparky_raised;
+@define-color dialog_fg_color @sparky_foreground;
+@define-color popover_bg_color @sparky_raised;
+@define-color popover_fg_color @sparky_foreground;
+@define-color card_bg_color @sparky_background;
+@define-color card_fg_color @sparky_foreground;
+@define-color accent_bg_color @sparky_accent;
+@define-color accent_color @sparky_accent;
+@define-color destructive_bg_color @sparky_urgent;
+@define-color destructive_color @sparky_urgent;
+
+* {
+  font-family: "{font}";
+  border-radius: 0;
+  box-shadow: none;{outline}
+}
+
+window, window.background, dialog, messagedialog, .background {
+  background-color: @sparky_raised;
+  color: @sparky_foreground;
+}
+
+decoration, window decoration, dialog decoration, messagedialog decoration {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid @sparky_accent;
+}
+
+headerbar, .titlebar {
+  background: @sparky_background;
+  color: @sparky_foreground;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid @sparky_muted;
+}
+
+label { color: @sparky_foreground; }
+
+button {
+  background: @sparky_selection;
+  color: @sparky_foreground;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button:hover { border-color: @sparky_accent; }
+button:active, button:checked { background: @sparky_background; }
+button.destructive-action,
+messagedialog .dialog-action-area button.destructive-action,
+messagedialog .dialog-action-box button.destructive-action {
+  background: transparent;
+  color: @sparky_urgent;
+  border: 1px solid @sparky_urgent;
+}
+button.destructive-action:hover,
+messagedialog .dialog-action-area button.destructive-action:hover { background: @sparky_background; }
+button.destructive-action label { color: @sparky_urgent; }
+
+messagedialog .dialog-action-area, messagedialog .dialog-action-box { padding: 12px; }
+messagedialog .dialog-action-area button, messagedialog .dialog-action-box button {
+  border-radius: 0;
+  border-top: 1px solid transparent;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  padding: 8px 12px;
+}
+messagedialog .titlebar, messagedialog headerbar,
+window.dialog.message .titlebar, window.dialog.message headerbar {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: @sparky_raised;
+}
+
+entry {
+  background: @sparky_background;
+  color: @sparky_foreground;
+  border: 1px solid @sparky_muted;
+  border-radius: 0;
+  box-shadow: none;
+}
+entry:focus { border-color: @sparky_accent; }
+
+selection, *:selected { background-color: @sparky_selection; color: @sparky_foreground; }

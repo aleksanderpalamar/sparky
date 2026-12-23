@@ -169,3 +169,25 @@ fn os_fundos_do_tema_vem_das_pastas_de_papeis_de_parede() -> std::io::Result<()>
     );
     Ok(())
 }
+
+#[test]
+fn aplicar_o_tema_regrava_o_visual_dos_apps_gtk_e_qt() -> std::io::Result<()> {
+    let dir = tempfile::tempdir()?;
+    let toolkits = sparky_toolkit::Targets {
+        gtk3: dir.path().join("gtk-3.0"),
+        gtk4: dir.path().join("gtk-4.0"),
+        qt: dir.path().join("qt6ct"),
+    };
+    let store = ThemeFiles::new(
+        Vec::new(),
+        dir.path().join("cfg/colors.toml"),
+        dir.path().join("padrao/colors.toml"),
+    )
+    .with_toolkits(toolkits);
+    let theme = Theme::parse("rosa", "accent = \"#ff6fae\"\n").map_err(std::io::Error::other)?;
+    store.apply(&theme, ThirdParty::Tinted)?;
+    let css = fs::read_to_string(dir.path().join("gtk-3.0/gtk.css"))?;
+    assert!(css.contains("@define-color sparky_accent #ff6fae;"));
+    assert!(dir.path().join("qt6ct/colors/sparky.conf").exists());
+    Ok(())
+}

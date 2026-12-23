@@ -60,6 +60,7 @@ optdepends=(
   'noto-fonts-cjk: chinês, japonês e coreano'
   'woff2-font-awesome: ícones em forma de letra'
   'yaru-icon-theme: ícones de cada tema (AUR)'
+  'qt6ct: cores do tema do Sparky nos aplicativos Qt'
   'fzf: busca no histórico e em arquivos dentro do sparky-terminal'
   'autojump: pular para pastas já visitadas no sparky-terminal'
 )
@@ -89,7 +90,7 @@ package_sparky() {
   install=sparky.install
   cd "$pkgbase"
   local binary
-  for binary in sparky sparky-bar sparky-dock sparky-msg sparky-fetch sparky-shot sparky-files sparky-image sparky-monitor sparky-settings sparky-store sparky-launcher sparky-keyring sparky-keyring-prompt sparky-lock sparky-lockd sparky-login sparky-login-greeter sparky-terminal sparky-notifications sparky-icons polkit-sparky; do
+  for binary in sparky sparky-bar sparky-dock sparky-msg sparky-fetch sparky-shot sparky-files sparky-image sparky-monitor sparky-settings sparky-store sparky-launcher sparky-keyring sparky-keyring-prompt sparky-lock sparky-lockd sparky-login sparky-login-greeter sparky-terminal sparky-notifications sparky-icons sparky-toolkit polkit-sparky; do
     install -Dm755 "target/release/$binary" -t "$pkgdir/usr/bin"
   done
   install -Dm644 data/session/sparky.desktop -t "$pkgdir/usr/share/wayland-sessions"

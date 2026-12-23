@@ -5351,6 +5351,7 @@ dependencies = [
  "sparky-storage",
  "sparky-theme",
  "sparky-tiling",
+ "sparky-toolkit",
  "sparky-ui",
  "sparky-xdg",
  "tempfile",
@@ -5425,6 +5426,14 @@ name = "sparky-tiling"
 version = "0.40.0"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "sparky-toolkit"
+version = "0.40.0"
+dependencies = [
+ "sparky-theme",
+ "tempfile",
 ]
 
 [[package]]

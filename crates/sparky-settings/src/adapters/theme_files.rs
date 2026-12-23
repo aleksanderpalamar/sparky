@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use sparky_icons::location::Targets;
 use sparky_icons::originals::system_originals;
@@ -10,7 +10,8 @@ use sparky_icons::paint::Paint;
 use sparky_icons::third_party_mode::ThirdParty;
 use sparky_theme::{Palette, locations, wallpapers};
 
-use crate::domain::system::icons::{icon_theme_of, with_icon_theme};
+use crate::adapters::gtk_settings::write_icons;
+use crate::domain::system::icons::icon_theme_of;
 use crate::domain::system::themes::{Catalog, Theme};
 use crate::ports::themes::ThemeStore;
 
@@ -21,6 +22,7 @@ pub struct ThemeFiles {
     gtk: Vec<PathBuf>,
     wallpapers: Vec<PathBuf>,
     icons: Option<Targets>,
+    toolkits: Option<sparky_toolkit::Targets>,
 }
 
 impl ThemeFiles {
@@ -32,6 +34,7 @@ impl ThemeFiles {
             gtk: Vec::new(),
             wallpapers: Vec::new(),
             icons: None,
+            toolkits: None,
         }
     }
 
@@ -47,6 +50,11 @@ impl ThemeFiles {
 
     pub fn with_icons(mut self, targets: Targets) -> Self {
         self.icons = Some(targets);
+        self
+    }
+
+    pub fn with_toolkits(mut self, targets: sparky_toolkit::Targets) -> Self {
+        self.toolkits = Some(targets);
         self
     }
 
@@ -75,6 +83,7 @@ impl ThemeFiles {
         ])
         .with_wallpapers(wallpapers::roots_from_env())
         .with_icons(sparky_icons::location::targets_from_env())
+        .with_toolkits(sparky_toolkit::targets_from_env())
     }
 
     fn catalog(&self) -> io::Result<BTreeMap<String, Theme>> {
@@ -133,6 +142,7 @@ impl ThemeStore for ThemeFiles {
         })?;
         fs::create_dir_all(parent)?;
         self.paint_icons(theme.contents(), third_party)?;
+        self.paint_toolkits(theme.contents())?;
         let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
         temporary.write_all(theme.contents().as_bytes())?;
         temporary.flush()?;
@@ -166,26 +176,16 @@ impl ThemeFiles {
         )
     }
 
+    fn paint_toolkits(&self, colors: &str) -> io::Result<()> {
+        match &self.toolkits {
+            Some(targets) => sparky_toolkit::install(targets, &Palette::from_colors(colors)),
+            None => Ok(()),
+        }
+    }
+
     fn current_colors(&self) -> String {
         fs::read_to_string(&self.target)
             .or_else(|_| fs::read_to_string(&self.default_colors))
             .unwrap_or_default()
     }
-}
-
-fn write_icons(folder: &Path, icons: &str) -> io::Result<()> {
-    let path = folder.join("settings.ini");
-    let current = match fs::read_to_string(&path) {
-        Ok(contents) => contents,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
-        Err(error) => return Err(error),
-    };
-    fs::create_dir_all(folder)?;
-    let mut temporary = tempfile::NamedTempFile::new_in(folder)?;
-    temporary.write_all(with_icon_theme(&current, icons).as_bytes())?;
-    temporary.flush()?;
-    temporary
-        .persist(&path)
-        .map_err(|error| error.error)
-        .map(drop)
 }
