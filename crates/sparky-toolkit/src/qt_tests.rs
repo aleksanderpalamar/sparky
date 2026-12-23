@@ -71,3 +71,20 @@ fn a_configuracao_aponta_para_o_esquema_e_o_estilo_do_sparky() {
     assert!(conf.contains("style=Fusion\n"));
     assert!(conf.contains("stylesheets=/c/qt6ct/qss/sparky.qss\n"));
 }
+
+#[test]
+fn botao_desativado_nao_parece_clicavel() {
+    let qss = stylesheet(&roxa());
+    let regra = qss
+        .lines()
+        .find(|line| line.starts_with("QPushButton:disabled"))
+        .unwrap_or_default();
+    assert!(
+        regra.contains(&format!("color: {};", roxa().muted.hex())),
+        "{regra}"
+    );
+    assert!(
+        regra.contains(&format!("background: {};", roxa().background.hex())),
+        "{regra}"
+    );
+}
