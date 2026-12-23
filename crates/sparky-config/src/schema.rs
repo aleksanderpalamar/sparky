@@ -5,7 +5,7 @@ use crate::action::Bind;
 use crate::dock::Dock;
 use crate::lock::Lock;
 use crate::output::OutputRule;
-use crate::resources::Resources;
+use crate::retired::Retired;
 use crate::terminal::Terminal;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -20,7 +20,8 @@ pub struct Config {
     pub autostart: Vec<String>,
     pub bind: Vec<Bind>,
     pub output: Vec<OutputRule>,
-    pub resources: Resources,
+    #[serde(skip_serializing)]
+    pub resources: Retired,
     pub dock: Dock,
 }
 

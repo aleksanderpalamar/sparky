@@ -6,7 +6,6 @@ mod field_tests;
 pub mod hardware;
 pub mod labels;
 pub mod network;
-pub mod performance;
 pub mod screens;
 pub mod section;
 pub mod shortcut_catalog;

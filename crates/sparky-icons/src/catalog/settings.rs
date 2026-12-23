@@ -37,11 +37,6 @@ pub const ICONS: &[Icon] = &[
         template: include_str!("../../templates/actions/sparky-themes-symbolic.svg"),
     },
     Icon {
-        name: "sparky-performance-symbolic",
-        context: Context::Actions,
-        template: include_str!("../../templates/actions/sparky-performance-symbolic.svg"),
-    },
-    Icon {
         name: "sparky-dock-symbolic",
         context: Context::Actions,
         template: include_str!("../../templates/actions/sparky-dock-symbolic.svg"),
