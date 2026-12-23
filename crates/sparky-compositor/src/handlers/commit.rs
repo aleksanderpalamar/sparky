@@ -1,4 +1,4 @@
-use smithay::desktop::{PopupKind, WindowSurfaceType, layer_map_for_output};
+use smithay::desktop::{PopupKind, Window, WindowSurfaceType, layer_map_for_output};
 use smithay::output::Output;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::wayland::compositor::with_states;
@@ -6,7 +6,6 @@ use smithay::wayland::shell::wlr_layer::LayerSurfaceData;
 
 use crate::state::Sparky;
 use crate::windows::rules;
-use crate::windows::traits::traits_of;
 
 impl Sparky {
     pub fn commit_popup(&mut self, surface: &WlSurface) {
@@ -34,7 +33,9 @@ impl Sparky {
         {
             let mut map = layer_map_for_output(&output);
             map.arrange();
-            if !initial_sent && let Some(layer) = map.layer_for_surface(surface, WindowSurfaceType::TOPLEVEL) {
+            if !initial_sent
+                && let Some(layer) = map.layer_for_surface(surface, WindowSurfaceType::TOPLEVEL)
+            {
                 layer.layer_surface().send_configure();
             }
         }
@@ -43,16 +44,21 @@ impl Sparky {
     }
 
     pub fn commit_toplevel(&mut self, surface: &WlSurface) {
-        let Some((id, window)) = self
-            .windows
-            .find(|window| window.toplevel().is_some_and(|toplevel| toplevel.wl_surface() == surface))
-        else {
+        let Some((id, window)) = self.windows.find(|window| {
+            window
+                .toplevel()
+                .is_some_and(|toplevel| toplevel.wl_surface() == surface)
+        }) else {
             return;
         };
         if self.desktop.workspace_of(id).is_some() {
             return;
         }
-        let opening = rules::opening(&traits_of(window), self.desktop.style(), self.border());
+        let traits = self.traits_with_parent(window);
+        if waits_for_size(window, &traits) {
+            return;
+        }
+        let opening = rules::opening(&traits, self.desktop.style(), self.border());
         self.desktop.add_window(id, opening);
         self.relayout();
     }
@@ -67,4 +73,16 @@ impl Sparky {
             })
             .cloned()
     }
+}
+
+fn waits_for_size(window: &Window, traits: &rules::Traits) -> bool {
+    if !traits.dialog || traits.size != (0, 0) {
+        return false;
+    }
+    if let Some(toplevel) = window.toplevel()
+        && !toplevel.is_initial_configure_sent()
+    {
+        toplevel.send_configure();
+    }
+    true
 }

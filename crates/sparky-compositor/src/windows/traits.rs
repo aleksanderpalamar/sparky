@@ -20,9 +20,14 @@ pub fn title_of(window: &Window) -> String {
 }
 
 pub fn traits_of(window: &Window) -> Traits {
-    match window.underlying_surface() {
+    let geometry = window.geometry().size;
+    let traits = match window.underlying_surface() {
         WindowSurface::Wayland(toplevel) => wayland_traits(toplevel),
         WindowSurface::X11(x11) => x11_traits(x11),
+    };
+    Traits {
+        size: (geometry.w, geometry.h),
+        ..traits
     }
 }
 
@@ -47,6 +52,7 @@ fn wayland_traits(toplevel: &ToplevelSurface) -> Traits {
         dialog: toplevel.parent().is_some(),
         min_size,
         max_size,
+        ..Traits::default()
     }
 }
 
@@ -56,12 +62,18 @@ fn x11_traits(x11: &X11Surface) -> Traits {
     };
     let dialog = matches!(
         x11.window_type(),
-        Some(WmWindowType::Dialog | WmWindowType::Utility | WmWindowType::Splash | WmWindowType::Toolbar)
+        Some(
+            WmWindowType::Dialog
+                | WmWindowType::Utility
+                | WmWindowType::Splash
+                | WmWindowType::Toolbar
+        )
     );
     Traits {
         app_id: x11.class(),
         dialog: dialog || x11.is_transient_for().is_some(),
         min_size: size(x11.min_size()),
         max_size: size(x11.max_size()),
+        ..Traits::default()
     }
 }
