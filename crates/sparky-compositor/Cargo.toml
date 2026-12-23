@@ -150,6 +150,7 @@ assets = [
 
 [package.metadata.generate-rpm]
 name = "sparky"
+pre_install_script = "../../packaging/fedora/preinst"
 post_install_script = "../../packaging/fedora/postinst"
 post_uninstall_script = "../../packaging/fedora/postrm"
 summary = "Ambiente de desktop Wayland em Rust feito para o teclado"

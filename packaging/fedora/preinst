@@ -1,0 +1,5 @@
+if [ "$1" -gt 1 ]; then
+    for user in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $2}'); do
+        systemctl --user -M "$user@" stop sparky-resources.service >/dev/null 2>&1 || :
+    done
+fi
