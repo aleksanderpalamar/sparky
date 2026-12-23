@@ -11,7 +11,6 @@ use sparky_tiling::drag_session::Gesture;
 use crate::drag::edges::from_x11;
 use crate::state::Sparky;
 use crate::windows::rules;
-use crate::windows::traits::traits_of;
 
 impl XWaylandShellHandler for Sparky {
     fn xwayland_shell_state(&mut self) -> &mut XWaylandShellState {
@@ -37,7 +36,11 @@ impl XwmHandler for Sparky {
         }
         let fullscreen = self.opens_fullscreen(&x11);
         let window = Window::new_x11_window(x11.clone());
-        let opening = rules::opening(&traits_of(&window), self.desktop.style(), self.border());
+        let opening = rules::opening(
+            &self.traits_with_parent(&window),
+            self.desktop.style(),
+            self.border(),
+        );
         let id = self.windows.insert(window);
         self.desktop.add_window(id, opening);
         self.relayout();

@@ -8,22 +8,41 @@ use crate::workspace::{Fullscreen, Screen};
 pub enum Opening {
     Tiled,
     Floating(i32, i32),
+    Dialog {
+        parent: Option<WindowId>,
+        width: i32,
+        height: i32,
+    },
 }
 
 impl Desktop {
     pub fn add_window(&mut self, window: WindowId, opening: Opening) {
+        if let Opening::Dialog {
+            parent,
+            width,
+            height,
+        } = opening
+        {
+            return self.add_dialog(window, parent, (width, height));
+        }
         let Some((id, name, screen)) = self.focused_target() else {
             return;
         };
         let workspace = &mut self.entry_mut(id, &name).workspace;
         match opening {
             Opening::Tiled => workspace.add_tiled(window, screen.area),
-            Opening::Floating(width, height) => workspace.add_floating(window, screen.area.centered(width, height)),
+            Opening::Floating(width, height) => {
+                workspace.add_floating(window, screen.area.centered(width, height))
+            }
+            Opening::Dialog { .. } => {}
         }
     }
 
     pub fn remove_window(&mut self, window: WindowId) -> bool {
-        let removed = self.entries.values_mut().any(|entry| entry.workspace.remove(window));
+        let removed = self
+            .entries
+            .values_mut()
+            .any(|entry| entry.workspace.remove(window));
         self.forget_empty();
         removed
     }
@@ -61,7 +80,9 @@ impl Desktop {
     }
 
     pub fn swap_direction(&mut self, direction: Direction) {
-        let (Some(focused), Some(other)) = (self.focused_window(), self.neighbor_of_focused(direction)) else {
+        let (Some(focused), Some(other)) =
+            (self.focused_window(), self.neighbor_of_focused(direction))
+        else {
             return;
         };
         if let Some(entry) = self.active_entry_mut() {
@@ -70,15 +91,21 @@ impl Desktop {
     }
 
     pub fn swap_windows(&mut self, first: WindowId, second: WindowId) -> bool {
-        let shared = self.workspace_of(first).filter(|id| first != second && self.workspace_of(second) == Some(*id));
+        let shared = self
+            .workspace_of(first)
+            .filter(|id| first != second && self.workspace_of(second) == Some(*id));
         let Some(id) = shared else {
             return false;
         };
-        self.entries.get_mut(&id).is_some_and(|entry| entry.workspace.swap(first, second))
+        self.entries
+            .get_mut(&id)
+            .is_some_and(|entry| entry.workspace.swap(first, second))
     }
 
     pub fn toggle_floating(&mut self) {
-        self.with_focused(|entry, window, screen, size| entry.workspace.toggle_floating(window, screen.area, size));
+        self.with_focused(|entry, window, screen, size| {
+            entry.workspace.toggle_floating(window, screen.area, size)
+        });
     }
 
     pub fn toggle_fullscreen(&mut self, mode: Fullscreen) {
@@ -92,7 +119,9 @@ impl Desktop {
     }
 
     pub fn resize_focused(&mut self, delta: (i32, i32)) {
-        self.with_focused(|entry, window, screen, _| entry.workspace.resize(window, delta, screen.area));
+        self.with_focused(|entry, window, screen, _| {
+            entry.workspace.resize(window, delta, screen.area)
+        });
     }
 
     pub fn set_floating_frame(&mut self, window: WindowId, frame: Rect) {
@@ -102,13 +131,18 @@ impl Desktop {
     }
 
     pub fn move_to_workspace(&mut self, window: WindowId, target: WorkspaceId, follow: bool) {
-        let (Some(source), Some((_, here, fallback))) = (self.workspace_of(window), self.focused_target()) else {
+        let (Some(source), Some((_, here, fallback))) =
+            (self.workspace_of(window), self.focused_target())
+        else {
             return;
         };
         if source == target {
             return;
         }
-        let floating = self.entries.get(&source).is_some_and(|entry| entry.workspace.is_floating(window));
+        let floating = self
+            .entries
+            .get(&source)
+            .is_some_and(|entry| entry.workspace.is_floating(window));
         if let Some(entry) = self.entries.get_mut(&source) {
             entry.workspace.remove(window);
         }
@@ -127,7 +161,10 @@ impl Desktop {
     }
 
     fn screen_named(&self, name: &str) -> Option<Screen> {
-        self.monitors.iter().find(|monitor| monitor.name == name).map(|monitor| monitor.screen)
+        self.monitors
+            .iter()
+            .find(|monitor| monitor.name == name)
+            .map(|monitor| monitor.screen)
     }
 
     fn focused_target(&self) -> Option<(WorkspaceId, String, Screen)> {
@@ -140,8 +177,12 @@ impl Desktop {
         self.entries.get_mut(&id)
     }
 
-    pub(crate) fn with_focused(&mut self, change: impl FnOnce(&mut Entry, WindowId, Screen, (i32, i32))) {
-        let (Some(window), Some((_, _, screen))) = (self.focused_window(), self.focused_target()) else {
+    pub(crate) fn with_focused(
+        &mut self,
+        change: impl FnOnce(&mut Entry, WindowId, Screen, (i32, i32)),
+    ) {
+        let (Some(window), Some((_, _, screen))) = (self.focused_window(), self.focused_target())
+        else {
             return;
         };
         let size = self.style.float_size;

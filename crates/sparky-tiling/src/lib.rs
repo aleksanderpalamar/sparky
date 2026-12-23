@@ -1,4 +1,5 @@
 pub mod desktop;
+mod desktop_dialog;
 mod desktop_groups;
 mod desktop_minimize;
 mod desktop_scratchpad;
@@ -19,6 +20,8 @@ mod workspace_floating;
 pub mod workspace_groups;
 mod workspace_minimize;
 
+#[cfg(test)]
+mod desktop_dialog_tests;
 #[cfg(test)]
 mod desktop_group_tests;
 #[cfg(test)]
