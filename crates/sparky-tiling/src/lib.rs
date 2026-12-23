@@ -2,6 +2,7 @@ pub mod desktop;
 mod desktop_dialog;
 mod desktop_groups;
 mod desktop_minimize;
+mod desktop_moving;
 mod desktop_scratchpad;
 mod desktop_windows;
 mod desktop_workspaces;
