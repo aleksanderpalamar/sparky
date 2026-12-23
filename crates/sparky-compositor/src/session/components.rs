@@ -5,6 +5,7 @@ pub const BAR: &str = "sparky-bar";
 pub const NOTIFICATIONS: &str = "sparky-notifications";
 pub const DOCK: &str = "sparky-dock";
 pub const ICONS: &str = "sparky-icons";
+pub const TOOLKIT: &str = "sparky-toolkit";
 
 pub fn components(installed: impl Fn(&str) -> bool) -> Vec<String> {
     [KEYRING, POLKIT, LOCKD, NOTIFICATIONS, BAR, DOCK]
@@ -15,7 +16,7 @@ pub fn components(installed: impl Fn(&str) -> bool) -> Vec<String> {
 }
 
 pub fn preparation(installed: impl Fn(&str) -> bool) -> Vec<String> {
-    [ICONS]
+    [ICONS, TOOLKIT]
         .into_iter()
         .filter(|program| installed(program))
         .map(str::to_owned)
@@ -24,7 +25,16 @@ pub fn preparation(installed: impl Fn(&str) -> bool) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{BAR, DOCK, ICONS, KEYRING, LOCKD, NOTIFICATIONS, POLKIT, components, preparation};
+    use super::{
+        BAR, DOCK, ICONS, KEYRING, LOCKD, NOTIFICATIONS, POLKIT, TOOLKIT, components, preparation,
+    };
+
+    #[test]
+    fn o_tema_dos_apps_gtk_e_qt_e_gerado_depois_dos_icones() {
+        assert_eq!(preparation(|_| true), vec![ICONS, TOOLKIT]);
+        assert_eq!(preparation(|program| program == TOOLKIT), vec![TOOLKIT]);
+        assert!(!components(|_| true).contains(&TOOLKIT.to_owned()));
+    }
 
     #[test]
     fn os_icones_sao_gerados_antes_dos_componentes_quando_instalados() {

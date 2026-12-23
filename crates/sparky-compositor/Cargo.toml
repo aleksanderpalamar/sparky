@@ -72,7 +72,7 @@ capturador de tela, terminal, monitor do sistema e configurações). Tudo tem at
 section = "x11"
 priority = "optional"
 depends = "curl, libpam0g, libpulse0, libseat1, libinput10, libxkbcommon0, libgbm1, libdrm2, libudev1, libegl1, libgles2, libwayland-client0, libwayland-server0, libwayland-egl1, xwayland, xkb-data, wl-clipboard, libnotify-bin, xdg-utils, tar, libarchive-tools, util-linux, polkitd, pkexec, libpolkit-agent-1-0, libglib2.0-0t64 | libglib2.0-0, zsh, zsh-autosuggestions, zsh-syntax-highlighting, xdg-desktop-portal, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr, pipewire"
-recommends = "flatpak, pipewire-pulse, network-manager, bluez, foot | kitty, libvulkan1, udisks2, gvfs-backends, gvfs-fuse, libfuse2t64 | libfuse2, fonts-jetbrains-mono, fonts-liberation, fonts-noto-core, fonts-noto-color-emoji, fonts-noto-cjk, fonts-font-awesome, yaru-theme-icon, fzf, autojump"
+recommends = "flatpak, pipewire-pulse, network-manager, bluez, foot | kitty, libvulkan1, udisks2, gvfs-backends, gvfs-fuse, libfuse2t64 | libfuse2, fonts-jetbrains-mono, fonts-liberation, fonts-noto-core, fonts-noto-color-emoji, fonts-noto-cjk, fonts-font-awesome, yaru-theme-icon, qt6ct, fzf, autojump"
 assets = [
     ["target/release/sparky", "usr/bin/", "755"],
     ["target/release/sparky-bar", "usr/bin/", "755"],
@@ -94,6 +94,7 @@ assets = [
     ["target/release/sparky-login", "usr/bin/", "755"],
     ["target/release/sparky-login-greeter", "usr/bin/", "755"],
     ["target/release/sparky-icons", "usr/bin/", "755"],
+    ["target/release/sparky-toolkit", "usr/bin/", "755"],
     ["target/release/polkit-sparky", "usr/bin/", "755"],
     ["target/release/sparky-terminal", "usr/bin/", "755"],
     ["../../data/session/sparky.desktop", "usr/share/wayland-sessions/", "644"],
@@ -177,6 +178,7 @@ assets = [
     { source = "target/release/sparky-login", dest = "/usr/bin/sparky-login", mode = "755" },
     { source = "target/release/sparky-login-greeter", dest = "/usr/bin/sparky-login-greeter", mode = "755" },
     { source = "target/release/sparky-icons", dest = "/usr/bin/sparky-icons", mode = "755" },
+    { source = "target/release/sparky-toolkit", dest = "/usr/bin/sparky-toolkit", mode = "755" },
     { source = "target/release/polkit-sparky", dest = "/usr/bin/polkit-sparky", mode = "755" },
     { source = "target/release/sparky-terminal", dest = "/usr/bin/sparky-terminal", mode = "755" },
     { source = "../../data/session/sparky.desktop", dest = "/usr/share/wayland-sessions/sparky.desktop", mode = "644" },
@@ -280,6 +282,7 @@ google-noto-color-emoji-fonts = "*"
 google-noto-sans-cjk-fonts = "*"
 fontawesome-fonts-all = "*"
 yaru-icon-theme = "*"
+qt6ct = "*"
 
 [package.metadata.generate-rpm.variants.wallpapers]
 name = "sparky-wallpapers"

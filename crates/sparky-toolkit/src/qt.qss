@@ -1,0 +1,7 @@
+QWidget { font-family: "{font}"; }
+QPushButton { background: {selection}; color: {foreground}; border: 1px solid transparent; border-radius: 0; padding: 7px 14px; min-width: 90px; }
+QPushButton:hover { border-color: {accent}; }
+QPushButton:pressed { background: {background}; }
+QPushButton:disabled { background: {background}; color: {muted}; border-color: transparent; }
+QLineEdit { background: {background}; border: 1px solid {muted}; border-radius: 0; padding: 4px; }
+QLineEdit:focus { border-color: {accent}; }
