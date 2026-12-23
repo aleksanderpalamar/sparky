@@ -6,7 +6,15 @@ use crate::domain::tray::TrayIcon;
 use crate::ui::style::{FONT, ICON_SIZE};
 
 pub fn picture<'a, M: 'a>(name: &str, color: Color, glyph: &'static str) -> Element<'a, M> {
-    match Icons::shared().resolve(name, None) {
+    drawn(Icons::shared().resolve(name, None), color, glyph)
+}
+
+pub fn drawn<'a, M: 'a>(
+    found: Option<TrayIcon>,
+    color: Color,
+    glyph: &'static str,
+) -> Element<'a, M> {
+    match found {
         Some(TrayIcon::Symbolic(path)) => svg(sparky_ui::vector::handle(path))
             .width(ICON_SIZE)
             .height(ICON_SIZE)

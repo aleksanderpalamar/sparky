@@ -3,10 +3,12 @@ use iced::{Alignment, Element, Length};
 use sparky_theme::Skin;
 
 use super::{action, action_with};
+use crate::adapters::icons::Icons;
 use crate::app::{message::Message, panel_state::Panels};
 use crate::domain::agents::{Agent, AgentId, Period, Quota};
 use crate::domain::quota_alert::alert;
-use crate::ui::{style::ICON_SIZE, symbol::picture};
+use crate::domain::tray::TrayIcon;
+use crate::ui::{style::ICON_SIZE, symbol::drawn};
 use crate::{i18n, ui};
 
 const TERMINAL: &str = "sparky-terminal-symbolic";
@@ -97,7 +99,11 @@ fn card<'a>(skin: &Skin, agent: &'a Agent) -> Element<'a, Message> {
     ]
     .spacing(4)
     .width(Length::Fill);
-    let open = open_button(skin, agent.id.clone());
+    let open = open_button(
+        skin,
+        agent.id.clone(),
+        Icons::shared().resolve(TERMINAL, None),
+    );
     let mut controls = row![open].spacing(6).align_y(Alignment::Center);
     if let (AgentId::Local(name), true) = (&agent.id, agent.running) {
         controls = controls.push(action(
@@ -113,8 +119,12 @@ fn card<'a>(skin: &Skin, agent: &'a Agent) -> Element<'a, Message> {
     content.into()
 }
 
-pub(super) fn open_button<'a>(skin: &Skin, id: AgentId) -> Element<'a, Message> {
-    let picture = container(picture(TERMINAL, skin.foreground, TERMINAL_GLYPH))
+pub(super) fn open_button<'a>(
+    skin: &Skin,
+    id: AgentId,
+    found: Option<TrayIcon>,
+) -> Element<'a, Message> {
+    let picture = container(drawn(found, skin.foreground, TERMINAL_GLYPH))
         .center_x(ICON_SIZE)
         .center_y(ICON_SIZE);
     action_with(skin, picture, Message::AgentsLaunch(id))
